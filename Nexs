@@ -1,0 +1,2 @@
+mkdir -p ~/nexus-web && cd ~/nexus-web
+nano index.html
