@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexusTopUp - Game, Pulsa, Paket Data, E-Wallet & PLN</title>
+  <style>
+    :root {
+      --bg-main: #070d1a;
+      --bg-card: rgba(17, 26, 46, 0.92);
+      --bg-soft: #0c1426;
+      --border: #1e2f4d;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --success: #22c55e;
+      --warning: #facc15;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: var(--bg-main); color: var(--text); min-height: 100vh; padding-bottom: 76px; overflow-x: hidden; position: relative; }
+    .ambient-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+    .orb { position: absolute; border-radius: 50%; filter: blur(75px); opacity: 0.32; animation: floatOrb 12s ease-in-out infinite alternate; }
+    .orb-1 { width: 290px; height: 290px; background: #38bdf8; top: -60px; right: -60px; }
+    .orb-2 { width: 310px; height: 310px; background: #818cf8; bottom: 40px; left: -90px; animation-delay: -4s; }
+    @keyframes floatOrb { 0% { transform: translate(0, 0) scale(1); } 50% { transform: translate(-18px, 24px) scale(1.08); } 100% { transform: translate(16px, -16px) scale(0.96); } }
+    @keyframes cardEnter { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes pulseDot { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.35); opacity: 0.65; } }
+    @keyframes popIn { from { opacity: 0; transform: scale(0.94) translateY(8px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+    @keyframes bgShift { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+    @keyframes logoFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-1.5px); } }
+
+    .topbar { position: sticky; top: 0; z-index: 20; backdrop-filter: blur(14px); background: rgba(7, 13, 26, 0.84); border-bottom: 1px solid var(--border); padding: 14px 18px; }
+    .topbar-inner { max-width: 700px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon { width: 40px; height: 40px; border-radius: 12px; background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22)); border: 1px solid rgba(56, 189, 248, 0.5); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(56, 189, 248, 0.32); transition: transform 0.3s ease; flex-shrink: 0; }
+    .brand-icon svg { width: 24px; height: 24px; animation: logoFloat 3.2s ease-in-out infinite; }
+    .brand-name { font-size: 1.15rem; font-weight: 800; background: linear-gradient(90deg, #f8fafc, #7dd3fc); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .brand-tag { font-size: 0.72rem; color: var(--muted); }
+    .pill-status { font-size: 0.72rem; font-weight: 700; color: #4ade80; background: rgba(34, 197, 94, 0.12); border: 1px solid rgba(34, 197, 94, 0.35); padding: 5px 10px; border-radius: 999px; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: #4ade80; animation: pulseDot 1.8s infinite; }
+
+    .container { max-width: 700px; margin: 18px auto; padding: 0 14px; }
+    .hero-banner { background: linear-gradient(125deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.2), rgba(56, 189, 248, 0.14)); background-size: 200% 200%; animation: bgShift 7s ease infinite, cardEnter 0.45s ease both; border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+    .hero-banner h2 { font-size: 1.1rem; margin-bottom: 4px; }
+    .hero-banner p { font-size: 0.82rem; color: #cbd5e1; line-height: 1.45; }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25); animation: cardEnter 0.5s ease both; }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .step-left { display: flex; align-items: center; gap: 10px; }
+    .step-badge { width: 24px; height: 24px; border-radius: 50%; background: rgba(56, 189, 248, 0.16); border: 1px solid rgba(56, 189, 248, 0.45); color: var(--accent); font-size: 0.78rem; font-weight: 800; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .step-title { font-size: 0.95rem; font-weight: 700; }
+    .filter-row { display: flex; gap: 6px; margin-bottom: 12px; flex-wrap: wrap; }
+    .chip-filter { padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-soft); color: var(--muted); font-size: 0.72rem; font-weight: 700; cursor: pointer; transition: all 0.2s ease; }
+    .chip-filter.active { border-color: var(--accent); color: var(--accent); background: rgba(56, 189, 248, 0.16); }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .option-card { position: relative; overflow: hidden; background: var(--bg-soft); border: 1.5px solid var(--border); border-radius: 12px; padding: 12px; cursor: pointer; transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease; animation: popIn 0.28s ease both; }
+    .option-card:hover { border-color: rgba(56, 189, 248, 0.6); transform: translateY(-2px); }
+    .option-card.active { border-color: var(--accent); background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.14)); }
+    .option-name { font-weight: 700; font-size: 0.9rem; }
+    .option-meta { font-size: 0.78rem; color: var(--accent); margin-top: 4px; font-weight: 600; }
+    .option-desc { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+    .row-inputs { display: flex; gap: 10px; }
+    .promo-row { display: flex; gap: 8px; margin-top: 10px; }
+    input { width: 100%; padding: 12px 13px; border-radius: 11px; border: 1.5px solid var(--border); background: var(--bg-soft); color: var(--text); font-size: 0.9rem; outline: none; }
+    input:focus { border-color: var(--accent); }
+
+    .check-row { display: flex; gap: 8px; margin-top: 8px; align-items: center; flex-wrap: wrap; }
+    .btn-check { padding: 8px 13px; border-radius: 10px; border: 1px solid rgba(56, 189, 248, 0.5); background: rgba(56, 189, 248, 0.16); color: var(--accent); font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .id-result { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 11px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); font-size: 0.78rem; line-height: 1.45; }
+    .id-result.warn { background: rgba(250, 204, 21, 0.1); border-color: rgba(250, 204, 21, 0.35); }
+    .saved-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; }
+    .saved-chip { padding: 4px 10px; border-radius: 999px; background: var(--bg-soft); border: 1px solid var(--border); color: #cbd5e1; font-size: 0.72rem; cursor: pointer; }
+
+    .btn-secondary { padding: 0 14px; border-radius: 11px; border: 1px solid rgba(56, 189, 248, 0.45); background: rgba(56, 189, 248, 0.14); color: var(--accent); font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .helper-text { font-size: 0.75rem; color: var(--muted); margin-top: 8px; }
+    .helper-text strong { color: var(--accent); }
+
+    .summary-box { background: var(--bg-soft); border: 1px dashed rgba(56, 189, 248, 0.45); border-radius: 12px; padding: 12px 14px; margin-top: 12px; }
+    .summary-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .summary-detail-rows { margin-top: 8px; padding-top: 8px; border-top: 1px solid #172540; font-size: 0.76rem; color: var(--muted); }
+    .summary-line { display: flex; justify-content: space-between; margin-top: 3px; }
+    .summary-label { font-size: 0.74rem; color: var(--muted); }
+    .summary-item { font-size: 0.88rem; font-weight: 700; margin-top: 2px; }
+    .summary-price { font-size: 1.04rem; font-weight: 800; color: var(--accent); text-align: right; }
+
+    .btn-primary { width: 100%; margin-top: 12px; padding: 14px; border: none; border-radius: 12px; background: linear-gradient(135deg, var(--accent), #0284c7, var(--accent-2)); color: #04101f; font-weight: 800; font-size: 0.98rem; cursor: pointer; }
+    .history-item { background: var(--bg-soft); border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; margin-bottom: 8px; font-size: 0.8rem; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .history-sub { color: var(--muted); font-size: 0.72rem; margin-top: 2px; }
+    .history-actions { display: flex; gap: 8px; justify-content: flex-end; align-items: center; margin-top: 4px; }
+    .btn-reorder { background: rgba(56, 189, 248, 0.14); border: 1px solid rgba(56, 189, 248, 0.4); color: var(--accent); border-radius: 6px; padding: 2px 7px; font-size: 0.68rem; font-weight: 700; cursor: pointer; }
+    .status-pending { color: var(--warning); font-weight: 700; font-size: 0.72rem; cursor: pointer; text-decoration: underline; }
+    .status-paid { color: #4ade80; font-weight: 700; font-size: 0.72rem; cursor: pointer; }
+    .btn-clear { background: transparent; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 9px; font-size: 0.72rem; cursor: pointer; }
+
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(2, 6, 23, 0.84); backdrop-filter: blur(5px); align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+    .modal-backdrop.show { display: flex; }
+    .modal-box { width: 100%; max-width: 415px; max-height: 90vh; overflow-y: auto; background: #111a2e; border: 1px solid rgba(56, 189, 248, 0.55); border-radius: 16px; padding: 18px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .modal-header h3 { font-size: 1.05rem; color: var(--accent); }
+    .timer-banner { background: rgba(250, 204, 21, 0.12); border: 1px solid rgba(250, 204, 21, 0.35); color: var(--warning); font-size: 0.76rem; font-weight: 700; padding: 7px 10px; border-radius: 8px; margin-bottom: 10px; text-align: center; }
+    .btn-close { background: #1e293b; color: #fff; border: 1px solid #334155; border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+    .info-row { display: flex; justify-content: space-between; gap: 12px; font-size: 0.84rem; padding: 6px 0; border-bottom: 1px solid #1e293b; }
+    .info-row strong { text-align: right; }
+    .qris-card { background: #ffffff; color: #0f172a; border-radius: 12px; padding: 14px; text-align: center; margin-top: 12px; }
+    .qris-merchant { font-weight: 800; font-size: 0.92rem; }
+    .qris-loc { font-size: 0.68rem; color: #475569; font-weight: 700; }
+    .qris-nmid { font-size: 0.74rem; font-family: monospace; color: #1e293b; margin: 4px 0 8px; }
+    .qris-img { width: 190px; height: 190px; object-fit: contain; display: block; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 8px; cursor: zoom-in; }
+    .qris-img.zoomed { width: 100%; max-width: 310px; height: auto; cursor: zoom-out; }
+    .qris-amount { font-size: 0.82rem; font-weight: 800; margin-top: 8px; }
+    .qris-hint { font-size: 0.7rem; color: #475569; margin-top: 3px; }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .btn-copy { flex: 1; padding: 8px 10px; border: none; border-radius: 7px; background: #0f172a; color: #fff; font-size: 0.75rem; font-weight: 700; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+    .manual-card { display: none; margin-top: 12px; background: var(--bg-soft); border: 1px solid rgba(56, 189, 248, 0.4); border-radius: 12px; padding: 12px; font-size: 0.82rem; line-height: 1.55; }
+    .btn-confirm { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 10px; background: var(--success); color: #ffffff; font-weight: 800; cursor: pointer; }
+
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); background: rgba(15, 23, 42, 0.95); color: #f8fafc; border: 1px solid rgba(56, 189, 248, 0.55); padding: 9px 16px; border-radius: 999px; font-size: 0.8rem; font-weight: 700; opacity: 0; pointer-events: none; z-index: 200; transition: opacity 0.22s ease, transform 0.25s ease; }
+    .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg"><div class="orb orb-1"></div><div class="orb orb-2"></div></div>
+  <div class="toast" id="toastBox">Notifikasi</div>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs><linearGradient id="nexusLogoGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#38BDF8"/><stop offset="100%" stop-color="#818CF8"/></linearGradient></defs>
+            <path d="M7 25V7L17.5 21V7" stroke="url(#nexusLogoGrad)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M23.5 6L19.5 14.5H25L21 26" stroke="#F8FAFC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">NexusTopUp</div>
+          <div class="brand-tag">Game • Pulsa • Data • E-Wallet • PLN</div>
+        </div>
+      </div>
+      <div class="pill-status"><span class="dot"></span>Layanan Aktif</div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero-banner">
+      <h2>Top Up Cepat &amp; Praktis</h2>
+      <p>Pilih layanan, cek ID atau nomor tujuan, pakai kode promo jika ada, lalu bayar memakai QRIS atau DANA.</p>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-left"><span class="step-badge">1</span><div class="step-title">Pilih Layanan / Produk</div></div></div>
+      <div class="filter-row">
+        <button type="button" class="chip-filter active" data-cat="ALL" onclick="filterServices(this)">Semua</button>
+        <button type="button" class="chip-filter" data-cat="GAME" onclick="filterServices(this)">Game</button>
+        <button type="button" class="chip-filter" data-cat="TELCO" onclick="filterServices(this)">Pulsa &amp; Data</button>
+        <button type="button" class="chip-filter" data-cat="WALLET_BILL" onclick="filterServices(this)">E-Wallet &amp; Tagihan</button>
+      </div>
+      <div class="grid-2" id="serviceGrid">
+        <div class="option-card active" data-cat="GAME" data-service="Free Fire" data-input="ff" onclick="chooseService(this)"><div class="option-name">Free Fire</div><div class="option-meta">Diamonds</div><div class="option-desc">Butuh User ID</div></div>
+        <div class="option-card" data-cat="GAME" data-service="Mobile Legends" data-input="ml" onclick="chooseService(this)"><div class="option-name">Mobile Legends</div><div class="option-meta">Diamonds</div><div class="option-desc">Butuh User ID &amp; Zone ID</div></div>
+        <div class="option-card" data-cat="GAME" data-service="PUBG Mobile" data-input="ff" onclick="chooseService(this)"><div class="option-name">PUBG Mobile</div><div class="option-meta">Unknown Cash (UC)</div><div class="option-desc">Butuh Character ID</div></div>
+        <div class="option-card" data-cat="GAME" data-service="Genshin Impact" data-input="ml" onclick="chooseService(this)"><div class="option-name">Genshin Impact</div><div class="option-meta">Genesis Crystals</div><div class="option-desc">Butuh UID &amp; Server</div></div>
+        <div class="option-card" data-cat="TELCO" data-service="Pulsa" data-input="phone" onclick="chooseService(this)"><div class="option-name">Pulsa All Operator</div><div class="option-meta">Reguler</div><div class="option-desc">Semua nomor seluler</div></div>
+        <div class="option-card" data-cat="TELCO" data-service="Paket Data" data-input="phone" onclick="chooseService(this)"><div class="option-name">Paket Data</div><div class="option-meta">Kuota Internet</div><div class="option-desc">Harian &amp; bulanan</div></div>
+        <div class="option-card" data-cat="WALLET_BILL" data-service="Top Up DANA" data-input="phone" onclick="chooseService(this)"><div class="option-name">Top Up DANA</div><div class="option-meta">E-Wallet</div><div class="option-desc">Isi saldo akun DANA</div></div>
+        <div class="option-card" data-cat="WALLET_BILL" data-service="Top Up GoPay" data-input="phone" onclick="chooseService(this)"><div class="option-name">Top Up GoPay</div><div class="option-meta">E-Wallet</div><div class="option-desc">Isi saldo akun GoPay</div></div>
+        <div class="option-card" data-cat="WALLET_BILL" data-service="Top Up OVO" data-input="phone" onclick="chooseService(this)"><div class="option-name">Top Up OVO</div><div class="option-meta">E-Wallet</div><div class="option-desc">Isi saldo akun OVO</div></div>
+        <div class="option-card" data-cat="WALLET_BILL" data-service="Token Listrik PLN" data-input="meter" onclick="chooseService(this)"><div class="option-name">Token Listrik PLN</div><div class="option-meta">Prabayar / kWh</div><div class="option-desc">Butuh No. Meter / ID Pel</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-left"><span class="step-badge">2</span><div class="step-title" id="targetTitle">Masukkan Data Akun Free Fire</div></div></div>
+      <div class="row-inputs">
+        <input type="text" id="userIdInput" placeholder="Masukkan User ID" oninput="detectProvider()">
+        <input type="text" id="zoneIdInput" placeholder="Zone ID" style="display:none;max-width:130px;">
+      </div>
+      <div class="check-row">
+        <button type="button" class="btn-check" onclick="checkTargetId()">Cek ID / Tujuan</button>
+        <span class="helper-text" id="providerHelper" style="display:none;margin:0;">Jaringan / Provider: <strong id="providerName">-</strong></span>
+      </div>
+      <div class="id-result" id="idCheckResult"></div>
+      <div class="saved-row" id="savedIdsBox"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-left"><span class="step-badge">3</span><div class="step-title">Pilih Nominal / Paket</div></div></div>
+      <div class="grid-2" id="nominalGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-left"><span class="step-badge">4</span><div class="step-title">Metode Pembayaran</div></div></div>
+      <div class="grid-2">
+        <div class="option-card active" data-pay="QRIS" onclick="choosePay(this)"><div class="option-name">QRIS</div><div class="option-meta">Renzaa,, Toko Buku</div><div class="option-desc">Scan semua e-wallet &amp; bank</div></div>
+        <div class="option-card" data-pay="DANA" onclick="choosePay(this)"><div class="option-name">DANA</div><div class="option-meta">Dompet Digital</div><div class="option-desc">Transfer saldo DANA</div></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="step-head"><div class="step-left"><span class="step-badge">5</span><div class="step-title">Kontak, Catatan, Promo &amp; Ringkasan</div></div></div>
+      <input type="tel" id="waInput" placeholder="Nomor WhatsApp (opsional, boleh kosong)">
+      <input type="text" id="noteInput" placeholder="Catatan tambahan (opsional, contoh: proses cepat)" style="margin-top:8px;">
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Kode promo (contoh: HEMAT1000)">
+        <button type="button" class="btn-secondary" onclick="applyPromo()">Pakai</button>
+      </div>
+      <div class="helper-text" id="promoStatus">Kode promo tersedia: <strong>HEMAT1000</strong> (-Rp 1.000) atau <strong>NEXUS2000</strong> (-Rp 2.000).</div>
+      <div class="summary-box">
+        <div class="summary-top">
+          <div><div class="summary-label">Item &amp; Metode</div><div class="summary-item" id="summaryItem">Belum dipilih</div></div>
+          <div><div class="summary-label" style="text-align:right;">Total Bayar</div><div class="summary-price" id="summaryPrice">Rp 0</div></div>
+        </div>
+        <div class="summary-detail-rows">
+          <div class="summary-line"><span>Harga Paket</span><span id="subtotalText">Rp 0</span></div>
+          <div class="summary-line"><span>Diskon Promo</span><span id="discountText" style="color:#4ade80;">Rp 0</span></div>
+        </div>
+      </div>
+      <button type="button" class="btn-primary" onclick="openPaymentModal()">Beli Sekarang</button>
+    </section>
+
+    <section class="card">
+      <div class="step-head">
+        <div class="step-left"><span class="step-badge">✓</span><div class="step-title">Riwayat Transaksi</div></div>
+        <button type="button" class="btn-clear" onclick="clearHistory()">Hapus</button>
+      </div>
+      <div class="filter-row">
+        <button type="button" class="chip-filter active" data-filter="ALL" onclick="setFilter(this)">Semua</button>
+        <button type="button" class="chip-filter" data-filter="QRIS" onclick="setFilter(this)">QRIS</button>
+        <button type="button" class="chip-filter" data-filter="DANA" onclick="setFilter(this)">DANA</button>
+      </div>
+      <div id="historyContainer"><div class="option-desc">Belum ada transaksi tercatat di perangkat ini.</div></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="payModal">
+    <div class="modal-box">
+      <div class="modal-header"><h3>Pembayaran &amp; Transaksi</h3><button type="button" class="btn-close" onclick="closePaymentModal()">✕</button></div>
+      <div class="timer-banner" id="timerText">Selesaikan pembayaran dalam 10:00</div>
+      <div class="info-row"><span>Invoice</span><strong id="outInvoice">-</strong></div>
+      <div class="info-row"><span>Layanan</span><strong id="outService">-</strong></div>
+      <div class="info-row"><span id="outTargetLabel">ID Akun</span><strong id="outId">-</strong></div>
+      <div class="info-row"><span>Item</span><strong id="outItem">-</strong></div>
+      <div class="info-row"><span>Metode Bayar</span><strong id="outPay">-</strong></div>
+      <div class="info-row"><span>WhatsApp</span><strong id="outWa">-</strong></div>
+      <div class="info-row"><span>Catatan</span><strong id="outNote">-</strong></div>
+      <div class="info-row"><span>Total Bayar</span><strong id="outTotal" style="color:var(--accent);">Rp 0</strong></div>
+      <div class="qris-card" id="qrisBox">
+        <div class="qris-merchant">Renzaa,, Toko Buku</div>
+        <div class="qris-loc">MERUYA SELATAN</div>
+        <div class="qris-nmid">NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" id="qrisImgEl" onclick="toggleZoomQris()">
+        <div class="qris-amount">Bayar sesuai nominal: <span id="qrisAmount">Rp 0</span></div>
+        <div class="qris-hint">Ketuk QR untuk memperbesar • Masukkan nominal manual saat scan.</div>
+        <div class="btn-row">
+          <button type="button" class="btn-copy" onclick="copyNominal()">Salin Nominal</button>
+          <button type="button" class="btn-copy" onclick="copyOrderSummary()">Salin Rincian</button>
+          <a href="qris-renzza.jpg" download="qris-renzza.jpg" class="btn-copy">Unduh QR</a>
+        </div>
+      </div>
+      <div class="manual-card" id="danaBox">
+        <strong>Instruksi Pembayaran DANA</strong><br>
+        1. Kirim saldo ke nomor DANA admin: <strong id="danaTargetNum" style="color:var(--accent);">081234567890</strong><br>
+        2. Masukkan nominal persis <strong id="danaAmount" style="color:var(--accent);">Rp 0</strong><br>
+        3. Klik tombol konfirmasi di bawah untuk mencatat transaksi.
+      </div>
+      <button type="button" class="btn-confirm" onclick="confirmPayment()">Saya Sudah Bayar</button>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_WA = '6281234567890';
+    const DANA_NUMBER = '081234567890';
+    const PROMOS = { HEMAT1000: 1000, NEXUS2000: 2000 };
+    const catalog = {
+      'Free Fire': [{ item: '50 Diamonds', price: 8000 }, { item: '140 Diamonds', price: 20000 }, { item: '355 Diamonds', price: 50000 }, { item: '720 Diamonds', price: 100000 }],
+      'Mobile Legends': [{ item: '86 Diamonds', price: 20000 }, { item: '172 Diamonds', price: 40000 }, { item: '257 Diamonds', price: 60000 }, { item: '706 Diamonds', price: 155000 }],
+      'PUBG Mobile': [{ item: '60 UC', price: 15000 }, { item: '180 UC', price: 43000 }, { item: '325 UC', price: 75000 }, { item: '660 UC', price: 148000 }],
+      'Genshin Impact': [{ item: '60 Genesis Crystals', price: 16000 }, { item: '300 Genesis Crystals', price: 79000 }, { item: '980 Genesis Crystals', price: 245000 }, { item: 'Blessing of the Welkin Moon', price: 79000 }],
+      'Pulsa': [{ item: 'Pulsa 5.000', price: 7000 }, { item: 'Pulsa 10.000', price: 12000 }, { item: 'Pulsa 20.000', price: 22000 }, { item: 'Pulsa 50.000', price: 51500 }],
+      'Paket Data': [{ item: 'Data 2 GB (7 Hari)', price: 15000 }, { item: 'Data 5 GB (30 Hari)', price: 28000 }, { item: 'Data 12 GB (30 Hari)', price: 48000 }, { item: 'Data 25 GB (30 Hari)', price: 75000 }],
+      'Top Up DANA': [{ item: 'Saldo DANA 10.000', price: 11000 }, { item: 'Saldo DANA 20.000', price: 21000 }, { item: 'Saldo DANA 50.000', price: 51000 }, { item: 'Saldo DANA 100.000', price: 101000 }],
+      'Top Up GoPay': [{ item: 'Saldo GoPay 10.000', price: 11500 }, { item: 'Saldo GoPay 20.000', price: 21500 }, { item: 'Saldo GoPay 50.000', price: 51500 }, { item: 'Saldo GoPay 100.000', price: 101500 }],
+      'Top Up OVO': [{ item: 'Saldo OVO 10.000', price: 11500 }, { item: 'Saldo OVO 20.000', price: 21500 }, { item: 'Saldo OVO 50.000', price: 51500 }, { item: 'Saldo OVO 100.000', price: 101500 }],
+      'Token Listrik PLN': [{ item: 'Token PLN 20.000', price: 22000 }, { item: 'Token PLN 50.000', price: 52000 }, { item: 'Token PLN 100.000', price: 102000 }, { item: 'Token PLN 200.000', price: 202000 }]
+    };
+
+    let state = { service: 'Free Fire', inputType: 'ff', item: '', basePrice: 0, discount: 0, finalPrice: 0, payment: 'QRIS', provider: '', filter: 'ALL', currentOrder: null, timerId: null, toastId: null };
+
+    function showToast(msg) {
+      const box = document.getElementById('toastBox');
+      box.innerText = msg; box.classList.add('show');
+      if (state.toastId) clearTimeout(state.toastId);
+      state.toastId = setTimeout(() => box.classList.remove('show'), 2000);
+    }
+
+    function formatRupiah(num) { return 'Rp ' + Number(num || 0).toLocaleString('id-ID'); }
+
+    function recalculatePrice() {
+      const activeDisc = state.basePrice > 0 ? Math.min(state.discount, state.basePrice) : 0;
+      state.finalPrice = Math.max(0, state.basePrice - activeDisc);
+      document.getElementById('summaryItem').innerText = state.item ? `${state.service} • ${state.item} (${state.payment})` : `Belum dipilih • ${state.payment}`;
+      document.getElementById('subtotalText').innerText = formatRupiah(state.basePrice);
+      document.getElementById('discountText').innerText = activeDisc > 0 ? `-${formatRupiah(activeDisc)}` : 'Rp 0';
+      document.getElementById('summaryPrice').innerText = formatRupiah(state.finalPrice);
+    }
+
+    function filterServices(el) {
+      el.parentElement.querySelectorAll('.chip-filter').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      const cat = el.dataset.cat;
+      document.querySelectorAll('#serviceGrid .option-card').forEach(card => { card.style.display = (cat === 'ALL' || card.dataset.cat === cat) ? 'block' : 'none'; });
+    }
+
+    function applyPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      const statusEl = document.getElementById('promoStatus');
+      if (!code) { state.discount = 0; statusEl.innerHTML = 'Promo dihapus. Kode promo tersedia: <strong>HEMAT1000</strong> (-Rp 1.000) atau <strong>NEXUS2000</strong> (-Rp 2.000).'; recalculatePrice(); showToast('Kode promo dihapus'); return; }
+      if (PROMOS[code]) { state.discount = PROMOS[code]; statusEl.innerHTML = `Promo <strong>${code}</strong> aktif: potongan <strong>${formatRupiah(state.discount)}</strong>.`; showToast(`Promo ${code} aktif`); }
+      else { state.discount = 0; statusEl.innerHTML = 'Kode promo tidak dikenali.'; showToast('Kode promo tidak valid'); }
+      recalculatePrice();
+    }
+
+    function detectProvider() {
+      const helperEl = document.getElementById('providerHelper'), nameEl = document.getElementById('providerName');
+      state.provider = '';
+      if (state.inputType !== 'phone') { helperEl.style.display = 'none'; return; }
+      const clean = document.getElementById('userIdInput').value.replace(/\D/g, '');
+      if (clean.length < 4) { helperEl.style.display = 'none'; return; }
+      const p4 = clean.slice(0, 4), p3 = clean.slice(0, 3);
+      if (['0811','0812','0813','0821','0822','0823','0851','0852','0853'].includes(p4)) state.provider = 'Telkomsel';
+      else if (['0814','0815','0816','0855','0856','0857','0858'].includes(p4)) state.provider = 'Indosat IM3';
+      else if (['0817','0818','0819','0859','0877','0878'].includes(p4)) state.provider = 'XL';
+      else if (['0831','0832','0833','0838'].includes(p4)) state.provider = 'AXIS';
+      else if (['0881','0882','0883','0884','0885','0886','0887','0888','0889'].includes(p4)) state.provider = 'Smartfren';
+      else if (p3 === '089') state.provider = 'Tri (3)';
+      else state.provider = 'Umum';
+      nameEl.innerText = state.provider; helperEl.style.display = 'block';
+    }
+
+    function getSavedIds() { return JSON.parse(localStorage.getItem('nexus_saved_ids') || '[]'); }
+    function saveRecentId(uid, zid) {
+      const list = getSavedIds(), entry = { service: state.service, inputType: state.inputType, uid, zid };
+      const filtered = list.filter(x => !(x.service === entry.service && x.uid === entry.uid && x.zid === entry.zid));
+      filtered.unshift(entry);
+      localStorage.setItem('nexus_saved_ids', JSON.stringify(filtered.slice(0, 6)));
+      renderSavedIds();
+    }
+    function applySavedId(idx) {
+      const entry = getSavedIds()[idx]; if (!entry) return;
+      const svcCard = Array.from(document.querySelectorAll('#serviceGrid .option-card')).find(c => c.dataset.service === entry.service);
+      if (svcCard) chooseService(svcCard);
+      document.getElementById('userIdInput').value = entry.uid;
+      if (entry.zid) document.getElementById('zoneIdInput').value = entry.zid;
+      detectProvider(); checkTargetId(true); showToast(`ID ${entry.uid} dimuat`);
+    }
+    function renderSavedIds() {
+      const box = document.getElementById('savedIdsBox'), list = getSavedIds().filter(x => x.service === state.service);
+      if (!list.length) { box.innerHTML = ''; return; }
+      box.innerHTML = list.map((x) => {
+        const realIdx = getSavedIds().findIndex(item => item.service === x.service && item.uid === x.uid && item.zid === x.zid);
+        return `<button type="button" class="saved-chip" onclick="applySavedId(${realIdx})">ID Tersimpan: ${x.zid ? `${x.uid} (${x.zid})` : x.uid}</button>`;
+      }).join('');
+    }
+    function checkTargetId(silent = false) {
+      const uid = document.getElementById('userIdInput').value.trim(), zid = document.getElementById('zoneIdInput').value.trim(), resEl = document.getElementById('idCheckResult');
+      if (!uid) { resEl.className = 'id-result warn'; resEl.style.display = 'block'; resEl.innerHTML = 'Silakan isi ID atau nomor tujuan terlebih dahulu.'; if (!silent) showToast('ID belum diisi'); return false; }
+      if (state.inputType === 'ml' && !zid) { resEl.className = 'id-result warn'; resEl.style.display = 'block'; resEl.innerHTML = 'Lengkapi <strong>Zone ID / Server</strong> sebelum melanjutkan.'; if (!silent) showToast('Zone ID / Server wajib diisi'); return false; }
+      let detail = `Layanan: <strong>${state.service}</strong><br>`;
+      if (state.inputType === 'phone') detail += `Nomor: <strong>${uid}</strong> (${state.provider || 'Terdeteksi otomatis'}) • Status: <strong>Format Siap Diproses</strong>`;
+      else if (state.inputType === 'meter') detail += `No. Meter / ID Pel: <strong>${uid}</strong> • Status: <strong>Format Siap Diproses</strong>`;
+      else if (state.inputType === 'ml') detail += `Akun: <strong>${uid} (${zid})</strong> • Status: <strong>ID &amp; Server Tervalidasi</strong>`;
+      else detail += `User ID: <strong>${uid}</strong> • Status: <strong>ID Tervalidasi</strong>`;
+      resEl.className = 'id-result'; resEl.style.display = 'block'; resEl.innerHTML = detail;
+      if (!silent) showToast('Data tujuan tervalidasi');
+      return true;
+    }
+
+    function renderNominals(serviceName, preselectItem = '') {
+      const grid = document.getElementById('nominalGrid'), items = catalog[serviceName] || [];
+      grid.innerHTML = ''; state.item = ''; state.basePrice = 0; recalculatePrice();
+      items.forEach((entry, idx) => {
+        const div = document.createElement('div'); div.className = 'option-card'; div.style.animationDelay = `${idx * 0.04}s`;
+        div.dataset.item = entry.item; div.dataset.price = entry.price;
+        div.onclick = function () { chooseItem(this); };
+        div.innerHTML = `<div class="option-name">${entry.item}</div><div class="option-meta">${formatRupiah(entry.price)}</div>`;
+        if (preselectItem && preselectItem === entry.item) { div.classList.add('active'); state.item = entry.item; state.basePrice = Number(entry.price); recalculatePrice(); }
+        grid.appendChild(div);
+      });
+    }
+
+    function chooseService(el, preselectItem = '') {
+      document.querySelectorAll('#serviceGrid .option-card').forEach(c => c.classList.remove('active'));
+      el.classList.add('active');
+      state.service = el.dataset.service; state.inputType = el.dataset.input;
+      const userEl = document.getElementById('userIdInput'), zoneEl = document.getElementById('zoneIdInput'), titleEl = document.getElementById('targetTitle');
+      userEl.value = ''; zoneEl.value = '';
+      document.getElementById('providerHelper').style.display = 'none';
+      document.getElementById('idCheckResult').style.display = 'none';
+      if (state.inputType === 'ml') { titleEl.innerText = `Masukkan Data Akun ${state.service}`; userEl.placeholder = 'Masukkan User ID / UID'; zoneEl.placeholder = state.service === 'Genshin Impact' ? 'Server' : 'Zone ID'; zoneEl.style.display = 'block'; }
+      else if (state.inputType === 'phone') { titleEl.innerText = `Masukkan Nomor HP (${state.service})`; userEl.placeholder = 'Contoh: 088112345678'; zoneEl.style.display = 'none'; }
+      else if (state.inputType === 'meter') { titleEl.innerText = 'Masukkan Nomor Meter / ID Pelanggan PLN'; userEl.placeholder = 'Contoh: 51234567890'; zoneEl.style.display = 'none'; }
+      else { titleEl.innerText = `Masukkan Data Akun ${state.service}`; userEl.placeholder = 'Masukkan User ID / Character ID'; zoneEl.style.display = 'none'; }
+      renderNominals(state.service, preselectItem);
+      renderSavedIds();
+    }
+
+    function chooseItem(el) { el.parentElement.querySelectorAll('.option-card').forEach(c => c.classList.remove('active')); el.classList.add('active'); state.item = el.dataset.item; state.basePrice = Number(el.dataset.price); recalculatePrice(); }
+    function choosePay(el) { el.parentElement.querySelectorAll('.option-card').forEach(c => c.classList.remove('active')); el.classList.add('active'); state.payment = el.dataset.pay; recalculatePrice(); }
+    function toggleZoomQris() { document.getElementById('qrisImgEl').classList.toggle('zoomed'); }
+
+    function startCountdown(seconds = 600) {
+      if (state.timerId) clearInterval(state.timerId);
+      let left = seconds; const el = document.getElementById('timerText');
+      function tick() {
+        const m = String(Math.floor(left / 60)).padStart(2, '0'), s = String(left % 60).padStart(2, '0');
+        el.innerText = `Selesaikan pembayaran dalam ${m}:${s}`;
+        if (left <= 0) { clearInterval(state.timerId); el.innerText = 'Waktu pembayaran habis — buat transaksi baru jika belum bayar.'; }
+        left -= 1;
+      }
+      tick(); state.timerId = setInterval(tick, 1000);
+    }
+
+    function openPaymentModal() {
+      const uid = document.getElementById('userIdInput').value.trim(), zid = document.getElementById('zoneIdInput').value.trim(), wa = document.getElementById('waInput').value.trim(), note = document.getElementById('noteInput').value.trim();
+      if (!uid) { showToast('Masukkan ID / Nomor tujuan dulu'); return; }
+      if (state.inputType === 'ml' && !zid) { showToast('Masukkan Zone ID / Server dulu'); return; }
+      if (!state.item) { showToast('Pilih nominal atau paket dulu'); return; }
+      saveRecentId(uid, zid);
+      const waValue = wa || 'Tidak dicantumkan', noteValue = note || '-';
+      const providerTag = state.inputType === 'phone' && state.provider ? ` [${state.provider}]` : '';
+      const fullId = (state.inputType === 'ml' ? `${uid} (${zid})` : uid) + providerTag;
+      const totalFormatted = formatRupiah(state.finalPrice), invoice = 'NXT-' + Date.now().toString().slice(-6);
+      state.currentOrder = { invoice, service: state.service, fullId, rawUid: uid, rawZid: zid, item: state.item, payment: state.payment, wa: waValue, note: noteValue, price: state.finalPrice, totalFormatted, status: 'Menunggu Verifikasi' };
+      document.getElementById('outTargetLabel').innerText = state.inputType === 'phone' ? 'Nomor Tujuan' : state.inputType === 'meter' ? 'No. Meter / ID Pel' : 'ID Akun';
+      document.getElementById('outInvoice').innerText = invoice; document.getElementById('outService').innerText = state.service;
+      document.getElementById('outId').innerText = fullId; document.getElementById('outItem').innerText = state.item;
+      document.getElementById('outPay').innerText = state.payment; document.getElementById('outWa').innerText = waValue;
+      document.getElementById('outNote').innerText = noteValue; document.getElementById('outTotal').innerText = totalFormatted;
+      document.getElementById('qrisAmount').innerText = totalFormatted; document.getElementById('danaAmount').innerText = totalFormatted;
+      document.getElementById('danaTargetNum').innerText = DANA_NUMBER;
+      document.getElementById('qrisImgEl').classList.remove('zoomed');
+      document.getElementById('qrisBox').style.display = state.payment === 'QRIS' ? 'block' : 'none';
+      document.getElementById('danaBox').style.display = state.payment === 'DANA' ? 'block' : 'none';
+      startCountdown(600);
+      document.getElementById('payModal').classList.add('show');
+    }
+
+    function closePaymentModal() { if (state.timerId) clearInterval(state.timerId); document.getElementById('payModal').classList.remove('show'); }
+    function copyText(text, label) { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(() => showToast(`${label} disalin`)).catch(() => prompt(`Salin ${label}:`, text)); else prompt(`Salin ${label}:`, text); }
+    function copyNominal() { if (state.currentOrder) copyText(String(state.currentOrder.price), 'Nominal'); }
+    function copyOrderSummary() { if (!state.currentOrder) return; const o = state.currentOrder; copyText(`${o.invoice} | ${o.service} | ${o.fullId} | ${o.item} | ${o.payment} | ${o.totalFormatted} | Catatan: ${o.note}`, 'Rincian'); }
+
+    function saveOrderToHistory(order) {
+      const list = JSON.parse(localStorage.getItem('nexus_orders') || '[]');
+      list.unshift(order); localStorage.setItem('nexus_orders', JSON.stringify(list.slice(0, 10))); renderHistory();
+    }
+    function reorderFromHistory(invoice) {
+      const list = JSON.parse(localStorage.getItem('nexus_orders') || '[]'), found = list.find(o => o.invoice === invoice);
+      if (!found) return;
+      const svcCard = Array.from(document.querySelectorAll('#serviceGrid .option-card')).find(c => c.dataset.service === found.service);
+      if (svcCard) chooseService(svcCard, found.item);
+      if (found.rawUid) { document.getElementById('userIdInput').value = found.rawUid; detectProvider(); }
+      if (found.rawZid) document.getElementById('zoneIdInput').value = found.rawZid;
+      const payCard = Array.from(document.querySelectorAll('[data-pay]')).find(c => c.dataset.pay === found.payment);
+      if (payCard) choosePay(payCard);
+      window.scrollTo({ top: 0, behavior: 'smooth' }); showToast(`Dimuat ulang: ${found.service} • ${found.item}`);
+    }
+    function toggleOrderStatus(invoice) {
+      const list = JSON.parse(localStorage.getItem('nexus_orders') || '[]').map(o => o.invoice === invoice ? { ...o, status: o.status === 'Terkonfirmasi' ? 'Menunggu Verifikasi' : 'Terkonfirmasi' } : o);
+      localStorage.setItem('nexus_orders', JSON.stringify(list)); renderHistory(); showToast('Status transaksi diperbarui');
+    }
+    function setFilter(el) { el.parentElement.querySelectorAll('.chip-filter').forEach(c => c.classList.remove('active')); el.classList.add('active'); state.filter = el.dataset.filter; renderHistory(); }
+    function clearHistory() { localStorage.removeItem('nexus_orders'); renderHistory(); showToast('Riwayat dihapus'); }
+
+    function renderHistory() {
+      const container = document.getElementById('historyContainer'), raw = JSON.parse(localStorage.getItem('nexus_orders') || '[]');
+      const list = state.filter === 'ALL' ? raw : raw.filter(o => o.payment === state.filter);
+      if (!list.length) { container.innerHTML = '<div class="option-desc">Belum ada transaksi yang cocok dengan filter ini.</div>'; return; }
+      container.innerHTML = list.map(o => {
+        const badgeHtml = o.status === 'Terkonfirmasi'
+          ? `<span class="status-paid" onclick="toggleOrderStatus('${o.invoice}')">Terkonfirmasi</span>`
+          : `<span class="status-pending" onclick="toggleOrderStatus('${o.invoice}')">Menunggu Verifikasi</span>`;
+        return `<div class="history-item"><div><strong>${o.invoice} • ${o.item}</strong><div class="history-sub">${o.service} (${o.fullId}) • ${o.payment}</div></div><div style="text-align:right;"><strong style="color:var(--accent);">${o.totalFormatted}</strong><div class="history-actions"><button type="button" class="btn-reorder" onclick="reorderFromHistory('${o.invoice}')">Pesan Lagi</button>${badgeHtml}</div></div></div>`;
+      }).join('');
+    }
+
+    function confirmPayment() {
+      if (!state.currentOrder) return;
+      const o = state.currentOrder; saveOrderToHistory(o);
+      const text = encodeURIComponent(`Halo Admin NexusTopUp, saya sudah bayar:
+Invoice: ${o.invoice}
+Layanan: ${o.service}
+Tujuan: ${o.fullId}
+Item: ${o.item}
+Metode: ${o.payment}
+Total: ${o.totalFormatted}
+WA: ${o.wa}
+Catatan: ${o.note}`);
+      window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, '_blank');
+      closePaymentModal();
+    }
+
+    renderNominals(state.service);
+    renderHistory();
+    renderSavedIds();
+  </script>
+</body>
+</html>
