@@ -2832,3 +2832,2706 @@ Catatan: ${o.note}`);
   </script>
 </body>
 </html>
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusTopUp — Masuk atau Daftar Akun</title>
+  <style>
+    :root {
+      --bg: #060b16;
+      --card: #0f172a;
+      --card-2: #111c33;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --err: #f87171;
+      --border: rgba(148, 163, 184, 0.2);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 36%), var(--bg);
+      color: var(--text);
+      padding: 18px 14px 52px;
+    }
+
+    /* Layar Wajib Masuk / Daftar Akun */
+    .auth-gate {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 20px;
+      padding: 22px 20px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.45);
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #050a14;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+    }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: #cbd5e1;
+      margin: 10px 0 5px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #050a14;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .auth-msg {
+      min-height: 18px;
+      font-size: 0.78rem;
+      color: var(--err);
+      margin-top: 8px;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    /* Halaman Utama (Disembunyikan sebelum login/daftar) */
+    #mainApp {
+      display: none;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .saldo-pill {
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 7px 12px;
+      border-radius: 11px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+    .btn-sm {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #04101f;
+      font-weight: 800;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .btn-outline {
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .title { font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .opt {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .opt.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.15); }
+    .opt strong { display: block; font-size: 0.88rem; }
+    .opt span { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 40;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 410px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+    }
+    .qris-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      margin-top: 10px;
+    }
+    .qris-img {
+      width: 175px; height: 175px;
+      object-fit: contain;
+      display: block;
+      margin: 6px auto;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LAYAR WAJIB MASUK / DAFTAR AKUN -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo">NT</div>
+        <div>
+          <h1 style="font-size:1.15rem;">NexusTopUp</h1>
+          <p style="font-size:0.78rem;color:var(--muted);">Masuk atau daftar akun dulu untuk membuka layanan</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthMode('login')">Masuk Akun</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuthMode('register')">Daftar Akun</button>
+      </div>
+
+      <!-- Form Masuk -->
+      <div id="loginForm">
+        <label for="loginUsername">Username atau Nomor HP</label>
+        <input type="text" id="loginUsername" placeholder="Masukkan username atau nomor HP" />
+        <label for="loginPin">PIN / Sandi</label>
+        <input type="password" id="loginPin" placeholder="Masukkan PIN / sandi" />
+        <div class="auth-msg" id="loginMsg"></div>
+        <button type="button" class="btn-primary" onclick="handleLogin()">Masuk</button>
+      </div>
+
+      <!-- Form Daftar -->
+      <div id="registerForm" style="display:none;">
+        <label for="regName">Nama Lengkap / Panggilan</label>
+        <input type="text" id="regName" placeholder="Contoh: Renza" />
+        <label for="regUsername">Username / Nomor HP</label>
+        <input type="text" id="regUsername" placeholder="Contoh: renza01 atau 081234567890" />
+        <label for="regPin">Buat PIN / Sandi (min. 4 karakter)</label>
+        <input type="password" id="regPin" placeholder="Buat PIN / sandi" />
+        <div class="auth-msg" id="regMsg"></div>
+        <button type="button" class="btn-primary" onclick="handleRegister()">Daftar &amp; Masuk</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HALAMAN WEB UTAMA (BARU TAMPIL SETELAH MASUK / DAFTAR) -->
+  <div id="mainApp">
+    <header>
+      <div>
+        <h1 style="font-size:1.1rem;">NexusTopUp</h1>
+        <p id="welcomeText" style="font-size:0.78rem;color:var(--muted);">Akun: -</p>
+      </div>
+      <div class="header-right">
+        <span class="saldo-pill" id="saldoText">Saldo: Rp 0</span>
+        <button type="button" class="btn-sm" onclick="openDeposit()">+ Isi Saldo</button>
+        <button type="button" class="btn-outline" onclick="logout()">Keluar</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="title">Pilih Paket Top Up</div>
+      <div class="grid" id="itemGrid"></div>
+
+      <label for="targetInput">User ID / Nomor Tujuan</label>
+      <input type="text" id="targetInput" placeholder="Masukkan ID atau nomor tujuan" />
+
+      <button type="button" class="btn-primary" onclick="buyWithSaldo()">Bayar Pakai Saldo Akun</button>
+      <div id="orderStatus" style="margin-top:8px;font-size:0.82rem;color:#86efac;"></div>
+    </div>
+  </div>
+
+  <!-- Modal Isi Saldo -->
+  <div class="modal-bg" id="depositModal">
+    <div class="modal-box">
+      <h3 style="font-size:1rem;">Isi Saldo via QRIS</h3>
+      <label for="depAmount">Pilih Nominal Saldo</label>
+      <select id="depAmount" onchange="syncDepAmount()">
+        <option value="10000">Rp 10.000</option>
+        <option value="20000" selected>Rp 20.000</option>
+        <option value="50000">Rp 50.000</option>
+      </select>
+
+      <div class="qris-card">
+        <div style="font-weight:800;font-size:0.9rem;">Renzaa,, Toko Buku</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="depNomText" style="font-size:0.84rem;font-weight:800;color:#0369a1;">Total Bayar: Rp 20.000</div>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn-outline" style="flex:1;" onclick="closeDeposit()">Batal</button>
+        <button type="button" class="btn-sm" style="flex:1;" onclick="confirmDeposit()">Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const fmt = (n) => "Rp " + Number(n || 0).toLocaleString("id-ID");
+
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("nexus_users_db") || "[]");
+    }
+
+    function saveUsers(list) {
+      localStorage.setItem("nexus_users_db", JSON.stringify(list));
+    }
+
+    function getActiveUser() {
+      const u = localStorage.getItem("nexus_active_user");
+      if (!u) return null;
+      return getUsers().find((x) => x.username === u) || null;
+    }
+
+    function switchAuthMode(mode) {
+      const isLogin = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabRegister").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
+      document.getElementById("registerForm").style.display = isLogin ? "none" : "block";
+      document.getElementById("loginMsg").textContent = "";
+      document.getElementById("regMsg").textContent = "";
+    }
+
+    function handleRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUsername").value.trim().toLowerCase();
+      const pin = document.getElementById("regPin").value.trim();
+      const msg = document.getElementById("regMsg");
+
+      if (!name || !username || pin.length < 4) {
+        msg.textContent = "Lengkapi nama, username/no HP, dan PIN minimal 4 karakter.";
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some((x) => x.username === username)) {
+        msg.textContent = "Username / nomor HP sudah terdaftar. Silakan Masuk Akun.";
+        return;
+      }
+
+      users.push({ name, username, pin, saldo: 0 });
+      saveUsers(users);
+      localStorage.setItem("nexus_active_user", username);
+      showApp();
+    }
+
+    function handleLogin() {
+      const username = document.getElementById("loginUsername").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const msg = document.getElementById("loginMsg");
+
+      const found = getUsers().find((x) => x.username === username && x.pin === pin);
+      if (!found) {
+        msg.textContent = "Akun belum terdaftar atau PIN salah. Silakan Daftar Akun dulu.";
+        return;
+      }
+
+      localStorage.setItem("nexus_active_user", found.username);
+      showApp();
+    }
+
+    function logout() {
+      localStorage.removeItem("nexus_active_user");
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    }
+
+    const items = [
+      { name: "Saldo DANA 10.000", price: 11000 },
+      { name: "Pulsa 5.000", price: 7000 },
+      { name: "140 Diamonds FF", price: 20000 }
+    ];
+    let selectedItem = items[0];
+
+    function renderItems() {
+      const grid = document.getElementById("itemGrid");
+      grid.innerHTML = "";
+      items.forEach((it) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "opt" + (it.name === selectedItem.name ? " active" : "");
+        b.innerHTML = `<strong>${it.name}</strong><span>${fmt(it.price)}</span>`;
+        b.onclick = () => { selectedItem = it; renderItems(); };
+        grid.appendChild(b);
+      });
+    }
+
+    function refreshUserUI() {
+      const u = getActiveUser();
+      if (!u) return;
+      document.getElementById("welcomeText").textContent = `${u.name} (${u.username})`;
+      document.getElementById("saldoText").textContent = `Saldo: ${fmt(u.saldo)}`;
+    }
+
+    function openDeposit() {
+      syncDepAmount();
+      document.getElementById("depositModal").classList.add("show");
+    }
+
+    function closeDeposit() {
+      document.getElementById("depositModal").classList.remove("show");
+    }
+
+    function syncDepAmount() {
+      const v = Number(document.getElementById("depAmount").value);
+      document.getElementById("depNomText").textContent = "Total Bayar: " + fmt(v);
+    }
+
+    function confirmDeposit() {
+      const v = Number(document.getElementById("depAmount").value);
+      const active = localStorage.getItem("nexus_active_user");
+      const users = getUsers().map((x) => {
+        if (x.username === active) return { ...x, saldo: Number(x.saldo || 0) + v };
+        return x;
+      });
+      saveUsers(users);
+      refreshUserUI();
+      closeDeposit();
+    }
+
+    function buyWithSaldo() {
+      const target = document.getElementById("targetInput").value.trim();
+      const status = document.getElementById("orderStatus");
+      if (!target) {
+        status.style.color = "#f87171";
+        status.textContent = "Isi User ID / nomor tujuan dulu.";
+        return;
+      }
+
+      const active = localStorage.getItem("nexus_active_user");
+      const users = getUsers();
+      const me = users.find((x) => x.username === active);
+      if (!me || Number(me.saldo || 0) < selectedItem.price) {
+        status.style.color = "#f87171";
+        status.textContent = "Saldo tidak cukup. Klik '+ Isi Saldo' terlebih dahulu.";
+        return;
+      }
+
+      me.saldo = Number(me.saldo) - selectedItem.price;
+      saveUsers(users);
+      refreshUserUI();
+      status.style.color = "#86efac";
+      status.textContent = `Berhasil! ${selectedItem.name} ke ${target} dibayar pakai saldo.`;
+    }
+
+    function showApp() {
+      const u = getActiveUser();
+      if (!u) {
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("authGate").style.display = "flex";
+        return;
+      }
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      renderItems();
+      refreshUserUI();
+    }
+
+    showApp();
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusTopUp — Dashboard &amp; Top Up Instan</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --card: rgba(15, 23, 42, 0.86);
+      --card-solid: #0f172a;
+      --card-2: rgba(30, 41, 59, 0.62);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --accent-3: #22d3ee;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #f87171;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% 8%, rgba(56, 189, 248, 0.22), transparent 34%),
+        radial-gradient(circle at 90% 12%, rgba(129, 140, 248, 0.2), transparent 36%),
+        radial-gradient(circle at 50% 95%, rgba(34, 211, 238, 0.12), transparent 40%),
+        var(--bg);
+      padding: 18px 14px 64px;
+      line-height: 1.5;
+    }
+
+    /* ================= AUTH GATE (WAJIB MASUK / DAFTAR) ================= */
+    .auth-gate {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 24px 20px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      width: 44px;
+      height: 44px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 900;
+      font-size: 1.1rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(56, 189, 248, 0.35);
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.85);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      margin: 11px 0 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.85);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .auth-msg {
+      min-height: 18px;
+      font-size: 0.78rem;
+      color: var(--err);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(56, 189, 248, 0.28);
+      transition: transform 0.15s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.99);
+    }
+
+    /* ================= BERANDA UTAMA (DASHBOARD) ================= */
+    #mainApp {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+    }
+
+    .btn-logout {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.1);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Hero + Kartu Dompet Saldo */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(67, 56, 202, 0.42));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.2);
+      color: #7dd3fc;
+      margin-bottom: 10px;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.32rem;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .hero-badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mini-stat {
+      background: rgba(2, 6, 23, 0.55);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 6px 10px;
+      border-radius: 10px;
+      font-size: 0.74rem;
+      color: #e2e8f0;
+      font-weight: 600;
+    }
+
+    .wallet-card {
+      background: linear-gradient(145deg, #0f172a, #172554);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.5);
+    }
+
+    .wallet-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+
+    .wallet-balance {
+      font-size: 1.75rem;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 10px 0 14px;
+    }
+
+    .wallet-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-deposit {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 900;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-head h3 {
+      font-size: 0.98rem;
+    }
+
+    .cat-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .cat-chip {
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.65);
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .cat-chip.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.18);
+      color: #e0f2fe;
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(155px, 1fr));
+      gap: 10px;
+    }
+
+    .srv-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+      transition: 0.18s;
+    }
+
+    .srv-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .srv-icon {
+      font-size: 1.25rem;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .srv-name {
+      font-weight: 800;
+      font-size: 0.88rem;
+      display: block;
+    }
+
+    .srv-sub {
+      font-size: 0.73rem;
+      color: var(--muted);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 600px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(165px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .nom-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nom-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .nom-card strong {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .nom-card span {
+      display: block;
+      margin-top: 4px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .btn-promo {
+      padding: 0 16px;
+      border-radius: 12px;
+      border: 1px solid rgba(129, 140, 248, 0.5);
+      background: rgba(129, 140, 248, 0.18);
+      color: #c7d2fe;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .pay-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pay-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pay-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .summary-box {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.02rem;
+      font-weight: 800;
+      border-top: 1px dashed var(--border);
+      padding-top: 9px;
+      margin-top: 6px;
+    }
+
+    .history-item {
+      background: rgba(2, 6, 23, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.83rem;
+    }
+
+    /* ================= MODAL QRIS / DEPOSIT ================= */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-bg.show {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-solid);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 22px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .qris-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .qris-img {
+      width: 185px;
+      height: 185px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto;
+      border-radius: 8px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-sec {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ok {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. GERBANG WAJIB MASUK / DAFTAR AKUN -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo">NT</div>
+        <div>
+          <h1 style="font-size:1.18rem;">NexusTopUp</h1>
+          <p style="font-size:0.78rem;color:var(--muted);">Masuk atau daftar akun untuk mengakses beranda</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuth('login')">Masuk Akun</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuth('register')">Daftar Akun</button>
+      </div>
+
+      <div id="loginForm">
+        <label for="loginUser">Username / Nomor HP</label>
+        <input type="text" id="loginUser" placeholder="Masukkan username atau nomor HP" />
+        <label for="loginPin">PIN / Kata Sandi</label>
+        <input type="password" id="loginPin" placeholder="Masukkan PIN / sandi" />
+        <div class="auth-msg" id="loginMsg"></div>
+        <button type="button" class="btn-primary" onclick="doLogin()">Masuk ke Beranda</button>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <label for="regName">Nama Panggilan / Lengkap</label>
+        <input type="text" id="regName" placeholder="Contoh: Renza" />
+        <label for="regUser">Username / Nomor HP</label>
+        <input type="text" id="regUser" placeholder="Contoh: renza01 atau 081234567890" />
+        <label for="regPin">Buat PIN / Sandi (min. 4 karakter)</label>
+        <input type="password" id="regPin" placeholder="Buat PIN / sandi" />
+        <div class="auth-msg" id="regMsg"></div>
+        <button type="button" class="btn-primary" onclick="doRegister()">Daftar &amp; Masuk Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. BERANDA UTAMA (MUNCUL SETELAH MASUK / DAFTAR) -->
+  <div id="mainApp">
+    <header class="topbar">
+      <div class="brand-row" style="margin:0;">
+        <div class="logo" style="width:40px;height:40px;font-size:1rem;">NT</div>
+        <div>
+          <strong style="font-size:1.05rem;display:block;">NexusTopUp</strong>
+          <span id="userGreeting" style="font-size:0.77rem;color:var(--muted);">Halo, Member</span>
+        </div>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="status-pill"><span class="dot-live"></span> Layanan 24 Jam</span>
+        <button type="button" class="btn-logout" onclick="doLogout()">Keluar</button>
+      </div>
+    </header>
+
+    <!-- HERO + KARTU SALDO -->
+    <section class="hero-grid">
+      <div class="hero-banner">
+        <span class="hero-tag">⚡ INSTANT DIGITAL STORE</span>
+        <h2>Top Up Game, Pulsa &amp; E-Wallet dalam Hitungan Detik</h2>
+        <p>Gunakan kode promo <strong>NEXUS10</strong> (diskon 10%) atau <strong>HEMAT2000</strong> untuk transaksi lebih hemat.</p>
+        <div class="hero-badges">
+          <span class="mini-stat">🎮 Game Populer</span>
+          <span class="mini-stat">📱 All Operator</span>
+          <span class="mini-stat">💳 QRIS &amp; Saldo Akun</span>
+        </div>
+      </div>
+
+      <div class="wallet-card">
+        <div class="wallet-top">
+          <span>Dompet NexusPay</span>
+          <span id="walletUserTag" style="color:#7dd3fc;font-weight:700;">@member</span>
+        </div>
+        <div class="wallet-balance" id="saldoDisplay">Rp 0</div>
+        <div class="wallet-actions">
+          <button type="button" class="btn-deposit" onclick="openDepositModal()">+ Isi Saldo via Payment</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- LANGKAH 1: PILIH LAYANAN -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <h3>Pilih Layanan / Produk</h3>
+      </div>
+
+      <div class="cat-row" id="categoryRow">
+        <button type="button" class="cat-chip active" data-cat="ALL" onclick="filterCategory(this)">Semua</button>
+        <button type="button" class="cat-chip" data-cat="GAME" onclick="filterCategory(this)">Game</button>
+        <button type="button" class="cat-chip" data-cat="PULSA" onclick="filterCategory(this)">Pulsa &amp; Data</button>
+        <button type="button" class="cat-chip" data-cat="WALLET" onclick="filterCategory(this)">E-Wallet &amp; PLN</button>
+      </div>
+
+      <div class="service-grid" id="serviceGrid"></div>
+    </section>
+
+    <!-- LANGKAH 2: DATA AKUN & NOMINAL -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <h3 id="targetSectionTitle">Data Akun &amp; Pilih Nominal</h3>
+      </div>
+
+      <div class="two-col">
+        <div>
+          <label for="targetIdInput" id="targetIdLabel">User ID / Nomor Tujuan</label>
+          <input type="text" id="targetIdInput" placeholder="Masukkan User ID atau nomor HP" />
+        </div>
+        <div>
+          <label for="zoneIdInput">Server / Zona (Opsional)</label>
+          <input type="text" id="zoneIdInput" placeholder="Contoh: 2468 atau Indonesia" />
+        </div>
+      </div>
+
+      <label style="margin-top:14px;">Pilih Nominal Paket</label>
+      <div class="nominal-grid" id="nominalGrid"></div>
+
+      <label for="promoInput">Kode Promo (Opsional)</label>
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Ketik NEXUS10 atau HEMAT2000" />
+        <button type="button" class="btn-promo" onclick="applyPromo()">Pakai</button>
+      </div>
+    </section>
+
+    <!-- LANGKAH 3: METODE PEMBAYARAN & RINGKASAN -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <h3>Metode Pembayaran &amp; Ringkasan</h3>
+      </div>
+
+      <div class="pay-grid">
+        <button type="button" class="pay-card active" data-pay="SALDO" onclick="choosePayment(this)">
+          <strong style="display:block;font-size:0.88rem;">💎 Saldo Akun</strong>
+          <span id="paySaldoSub" style="font-size:0.75rem;color:var(--accent);font-weight:700;">Saldo: Rp 0</span>
+        </button>
+        <button type="button" class="pay-card" data-pay="QRIS" onclick="choosePayment(this)">
+          <strong style="display:block;font-size:0.88rem;">📱 QRIS Instan</strong>
+          <span style="font-size:0.75rem;color:var(--muted);">Renzaa,, Toko Buku</span>
+        </button>
+        <button type="button" class="pay-card" data-pay="DANA" onclick="choosePayment(this)">
+          <strong style="display:block;font-size:0.88rem;">💙 Transfer DANA</strong>
+          <span style="font-size:0.75rem;color:var(--muted);">0812-3456-7890</span>
+        </button>
+      </div>
+
+      <div class="summary-box">
+        <div class="sum-row"><span>Layanan</span><span id="sumService">-</span></div>
+        <div class="sum-row"><span>Paket</span><span id="sumItem">-</span></div>
+        <div class="sum-row"><span>Diskon</span><span id="sumDiscount" style="color:#86efac;">-Rp 0</span></div>
+        <div class="sum-total"><span>Total Bayar</span><span id="sumTotal" style="color:var(--accent);">Rp 0</span></div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="processCheckout()">Beli &amp; Proses Sekarang</button>
+    </section>
+
+    <!-- RIWAYAT AKTIVITAS -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">4</span>
+        <h3>Riwayat Transaksi &amp; Saldo</h3>
+      </div>
+      <div id="historyBox"><p style="font-size:0.82rem;color:var(--muted);">Belum ada riwayat transaksi.</p></div>
+    </section>
+  </div>
+
+  <!-- MODAL ISI SALDO AKUN VIA PAYMENT -->
+  <div class="modal-bg" id="depositModal">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;">Isi Saldo Akun</h3>
+      <p style="font-size:0.79rem;color:var(--muted);margin-top:3px;">Pilih nominal &amp; metode pembayaran untuk menambah saldo.</p>
+
+      <label for="depAmountSelect">Nominal Isi Saldo</label>
+      <select id="depAmountSelect" onchange="syncDepositModal()">
+        <option value="10000">Rp 10.000</option>
+        <option value="20000" selected>Rp 20.000</option>
+        <option value="50000">Rp 50.000</option>
+        <option value="100000">Rp 100.000</option>
+      </select>
+
+      <label for="depMethodSelect">Metode Pembayaran</label>
+      <select id="depMethodSelect" onchange="syncDepositModal()">
+        <option value="QRIS">QRIS (Renzaa,, Toko Buku)</option>
+        <option value="DANA">DANA (0812-3456-7890)</option>
+      </select>
+
+      <div class="qris-card" id="depQrisCard">
+        <div style="font-weight:800;font-size:0.9rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="depQrisNom" style="font-size:0.84rem;font-weight:800;color:#0369a1;">Bayar: Rp 20.000</div>
+      </div>
+
+      <div id="depDanaCard" style="display:none;background:#020617;border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Nomor DANA Tujuan</div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="depDanaNom" style="font-size:0.82rem;color:#cbd5e1;">Transfer: Rp 20.000</div>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="btn-sec" onclick="closeDepositModal()">Batal</button>
+        <button type="button" class="btn-ok" onclick="confirmDeposit()">Saya Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN LANGSUNG (QRIS / DANA) -->
+  <div class="modal-bg" id="orderPayModal">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;">Selesaikan Pembayaran</h3>
+      <p id="orderModalSub" style="font-size:0.8rem;color:var(--muted);margin-top:3px;"></p>
+
+      <div class="qris-card" id="ordQrisCard" style="display:none;">
+        <div style="font-weight:800;font-size:0.9rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="ordQrisNom" style="font-size:0.84rem;font-weight:800;color:#0369a1;"></div>
+      </div>
+
+      <div id="ordDanaCard" style="display:none;background:#020617;border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Nomor DANA Tujuan</div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="ordDanaNom" style="font-size:0.82rem;color:#cbd5e1;"></div>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="btn-sec" onclick="closeOrderPayModal()">Tutup</button>
+        <button type="button" class="btn-ok" onclick="confirmExternalOrder()">Saya Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const fmt = (n) => "Rp " + Math.max(0, Math.round(Number(n || 0))).toLocaleString("id-ID");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    /* ===== AUTH STORAGE ===== */
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("nexus_users_v2") || "[]");
+    }
+    function saveUsers(users) {
+      localStorage.setItem("nexus_users_v2", JSON.stringify(users));
+    }
+    function getCurrentUser() {
+      const u = localStorage.getItem("nexus_session_user");
+      if (!u) return null;
+      return getUsers().find((x) => x.username === u) || null;
+    }
+
+    function switchAuth(mode) {
+      const loginMode = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", loginMode);
+      document.getElementById("tabRegister").classList.toggle("active", !loginMode);
+      document.getElementById("loginForm").style.display = loginMode ? "block" : "none";
+      document.getElementById("registerForm").style.display = loginMode ? "none" : "block";
+      document.getElementById("loginMsg").textContent = "";
+      document.getElementById("regMsg").textContent = "";
+    }
+
+    function doRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUser").value.trim().toLowerCase();
+      const pin = document.getElementById("regPin").value.trim();
+      const msg = document.getElementById("regMsg");
+
+      if (!name || !username || pin.length < 4) {
+        msg.textContent = "Isi nama, username/no HP, dan PIN minimal 4 karakter.";
+        return;
+      }
+      const users = getUsers();
+      if (users.some((x) => x.username === username)) {
+        msg.textContent = "Akun sudah terdaftar, silakan pindah ke tab Masuk Akun.";
+        return;
+      }
+      users.push({ name, username, pin, saldo: 0, logs: [] });
+      saveUsers(users);
+      localStorage.setItem("nexus_session_user", username);
+      enterDashboard();
+    }
+
+    function doLogin() {
+      const username = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const msg = document.getElementById("loginMsg");
+
+      const user = getUsers().find((x) => x.username === username && x.pin === pin);
+      if (!user) {
+        msg.textContent = "Akun tidak ditemukan atau PIN salah. Silakan Daftar Akun dulu.";
+        return;
+      }
+      localStorage.setItem("nexus_session_user", user.username);
+      enterDashboard();
+    }
+
+    function doLogout() {
+      localStorage.removeItem("nexus_session_user");
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    }
+
+    /* ===== DATA LAYANAN & KATALOG ===== */
+    const services = [
+      { id: "ff", cat: "GAME", icon: "🔥", name: "Free Fire", sub: "Diamonds Instan", label: "Player ID Free Fire" },
+      { id: "ml", cat: "GAME", icon: "⚔️", name: "Mobile Legends", sub: "Diamonds + Bonus", label: "User ID & Zone ID" },
+      { id: "pubg", cat: "GAME", icon: "🎯", name: "PUBG Mobile", sub: "Unknown Cash (UC)", label: "Character ID PUBG" },
+      { id: "pulsa", cat: "PULSA", icon: "📱", name: "Pulsa All Operator", sub: "Telkomsel, XL, Indosat, Tri, Smartfren", label: "Nomor HP Tujuan" },
+      { id: "data", cat: "PULSA", icon: "🌐", name: "Paket Data", sub: "Kuota Harian & Bulanan", label: "Nomor HP Tujuan" },
+      { id: "dana", cat: "WALLET", icon: "💙", name: "Top Up DANA", sub: "Saldo E-Wallet", label: "Nomor DANA Tujuan" },
+      { id: "gopay", cat: "WALLET", icon: "💚", name: "Top Up GoPay", sub: "Saldo E-Wallet", label: "Nomor GoPay Tujuan" },
+      { id: "pln", cat: "WALLET", icon: "⚡", name: "Token Listrik PLN", sub: "Prabayar / kWh", label: "Nomor Meter / ID Pelanggan" }
+    ];
+
+    const catalog = {
+      ff: [
+        { title: "50 Diamonds", price: 8000 },
+        { title: "140 Diamonds", price: 20000 },
+        { title: "355 Diamonds", price: 50000 },
+        { title: "720 Diamonds", price: 100000 }
+      ],
+      ml: [
+        { title: "86 Diamonds", price: 22000 },
+        { title: "172 Diamonds", price: 44000 },
+        { title: "257 Diamonds", price: 66000 },
+        { title: "706 Diamonds", price: 175000 }
+      ],
+      pubg: [
+        { title: "60 UC", price: 15000 },
+        { title: "180 UC", price: 43000 },
+        { title: "325 UC", price: 75000 },
+        { title: "660 UC", price: 149000 }
+      ],
+      pulsa: [
+        { title: "Pulsa 5.000", price: 7000 },
+        { title: "Pulsa 10.000", price: 12000 },
+        { title: "Pulsa 25.000", price: 26500 },
+        { title: "Pulsa 50.000", price: 51500 }
+      ],
+      data: [
+        { title: "Data 2 GB (7 Hari)", price: 15000 },
+        { title: "Data 5 GB (30 Hari)", price: 30000 },
+        { title: "Data 12 GB (30 Hari)", price: 55000 }
+      ],
+      dana: [
+        { title: "Saldo DANA 10.000", price: 11000 },
+        { title: "Saldo DANA 20.000", price: 21000 },
+        { title: "Saldo DANA 50.000", price: 51500 }
+      ],
+      gopay: [
+        { title: "Saldo GoPay 10.000", price: 11500 },
+        { title: "Saldo GoPay 25.000", price: 26500 },
+        { title: "Saldo GoPay 50.000", price: 51500 }
+      ],
+      pln: [
+        { title: "Token PLN 20.000", price: 21500 },
+        { title: "Token PLN 50.000", price: 51500 },
+        { title: "Token PLN 100.000", price: 101500 }
+      ]
+    };
+
+    let activeCat = "ALL";
+    let selectedService = services[0];
+    let selectedNominal = catalog.ff[0];
+    let selectedPay = "SALDO";
+    let activePromo = null;
+
+    function filterCategory(el) {
+      document.querySelectorAll(".cat-chip").forEach((c) => c.classList.remove("active"));
+      el.classList.add("active");
+      activeCat = el.dataset.cat;
+      renderServices();
+    }
+
+    function renderServices() {
+      const grid = document.getElementById("serviceGrid");
+      grid.innerHTML = "";
+      const list = activeCat === "ALL" ? services : services.filter((s) => s.cat === activeCat);
+      list.forEach((srv) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "srv-card" + (srv.id === selectedService.id ? " active" : "");
+        btn.innerHTML = `<span class="srv-icon">${srv.icon}</span><span class="srv-name">${srv.name}</span><span class="srv-sub">${srv.sub}</span>`;
+        btn.onclick = () => {
+          selectedService = srv;
+          selectedNominal = catalog[srv.id][0];
+          document.getElementById("targetIdLabel").textContent = srv.label;
+          renderServices();
+          renderNominals();
+          updateSummary();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function renderNominals() {
+      const grid = document.getElementById("nominalGrid");
+      grid.innerHTML = "";
+      (catalog[selectedService.id] || []).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nom-card" + (item.title === selectedNominal.title ? " active" : "");
+        btn.innerHTML = `<strong>${item.title}</strong><span>${fmt(item.price)}</span>`;
+        btn.onclick = () => {
+          selectedNominal = item;
+          renderNominals();
+          updateSummary();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function applyPromo() {
+      const code = document.getElementById("promoInput").value.trim().toUpperCase();
+      if (code === "NEXUS10") {
+        activePromo = { type: "pct", val: 0.1 };
+        showToast("Kode promo NEXUS10 (Diskon 10%) aktif!");
+      } else if (code === "HEMAT2000") {
+        activePromo = { type: "flat", val: 2000 };
+        showToast("Kode promo HEMAT2000 aktif!");
+      } else {
+        activePromo = null;
+        showToast("Kode promo tidak ditemukan.");
+      }
+      updateSummary();
+    }
+
+    function getTotals() {
+      const sub = selectedNominal ? selectedNominal.price : 0;
+      let disc = 0;
+      if (activePromo) {
+        disc = activePromo.type === "pct" ? Math.round(sub * activePromo.val) : Math.min(sub, activePromo.val);
+      }
+      return { sub, disc, total: Math.max(0, sub - disc) };
+    }
+
+    function updateSummary() {
+      const { disc, total } = getTotals();
+      document.getElementById("sumService").textContent = selectedService.name;
+      document.getElementById("sumItem").textContent = selectedNominal.title;
+      document.getElementById("sumDiscount").textContent = "-" + fmt(disc);
+      document.getElementById("sumTotal").textContent = fmt(total);
+    }
+
+    function choosePayment(el) {
+      document.querySelectorAll(".pay-card").forEach((c) => c.classList.remove("active"));
+      el.classList.add("active");
+      selectedPay = el.dataset.pay;
+    }
+
+    function refreshUserData() {
+      const u = getCurrentUser();
+      if (!u) return;
+      document.getElementById("userGreeting").textContent = `Halo, ${u.name}`;
+      document.getElementById("walletUserTag").textContent = `@${u.username}`;
+      document.getElementById("saldoDisplay").textContent = fmt(u.saldo);
+      document.getElementById("paySaldoSub").textContent = `Saldo: ${fmt(u.saldo)}`;
+
+      const hBox = document.getElementById("historyBox");
+      if (!u.logs || !u.logs.length) {
+        hBox.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">Belum ada riwayat transaksi.</p>`;
+      } else {
+        hBox.innerHTML = u.logs.map((l) => `
+          <div class="history-item">
+            <div><strong>${l.title}</strong><div style="font-size:0.73rem;color:var(--muted);">${l.time}</div></div>
+            <strong style="color:var(--accent);">${l.amount}</strong>
+          </div>
+        `).join("");
+      }
+    }
+
+    function mutateCurrentUser(fn) {
+      const active = localStorage.getItem("nexus_session_user");
+      const users = getUsers().map((u) => (u.username === active ? fn(u) : u));
+      saveUsers(users);
+      refreshUserData();
+    }
+
+    /* ===== DEPOSIT SALDO ===== */
+    function openDepositModal() {
+      syncDepositModal();
+      document.getElementById("depositModal").classList.add("show");
+    }
+    function closeDepositModal() {
+      document.getElementById("depositModal").classList.remove("show");
+    }
+    function syncDepositModal() {
+      const amt = Number(document.getElementById("depAmountSelect").value);
+      const m = document.getElementById("depMethodSelect").value;
+      document.getElementById("depQrisCard").style.display = m === "QRIS" ? "block" : "none";
+      document.getElementById("depDanaCard").style.display = m === "DANA" ? "block" : "none";
+      document.getElementById("depQrisNom").textContent = "Bayar: " + fmt(amt);
+      document.getElementById("depDanaNom").textContent = "Transfer: " + fmt(amt);
+    }
+    function confirmDeposit() {
+      const amt = Number(document.getElementById("depAmountSelect").value);
+      const m = document.getElementById("depMethodSelect").value;
+      mutateCurrentUser((u) => {
+        const logs = u.logs || [];
+        logs.unshift({
+          title: `Isi Saldo via ${m}`,
+          amount: `+${fmt(amt)}`,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        return { ...u, saldo: Number(u.saldo || 0) + amt, logs: logs.slice(0, 20) };
+      });
+      closeDepositModal();
+      showToast(`Saldo bertambah ${fmt(amt)}!`);
+    }
+
+    /* ===== CHECKOUT ===== */
+    function processCheckout() {
+      const target = document.getElementById("targetIdInput").value.trim();
+      if (!target) {
+        showToast("Isi User ID atau nomor tujuan dulu.");
+        return;
+      }
+      const { total } = getTotals();
+      const me = getCurrentUser();
+
+      if (selectedPay === "SALDO") {
+        if (!me || Number(me.saldo || 0) < total) {
+          showToast("Saldo tidak cukup. Klik '+ Isi Saldo via Payment' dulu.");
+          return;
+        }
+        mutateCurrentUser((u) => {
+          const logs = u.logs || [];
+          logs.unshift({
+            title: `${selectedService.name} (${selectedNominal.title}) → ${target}`,
+            amount: `-${fmt(total)}`,
+            time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+          });
+          return { ...u, saldo: Number(u.saldo) - total, logs: logs.slice(0, 20) };
+        });
+        showToast("Top up berhasil dibayar memakai Saldo Akun!");
+        return;
+      }
+
+      document.getElementById("orderModalSub").textContent = `${selectedService.name} • ${selectedNominal.title} • ${target}`;
+      document.getElementById("ordQrisCard").style.display = selectedPay === "QRIS" ? "block" : "none";
+      document.getElementById("ordDanaCard").style.display = selectedPay === "DANA" ? "block" : "none";
+      document.getElementById("ordQrisNom").textContent = "Bayar: " + fmt(total);
+      document.getElementById("ordDanaNom").textContent = "Transfer: " + fmt(total);
+      document.getElementById("orderPayModal").classList.add("show");
+    }
+
+    function closeOrderPayModal() {
+      document.getElementById("orderPayModal").classList.remove("show");
+    }
+
+    function confirmExternalOrder() {
+      const target = document.getElementById("targetIdInput").value.trim();
+      const { total } = getTotals();
+      mutateCurrentUser((u) => {
+        const logs = u.logs || [];
+        logs.unshift({
+          title: `${selectedService.name} (${selectedNominal.title}) → ${target} [${selectedPay}]`,
+          amount: fmt(total),
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        return { ...u, logs: logs.slice(0, 20) };
+      });
+      closeOrderPayModal();
+      showToast("Pembayaran dicatat ke riwayat transaksi!");
+    }
+
+    function enterDashboard() {
+      const u = getCurrentUser();
+      if (!u) {
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("authGate").style.display = "flex";
+        return;
+      }
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      renderServices();
+      renderNominals();
+      updateSummary();
+      refreshUserData();
+    }
+
+    enterDashboard();
+  </script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusTopUp — E-Wallet OVO, GoPay &amp; ShopeePay</title>
+  <style>
+    :root {
+      --bg: #050914;
+      --card: rgba(15, 23, 42, 0.88);
+      --card-solid: #0f172a;
+      --card-2: rgba(30, 41, 59, 0.65);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --err: #f87171;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(56, 189, 248, 0.2), transparent 35%),
+        radial-gradient(circle at 88% 12%, rgba(129, 140, 248, 0.2), transparent 36%),
+        var(--bg);
+      padding: 18px 14px 64px;
+      line-height: 1.5;
+    }
+
+    /* ================= AUTH GATE ================= */
+    .auth-gate {
+      min-height: calc(100vh - 36px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 24px;
+      padding: 24px 20px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 900;
+      font-size: 1.05rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(2, 6, 23, 0.85);
+      padding: 5px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .tab-btn {
+      padding: 9px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      color: #cbd5e1;
+      margin: 11px 0 5px;
+      font-weight: 600;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.85);
+      color: var(--text);
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    .auth-msg {
+      min-height: 18px;
+      font-size: 0.78rem;
+      color: var(--err);
+      margin-top: 8px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      font-size: 0.94rem;
+      cursor: pointer;
+    }
+
+    /* ================= BERANDA ================= */
+    #mainApp {
+      display: none;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 14px 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .btn-logout {
+      padding: 7px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(248, 113, 113, 0.35);
+      background: rgba(248, 113, 113, 0.1);
+      color: #fca5a5;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 720px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(14, 116, 144, 0.45), rgba(67, 56, 202, 0.42));
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 22px;
+      padding: 20px;
+    }
+
+    .hero-banner h2 {
+      font-size: 1.28rem;
+      line-height: 1.3;
+      margin-bottom: 6px;
+    }
+
+    .hero-banner p {
+      font-size: 0.83rem;
+      color: #cbd5e1;
+    }
+
+    .wallet-card {
+      background: linear-gradient(145deg, #0f172a, #172554);
+      border: 1px solid rgba(129, 140, 248, 0.45);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .wallet-balance {
+      font-size: 1.7rem;
+      font-weight: 900;
+      color: #7dd3fc;
+      margin: 8px 0 12px;
+    }
+
+    .btn-deposit {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      font-size: 0.83rem;
+      cursor: pointer;
+    }
+
+    .panel {
+      background: var(--card);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .step-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 900;
+      font-size: 0.8rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .step-head h3 { font-size: 0.98rem; }
+
+    .wallet-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 600px) {
+      .wallet-grid { grid-template-columns: 1fr; }
+    }
+
+    .ew-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .ew-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+    }
+
+    .ew-card strong { display: block; font-size: 0.92rem; }
+    .ew-card span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
+
+    .nominal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .nom-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .nom-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .nom-card strong { display: block; font-size: 0.88rem; }
+    .nom-card .nom-price { display: block; margin-top: 3px; font-size: 0.82rem; font-weight: 800; color: var(--accent); }
+    .nom-card .nom-admin { display: block; margin-top: 2px; font-size: 0.71rem; color: #cbd5e1; }
+
+    .pay-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 600px) {
+      .pay-grid { grid-template-columns: 1fr; }
+    }
+
+    .pay-card {
+      background: rgba(2, 6, 23, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    .pay-card.active {
+      border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .summary-box {
+      background: rgba(2, 6, 23, 0.78);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .sum-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      margin-bottom: 6px;
+      color: #cbd5e1;
+    }
+
+    .sum-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1rem;
+      font-weight: 800;
+      border-top: 1px dashed var(--border);
+      padding-top: 9px;
+      margin-top: 6px;
+    }
+
+    .history-item {
+      background: rgba(2, 6, 23, 0.68);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 11px 13px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-bg.show { display: flex; }
+
+    .modal-box {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card-solid);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 22px;
+      padding: 20px;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .qris-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 12px;
+    }
+
+    .qris-img {
+      width: 185px;
+      height: 185px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto;
+      border-radius: 8px;
+    }
+
+    .modal-btns {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn-sec {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ok {
+      flex: 1;
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #03101f;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      background: #0f172a;
+      border: 1px solid var(--accent);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: 0.2s;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GERBANG WAJIB MASUK / DAFTAR AKUN -->
+  <div class="auth-gate" id="authGate">
+    <div class="auth-card">
+      <div class="brand-row">
+        <div class="logo">NT</div>
+        <div>
+          <h1 style="font-size:1.15rem;">NexusTopUp</h1>
+          <p style="font-size:0.78rem;color:var(--muted);">Masuk atau daftar akun dulu untuk membuka beranda</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuth('login')">Masuk Akun</button>
+        <button type="button" class="tab-btn" id="tabRegister" onclick="switchAuth('register')">Daftar Akun</button>
+      </div>
+
+      <div id="loginForm">
+        <label for="loginUser">Username / Nomor HP</label>
+        <input type="text" id="loginUser" placeholder="Masukkan username atau nomor HP" />
+        <label for="loginPin">PIN / Kata Sandi</label>
+        <input type="password" id="loginPin" placeholder="Masukkan PIN / sandi" />
+        <div class="auth-msg" id="loginMsg"></div>
+        <button type="button" class="btn-primary" onclick="doLogin()">Masuk ke Beranda</button>
+      </div>
+
+      <div id="registerForm" style="display:none;">
+        <label for="regName">Nama Panggilan / Lengkap</label>
+        <input type="text" id="regName" placeholder="Contoh: Renza" />
+        <label for="regUser">Username / Nomor HP</label>
+        <input type="text" id="regUser" placeholder="Contoh: renza01 atau 081234567890" />
+        <label for="regPin">Buat PIN / Sandi (min. 4 karakter)</label>
+        <input type="password" id="regPin" placeholder="Buat PIN / sandi" />
+        <div class="auth-msg" id="regMsg"></div>
+        <button type="button" class="btn-primary" onclick="doRegister()">Daftar &amp; Masuk Beranda</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BERANDA E-WALLET -->
+  <div id="mainApp">
+    <header class="topbar">
+      <div class="brand-row" style="margin:0;">
+        <div class="logo">NT</div>
+        <div>
+          <strong style="font-size:1.05rem;display:block;">NexusTopUp E-Wallet</strong>
+          <span id="userGreeting" style="font-size:0.77rem;color:var(--muted);">Halo, Member</span>
+        </div>
+      </div>
+      <button type="button" class="btn-logout" onclick="doLogout()">Keluar</button>
+    </header>
+
+    <section class="hero-grid">
+      <div class="hero-banner">
+        <h2>Top Up OVO, GoPay &amp; ShopeePay</h2>
+        <p>Nominal <strong>Rp 1.000 – Rp 1.000.000</strong> dengan 3 tarif admin: <strong>Rp 500</strong> (kecil), <strong>Rp 1.000</strong> (menengah), dan <strong>Rp 2.500</strong> (besar).</p>
+      </div>
+
+      <div class="wallet-card">
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:#cbd5e1;">
+          <span>Saldo Akun</span>
+          <span id="walletUserTag" style="color:#7dd3fc;font-weight:700;">@member</span>
+        </div>
+        <div class="wallet-balance" id="saldoDisplay">Rp 0</div>
+        <button type="button" class="btn-deposit" onclick="openDepositModal()">+ Isi Saldo via Payment</button>
+      </div>
+    </section>
+
+    <!-- 1. PILIH E-WALLET -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">1</span>
+        <h3>Pilih E-Wallet</h3>
+      </div>
+      <div class="wallet-grid" id="walletGrid">
+        <button type="button" class="ew-card active" data-ew="OVO" onclick="selectWallet(this)">
+          <strong>🟣 OVO</strong>
+          <span>Top Up Saldo OVO</span>
+        </button>
+        <button type="button" class="ew-card" data-ew="GOPAY" onclick="selectWallet(this)">
+          <strong>🟢 GoPay</strong>
+          <span>Top Up Saldo GoPay</span>
+        </button>
+        <button type="button" class="ew-card" data-ew="SHOPEEPAY" onclick="selectWallet(this)">
+          <strong>🟠 ShopeePay</strong>
+          <span>Top Up Saldo ShopeePay</span>
+        </button>
+      </div>
+
+      <label for="ewPhoneInput" id="ewPhoneLabel">Nomor HP Akun OVO</label>
+      <input type="text" id="ewPhoneInput" placeholder="Contoh: 081234567890" />
+    </section>
+
+    <!-- 2. PILIH NOMINAL (RP 1.000 - RP 1.000.000) -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">2</span>
+        <h3>Pilih Nominal (Rp 1.000 – Rp 1.000.000)</h3>
+      </div>
+      <div class="nominal-grid" id="nominalGrid"></div>
+    </section>
+
+    <!-- 3. METODE BAYAR & RINGKASAN -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">3</span>
+        <h3>Metode Pembayaran &amp; Ringkasan</h3>
+      </div>
+
+      <div class="pay-grid">
+        <button type="button" class="pay-card active" data-pay="SALDO" onclick="selectPayment(this)">
+          <strong style="display:block;font-size:0.88rem;">💎 Saldo Akun</strong>
+          <span id="paySaldoSub" style="font-size:0.75rem;color:var(--accent);font-weight:700;">Saldo: Rp 0</span>
+        </button>
+        <button type="button" class="pay-card" data-pay="QRIS" onclick="selectPayment(this)">
+          <strong style="display:block;font-size:0.88rem;">📱 QRIS</strong>
+          <span style="font-size:0.75rem;color:var(--muted);">Renzaa,, Toko Buku</span>
+        </button>
+        <button type="button" class="pay-card" data-pay="DANA" onclick="selectPayment(this)">
+          <strong style="display:block;font-size:0.88rem;">💙 DANA</strong>
+          <span style="font-size:0.75rem;color:var(--muted);">0812-3456-7890</span>
+        </button>
+      </div>
+
+      <div class="summary-box">
+        <div class="sum-row"><span>E-Wallet &amp; Nominal</span><span id="sumNominal">-</span></div>
+        <div class="sum-row"><span>Biaya Admin</span><span id="sumAdmin">Rp 0</span></div>
+        <div class="sum-total"><span>Total Bayar</span><span id="sumTotal" style="color:var(--accent);">Rp 0</span></div>
+      </div>
+
+      <button type="button" class="btn-primary" onclick="processTopup()">Bayar Top Up E-Wallet</button>
+    </section>
+
+    <!-- RIWAYAT -->
+    <section class="panel">
+      <div class="step-head">
+        <span class="step-num">4</span>
+        <h3>Riwayat Saldo &amp; E-Wallet</h3>
+      </div>
+      <div id="historyBox"><p style="font-size:0.82rem;color:var(--muted);">Belum ada riwayat.</p></div>
+    </section>
+  </div>
+
+  <!-- MODAL ISI SALDO -->
+  <div class="modal-bg" id="depositModal">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;">Isi Saldo Akun</h3>
+      <label for="depAmountSelect">Nominal Isi Saldo</label>
+      <select id="depAmountSelect" onchange="syncDepositModal()">
+        <option value="10000">Rp 10.000</option>
+        <option value="20000" selected>Rp 20.000</option>
+        <option value="50000">Rp 50.000</option>
+        <option value="100000">Rp 100.000</option>
+      </select>
+
+      <label for="depMethodSelect">Metode Pembayaran</label>
+      <select id="depMethodSelect" onchange="syncDepositModal()">
+        <option value="QRIS">QRIS (Renzaa,, Toko Buku)</option>
+        <option value="DANA">DANA (0812-3456-7890)</option>
+      </select>
+
+      <div class="qris-card" id="depQrisCard">
+        <div style="font-weight:800;font-size:0.9rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="depQrisNom" style="font-size:0.84rem;font-weight:800;color:#0369a1;">Bayar: Rp 20.000</div>
+      </div>
+
+      <div id="depDanaCard" style="display:none;background:#020617;border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Nomor DANA Tujuan</div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="depDanaNom" style="font-size:0.82rem;color:#cbd5e1;">Transfer: Rp 20.000</div>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="btn-sec" onclick="closeDepositModal()">Batal</button>
+        <button type="button" class="btn-ok" onclick="confirmDeposit()">Saya Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PEMBAYARAN LANGSUNG -->
+  <div class="modal-bg" id="orderPayModal">
+    <div class="modal-box">
+      <h3 style="font-size:1.05rem;">Pembayaran E-Wallet</h3>
+      <p id="orderModalSub" style="font-size:0.8rem;color:var(--muted);margin-top:3px;"></p>
+
+      <div class="qris-card" id="ordQrisCard" style="display:none;">
+        <div style="font-weight:800;font-size:0.9rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="ordQrisNom" style="font-size:0.84rem;font-weight:800;color:#0369a1;"></div>
+      </div>
+
+      <div id="ordDanaCard" style="display:none;background:#020617;border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Nomor DANA Tujuan</div>
+        <div style="font-size:1.05rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="ordDanaNom" style="font-size:0.82rem;color:#cbd5e1;"></div>
+      </div>
+
+      <div class="modal-btns">
+        <button type="button" class="btn-sec" onclick="closeOrderPayModal()">Tutup</button>
+        <button type="button" class="btn-ok" onclick="confirmExternalOrder()">Saya Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const fmt = (n) => "Rp " + Math.max(0, Math.round(Number(n || 0))).toLocaleString("id-ID");
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    /* ===== AUTH ===== */
+    function getUsers() {
+      return JSON.parse(localStorage.getItem("nexus_users_v2") || "[]");
+    }
+    function saveUsers(users) {
+      localStorage.setItem("nexus_users_v2", JSON.stringify(users));
+    }
+    function getCurrentUser() {
+      const u = localStorage.getItem("nexus_session_user");
+      if (!u) return null;
+      return getUsers().find((x) => x.username === u) || null;
+    }
+
+    function switchAuth(mode) {
+      const loginMode = mode === "login";
+      document.getElementById("tabLogin").classList.toggle("active", loginMode);
+      document.getElementById("tabRegister").classList.toggle("active", !loginMode);
+      document.getElementById("loginForm").style.display = loginMode ? "block" : "none";
+      document.getElementById("registerForm").style.display = loginMode ? "none" : "block";
+      document.getElementById("loginMsg").textContent = "";
+      document.getElementById("regMsg").textContent = "";
+    }
+
+    function doRegister() {
+      const name = document.getElementById("regName").value.trim();
+      const username = document.getElementById("regUser").value.trim().toLowerCase();
+      const pin = document.getElementById("regPin").value.trim();
+      const msg = document.getElementById("regMsg");
+
+      if (!name || !username || pin.length < 4) {
+        msg.textContent = "Isi nama, username/no HP, dan PIN minimal 4 karakter.";
+        return;
+      }
+      const users = getUsers();
+      if (users.some((x) => x.username === username)) {
+        msg.textContent = "Akun sudah terdaftar, silakan pindah ke tab Masuk Akun.";
+        return;
+      }
+      users.push({ name, username, pin, saldo: 0, logs: [] });
+      saveUsers(users);
+      localStorage.setItem("nexus_session_user", username);
+      enterDashboard();
+    }
+
+    function doLogin() {
+      const username = document.getElementById("loginUser").value.trim().toLowerCase();
+      const pin = document.getElementById("loginPin").value.trim();
+      const msg = document.getElementById("loginMsg");
+
+      const user = getUsers().find((x) => x.username === username && x.pin === pin);
+      if (!user) {
+        msg.textContent = "Akun belum terdaftar atau PIN salah. Silakan Daftar Akun dulu.";
+        return;
+      }
+      localStorage.setItem("nexus_session_user", user.username);
+      enterDashboard();
+    }
+
+    function doLogout() {
+      localStorage.removeItem("nexus_session_user");
+      document.getElementById("mainApp").style.display = "none";
+      document.getElementById("authGate").style.display = "flex";
+    }
+
+    /* ===== E-WALLET & NOMINAL (1.000 - 1.000.000) + 3 TARIF ADMIN ===== */
+    // Hanya 3 tarif admin:
+    // - Rp 500 untuk nominal <= 5.000
+    // - Rp 1.000 untuk nominal 10.000 - 100.000
+    // - Rp 2.500 untuk nominal >= 250.000
+    function getAdminFee(amount) {
+      if (amount <= 5000) return 500;
+      if (amount <= 100000) return 1000;
+      return 2500;
+    }
+
+    const walletMeta = {
+      OVO: { label: "OVO", fieldLabel: "Nomor HP Akun OVO" },
+      GOPAY: { label: "GoPay", fieldLabel: "Nomor HP Akun GoPay" },
+      SHOPEEPAY: { label: "ShopeePay", fieldLabel: "Nomor HP Akun ShopeePay" }
+    };
+
+    const amountsList = [
+      1000, 2000, 5000,
+      10000, 20000, 50000, 100000,
+      250000, 500000, 1000000
+    ];
+
+    let selectedWallet = "OVO";
+    let selectedAmount = 10000;
+    let selectedPay = "SALDO";
+
+    function selectWallet(el) {
+      document.querySelectorAll(".ew-card").forEach((c) => c.classList.remove("active"));
+      el.classList.add("active");
+      selectedWallet = el.dataset.ew;
+      document.getElementById("ewPhoneLabel").textContent = walletMeta[selectedWallet].fieldLabel;
+      renderNominals();
+      updateSummary();
+    }
+
+    function renderNominals() {
+      const grid = document.getElementById("nominalGrid");
+      grid.innerHTML = "";
+      const wName = walletMeta[selectedWallet].label;
+
+      amountsList.forEach((amt) => {
+        const fee = getAdminFee(amt);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nom-card" + (amt === selectedAmount ? " active" : "");
+        btn.innerHTML = `
+          <strong>${wName} ${fmt(amt)}</strong>
+          <span class="nom-price">${fmt(amt)}</span>
+          <span class="nom-admin">Admin ${fmt(fee)}</span>
+        `;
+        btn.onclick = () => {
+          selectedAmount = amt;
+          renderNominals();
+          updateSummary();
+        };
+        grid.appendChild(btn);
+      });
+    }
+
+    function selectPayment(el) {
+      document.querySelectorAll(".pay-card").forEach((c) => c.classList.remove("active"));
+      el.classList.add("active");
+      selectedPay = el.dataset.pay;
+    }
+
+    function updateSummary() {
+      const fee = getAdminFee(selectedAmount);
+      const total = selectedAmount + fee;
+      document.getElementById("sumNominal").textContent = `${walletMeta[selectedWallet].label} ${fmt(selectedAmount)}`;
+      document.getElementById("sumAdmin").textContent = fmt(fee);
+      document.getElementById("sumTotal").textContent = fmt(total);
+    }
+
+    function refreshUserData() {
+      const u = getCurrentUser();
+      if (!u) return;
+      document.getElementById("userGreeting").textContent = `Halo, ${u.name}`;
+      document.getElementById("walletUserTag").textContent = `@${u.username}`;
+      document.getElementById("saldoDisplay").textContent = fmt(u.saldo);
+      document.getElementById("paySaldoSub").textContent = `Saldo: ${fmt(u.saldo)}`;
+
+      const hBox = document.getElementById("historyBox");
+      if (!u.logs || !u.logs.length) {
+        hBox.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">Belum ada riwayat.</p>`;
+      } else {
+        hBox.innerHTML = u.logs.map((l) => `
+          <div class="history-item">
+            <div><strong>${l.title}</strong><div style="font-size:0.73rem;color:var(--muted);">${l.time}</div></div>
+            <strong style="color:var(--accent);">${l.amount}</strong>
+          </div>
+        `).join("");
+      }
+    }
+
+    function mutateCurrentUser(fn) {
+      const active = localStorage.getItem("nexus_session_user");
+      const users = getUsers().map((u) => (u.username === active ? fn(u) : u));
+      saveUsers(users);
+      refreshUserData();
+    }
+
+    /* ===== DEPOSIT SALDO ===== */
+    function openDepositModal() {
+      syncDepositModal();
+      document.getElementById("depositModal").classList.add("show");
+    }
+    function closeDepositModal() {
+      document.getElementById("depositModal").classList.remove("show");
+    }
+    function syncDepositModal() {
+      const amt = Number(document.getElementById("depAmountSelect").value);
+      const m = document.getElementById("depMethodSelect").value;
+      document.getElementById("depQrisCard").style.display = m === "QRIS" ? "block" : "none";
+      document.getElementById("depDanaCard").style.display = m === "DANA" ? "block" : "none";
+      document.getElementById("depQrisNom").textContent = "Bayar: " + fmt(amt);
+      document.getElementById("depDanaNom").textContent = "Transfer: " + fmt(amt);
+    }
+    function confirmDeposit() {
+      const amt = Number(document.getElementById("depAmountSelect").value);
+      const m = document.getElementById("depMethodSelect").value;
+      mutateCurrentUser((u) => {
+        const logs = u.logs || [];
+        logs.unshift({
+          title: `Isi Saldo via ${m}`,
+          amount: `+${fmt(amt)}`,
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        return { ...u, saldo: Number(u.saldo || 0) + amt, logs: logs.slice(0, 20) };
+      });
+      closeDepositModal();
+      showToast(`Saldo bertambah ${fmt(amt)}!`);
+    }
+
+    /* ===== PROSES TOP UP E-WALLET ===== */
+    function processTopup() {
+      const phone = document.getElementById("ewPhoneInput").value.trim();
+      if (!phone) {
+        showToast(`Isi nomor HP ${walletMeta[selectedWallet].label} dulu.`);
+        return;
+      }
+      const fee = getAdminFee(selectedAmount);
+      const total = selectedAmount + fee;
+      const wName = walletMeta[selectedWallet].label;
+      const me = getCurrentUser();
+
+      if (selectedPay === "SALDO") {
+        if (!me || Number(me.saldo || 0) < total) {
+          showToast(`Saldo kurang (${fmt(total)}). Klik '+ Isi Saldo via Payment' dulu.`);
+          return;
+        }
+        mutateCurrentUser((u) => {
+          const logs = u.logs || [];
+          logs.unshift({
+            title: `${wName} ${fmt(selectedAmount)} → ${phone} (Admin ${fmt(fee)})`,
+            amount: `-${fmt(total)}`,
+            time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+          });
+          return { ...u, saldo: Number(u.saldo) - total, logs: logs.slice(0, 20) };
+        });
+        showToast(`Top up ${wName} ${fmt(selectedAmount)} berhasil!`);
+        return;
+      }
+
+      document.getElementById("orderModalSub").textContent =
+        `${wName} ${fmt(selectedAmount)} + Admin ${fmt(fee)} → ${phone}`;
+      document.getElementById("ordQrisCard").style.display = selectedPay === "QRIS" ? "block" : "none";
+      document.getElementById("ordDanaCard").style.display = selectedPay === "DANA" ? "block" : "none";
+      document.getElementById("ordQrisNom").textContent = "Total Bayar: " + fmt(total);
+      document.getElementById("ordDanaNom").textContent = "Total Transfer: " + fmt(total);
+      document.getElementById("orderPayModal").classList.add("show");
+    }
+
+    function closeOrderPayModal() {
+      document.getElementById("orderPayModal").classList.remove("show");
+    }
+
+    function confirmExternalOrder() {
+      const phone = document.getElementById("ewPhoneInput").value.trim();
+      const fee = getAdminFee(selectedAmount);
+      const total = selectedAmount + fee;
+      const wName = walletMeta[selectedWallet].label;
+
+      mutateCurrentUser((u) => {
+        const logs = u.logs || [];
+        logs.unshift({
+          title: `${wName} ${fmt(selectedAmount)} → ${phone} [${selectedPay}, Admin ${fmt(fee)}]`,
+          amount: fmt(total),
+          time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+        });
+        return { ...u, logs: logs.slice(0, 20) };
+      });
+      closeOrderPayModal();
+      showToast("Transaksi e-wallet dicatat ke riwayat!");
+    }
+
+    function enterDashboard() {
+      const u = getCurrentUser();
+      if (!u) {
+        document.getElementById("mainApp").style.display = "none";
+        document.getElementById("authGate").style.display = "flex";
+        return;
+      }
+      document.getElementById("authGate").style.display = "none";
+      document.getElementById("mainApp").style.display = "block";
+      renderNominals();
+      updateSummary();
+      refreshUserData();
+    }
+
+    enterDashboard();
+  </script>
+</body>
+</html>
+
+
