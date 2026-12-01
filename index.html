@@ -2397,3 +2397,438 @@ Catatan: ${o.note}`);
 </body>
 </html>
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NexusTopUp — Saldo Akun &amp; Top Up Instan</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --card: #0f172a;
+      --card-2: #111c33;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --ok: #22c55e;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: radial-gradient(circle at 15% 10%, rgba(56, 189, 248, 0.16), transparent 35%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 52px;
+    }
+    .wrap { max-width: 900px; margin: 0 auto; }
+    header {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    header h1 { font-size: 1.15rem; }
+    header p { font-size: 0.78rem; color: var(--muted); }
+    .wallet-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 8px 12px;
+      border-radius: 12px;
+    }
+    .wallet-label { font-size: 0.72rem; color: var(--muted); display: block; }
+    .wallet-amount { font-size: 0.98rem; font-weight: 800; color: var(--accent); }
+    .btn-topup-saldo {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 800;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .title { font-size: 0.96rem; font-weight: 700; margin-bottom: 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+    .opt {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      text-align: left;
+      color: var(--text);
+      cursor: pointer;
+    }
+    .opt.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.14); }
+    .opt strong { display: block; font-size: 0.88rem; }
+    .opt span { font-size: 0.78rem; color: var(--accent); font-weight: 700; }
+    label { display: block; font-size: 0.8rem; color: #cbd5e1; margin: 12px 0 6px; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #050a14;
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .pay-choice {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 6px;
+    }
+    @media (max-width: 560px) {
+      .pay-choice { grid-template-columns: 1fr; }
+    }
+    .btn-main {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #04101f;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+    .log-item {
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(2, 6, 23, 0.65);
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-bg {
+      position: fixed; inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      display: none; align-items: center; justify-content: center;
+      padding: 14px; z-index: 40;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 420px;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 18px;
+      padding: 18px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    .qris-card {
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .qris-img {
+      width: 180px; height: 180px;
+      object-fit: contain;
+      display: block;
+      margin: 8px auto;
+      border-radius: 8px;
+    }
+    .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+    .btn-sec {
+      flex: 1; padding: 10px; border-radius: 10px;
+      border: 1px solid var(--border); background: transparent;
+      color: var(--text); font-weight: 700; cursor: pointer;
+    }
+    .btn-ok {
+      flex: 1; padding: 10px; border-radius: 10px; border: none;
+      background: var(--ok); color: #052e16; font-weight: 800; cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>NexusTopUp</h1>
+        <p>Saldo Akun &amp; Top Up Instan</p>
+      </div>
+      <div class="wallet-box">
+        <div>
+          <span class="wallet-label">Saldo Akun</span>
+          <span class="wallet-amount" id="saldoDisplay">Rp 0</span>
+        </div>
+        <button type="button" class="btn-topup-saldo" onclick="openDepositModal()">+ Isi Saldo</button>
+      </div>
+    </header>
+
+    <div class="card">
+      <div class="title">1. Pilih Nominal Top Up</div>
+      <div class="grid" id="itemGrid"></div>
+
+      <label for="targetInput">2. User ID / Nomor Tujuan</label>
+      <input type="text" id="targetInput" placeholder="Contoh: 123456789 atau 081234567890" />
+
+      <label>3. Metode Pembayaran</label>
+      <div class="pay-choice">
+        <button type="button" class="opt active" data-pay="SALDO" onclick="selectPay(this)">
+          <strong>Saldo Akun</strong>
+          <span id="paySaldoHint">Potong saldo</span>
+        </button>
+        <button type="button" class="opt" data-pay="QRIS" onclick="selectPay(this)">
+          <strong>QRIS</strong>
+          <span>Renzaa,, Toko Buku</span>
+        </button>
+        <button type="button" class="opt" data-pay="DANA" onclick="selectPay(this)">
+          <strong>DANA</strong>
+          <span>0812-3456-7890</span>
+        </button>
+      </div>
+
+      <button type="button" class="btn-main" onclick="checkoutOrder()">Bayar Sekarang</button>
+    </div>
+
+    <div class="card">
+      <div class="title">Riwayat Saldo &amp; Transaksi</div>
+      <div id="activityList"><p style="font-size:0.82rem;color:var(--muted);">Belum ada aktivitas.</p></div>
+    </div>
+  </div>
+
+  <!-- Modal Isi Saldo via Payment -->
+  <div class="modal-bg" id="depositModal">
+    <div class="modal-box">
+      <h3 style="font-size:1rem;">Isi Saldo Akun</h3>
+      <p style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Pilih nominal saldo lalu bayar memakai QRIS atau DANA.</p>
+
+      <label for="depositAmountSelect">Nominal Isi Saldo</label>
+      <select id="depositAmountSelect" onchange="updateDepositView()">
+        <option value="10000">Rp 10.000</option>
+        <option value="20000" selected>Rp 20.000</option>
+        <option value="50000">Rp 50.000</option>
+        <option value="100000">Rp 100.000</option>
+      </select>
+
+      <label for="depositMethodSelect">Metode Pembayaran Isi Saldo</label>
+      <select id="depositMethodSelect" onchange="updateDepositView()">
+        <option value="QRIS">QRIS (Renzaa,, Toko Buku)</option>
+        <option value="DANA">DANA (0812-3456-7890)</option>
+      </select>
+
+      <div class="qris-card" id="depQrisBox">
+        <div style="font-weight:800;font-size:0.92rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="depQrisNominal" style="font-size:0.84rem;font-weight:800;color:#0369a1;">Total Bayar: Rp 20.000</div>
+        <a href="qris-renzza.jpg" download="qris-renzza.jpg" style="display:inline-block;margin-top:6px;font-size:0.76rem;color:#0284c7;font-weight:700;">Unduh QR</a>
+      </div>
+
+      <div id="depDanaBox" style="display:none;background:#050a14;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Transfer ke DANA Admin</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="depDanaNominal" style="font-size:0.82rem;color:#cbd5e1;">Nominal: Rp 20.000</div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-sec" onclick="closeDepositModal()">Batal</button>
+        <button type="button" class="btn-ok" onclick="confirmDeposit()">Saya Sudah Bayar (Tambah Saldo)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Pembayaran Langsung Top Up -->
+  <div class="modal-bg" id="payOrderModal">
+    <div class="modal-box">
+      <h3 style="font-size:1rem;">Pembayaran Top Up</h3>
+      <p id="orderSummaryText" style="font-size:0.8rem;color:var(--muted);margin-top:4px;"></p>
+
+      <div class="qris-card" id="orderQrisBox" style="display:none;">
+        <div style="font-weight:800;font-size:0.92rem;">Renzaa,, Toko Buku</div>
+        <div style="font-size:0.72rem;color:#475569;">MERUYA SELATAN • NMID: ID1026527928430</div>
+        <img src="qris-renzza.jpg" alt="QRIS Renzaa,, Toko Buku" class="qris-img" />
+        <div id="orderQrisNominal" style="font-size:0.84rem;font-weight:800;color:#0369a1;"></div>
+      </div>
+
+      <div id="orderDanaBox" style="display:none;background:#050a14;border:1px solid var(--border);border-radius:12px;padding:12px;margin-top:12px;">
+        <div style="font-size:0.78rem;color:var(--muted);">Transfer ke DANA Admin</div>
+        <div style="font-size:1rem;font-weight:800;color:var(--accent);margin:4px 0;">0812-3456-7890</div>
+        <div id="orderDanaNominal" style="font-size:0.82rem;color:#cbd5e1;"></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-sec" onclick="closeOrderModal()">Tutup</button>
+        <button type="button" class="btn-ok" onclick="finishExternalOrder()">Saya Sudah Bayar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const items = [
+      { name: "Saldo DANA 10.000", price: 11000 },
+      { name: "Saldo DANA 20.000", price: 21000 },
+      { name: "Pulsa 5.000", price: 7000 },
+      { name: "140 Diamonds FF", price: 20000 }
+    ];
+
+    let selectedItem = items[0];
+    let selectedPay = "SALDO";
+    let saldo = Number(localStorage.getItem("nexus_saldo") || "0");
+    let logs = JSON.parse(localStorage.getItem("nexus_logs") || "[]");
+
+    const fmt = (n) => "Rp " + Math.max(0, Number(n)).toLocaleString("id-ID");
+
+    function saveState() {
+      localStorage.setItem("nexus_saldo", String(saldo));
+      localStorage.setItem("nexus_logs", JSON.stringify(logs.slice(0, 25)));
+    }
+
+    function renderSaldo() {
+      document.getElementById("saldoDisplay").textContent = fmt(saldo);
+      document.getElementById("paySaldoHint").textContent = "Saldo: " + fmt(saldo);
+    }
+
+    function renderItems() {
+      const box = document.getElementById("itemGrid");
+      box.innerHTML = "";
+      items.forEach((it) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "opt" + (it.name === selectedItem.name ? " active" : "");
+        btn.innerHTML = `<strong>${it.name}</strong><span>${fmt(it.price)}</span>`;
+        btn.onclick = () => { selectedItem = it; renderItems(); };
+        box.appendChild(btn);
+      });
+    }
+
+    function selectPay(el) {
+      document.querySelectorAll(".pay-choice .opt").forEach((b) => b.classList.remove("active"));
+      el.classList.add("active");
+      selectedPay = el.dataset.pay;
+    }
+
+    function addLog(title, amountText) {
+      logs.unshift({
+        title,
+        amountText,
+        time: new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" })
+      });
+      saveState();
+      renderLogs();
+    }
+
+    function renderLogs() {
+      const wrap = document.getElementById("activityList");
+      if (!logs.length) {
+        wrap.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);">Belum ada aktivitas.</p>`;
+        return;
+      }
+      wrap.innerHTML = logs.map((l) => `
+        <div class="log-item">
+          <div><strong>${l.title}</strong><div style="font-size:0.72rem;color:var(--muted);">Jam ${l.time}</div></div>
+          <strong style="color:var(--accent);">${l.amountText}</strong>
+        </div>
+      `).join("");
+    }
+
+    function openDepositModal() {
+      updateDepositView();
+      document.getElementById("depositModal").classList.add("show");
+    }
+
+    function closeDepositModal() {
+      document.getElementById("depositModal").classList.remove("show");
+    }
+
+    function updateDepositView() {
+      const amt = Number(document.getElementById("depositAmountSelect").value);
+      const method = document.getElementById("depositMethodSelect").value;
+      if (method === "QRIS") {
+        document.getElementById("depQrisBox").style.display = "block";
+        document.getElementById("depDanaBox").style.display = "none";
+        document.getElementById("depQrisNominal").textContent = "Total Bayar: " + fmt(amt);
+      } else {
+        document.getElementById("depQrisBox").style.display = "none";
+        document.getElementById("depDanaBox").style.display = "block";
+        document.getElementById("depDanaNominal").textContent = "Nominal: " + fmt(amt);
+      }
+    }
+
+    function confirmDeposit() {
+      const amt = Number(document.getElementById("depositAmountSelect").value);
+      const method = document.getElementById("depositMethodSelect").value;
+      saldo += amt;
+      saveState();
+      renderSaldo();
+      addLog(`Isi Saldo via ${method}`, `+${fmt(amt)}`);
+      closeDepositModal();
+    }
+
+    function checkoutOrder() {
+      const target = document.getElementById("targetInput").value.trim();
+      if (!target) {
+        alert("Isi User ID atau nomor tujuan terlebih dahulu.");
+        return;
+      }
+
+      if (selectedPay === "SALDO") {
+        if (saldo < selectedItem.price) {
+          alert(`Saldo tidak cukup (${fmt(saldo)}). Klik "+ Isi Saldo" lalu bayar via QRIS atau DANA terlebih dahulu.`);
+          return;
+        }
+        saldo -= selectedItem.price;
+        saveState();
+        renderSaldo();
+        addLog(`Top Up ${selectedItem.name} -> ${target} (Saldo)`, `-${fmt(selectedItem.price)}`);
+        alert("Pembayaran berhasil dipotong dari Saldo Akun!");
+        return;
+      }
+
+      document.getElementById("orderSummaryText").textContent =
+        `${selectedItem.name} • Tujuan: ${target} • Metode: ${selectedPay}`;
+      if (selectedPay === "QRIS") {
+        document.getElementById("orderQrisBox").style.display = "block";
+        document.getElementById("orderDanaBox").style.display = "none";
+        document.getElementById("orderQrisNominal").textContent = "Total Bayar: " + fmt(selectedItem.price);
+      } else {
+        document.getElementById("orderQrisBox").style.display = "none";
+        document.getElementById("orderDanaBox").style.display = "block";
+        document.getElementById("orderDanaNominal").textContent = "Nominal Transfer: " + fmt(selectedItem.price);
+      }
+      document.getElementById("payOrderModal").classList.add("show");
+    }
+
+    function closeOrderModal() {
+      document.getElementById("payOrderModal").classList.remove("show");
+    }
+
+    function finishExternalOrder() {
+      const target = document.getElementById("targetInput").value.trim() || "-";
+      addLog(`Top Up ${selectedItem.name} -> ${target} (${selectedPay})`, fmt(selectedItem.price));
+      closeOrderModal();
+      alert("Transaksi tercatat di riwayat!");
+    }
+
+    renderSaldo();
+    renderItems();
+    renderLogs();
+  </script>
+</body>
+</html>
