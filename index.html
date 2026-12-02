@@ -218,6 +218,12 @@
       font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
       background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35);
     }
+    .nom-banner {
+      margin-top: 10px; padding: 10px 12px; border-radius: 12px;
+      background: rgba(56, 189, 248, 0.12); border: 1px solid rgba(56, 189, 248, 0.38);
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    }
+    .nom-banner-val { font-size: 1rem; font-weight: 900; color: #7dd3fc; }
     .qr-panel {
       margin-top: 10px; padding: 12px; border-radius: 14px;
       background: var(--bg); border: 1px dashed rgba(56, 189, 248, 0.45);
@@ -469,7 +475,18 @@
         <div><span>Produk</span><span id="cItem">-</span></div>
         <div><span>Tujuan</span><span id="cTarget">-</span></div>
         <div><span>Metode</span><span id="cMethod">-</span></div>
+        <div><span>Harga Pokok</span><span id="cBase">Rp 0</span></div>
+        <div><span>Biaya Admin</span><span id="cAdmin">Rp 0</span></div>
+        <div><span>Diskon Promo</span><span id="cDisc">-Rp 0</span></div>
         <div class="tot"><span>Total Bayar</span><span id="cTotal">Rp 0</span></div>
+      </div>
+
+      <div class="nom-banner">
+        <div>
+          <span style="font-size:0.68rem;color:var(--muted);display:block;">Nominal Pembayaran Tagihan</span>
+          <span class="nom-banner-val" id="cBannerTotal">Rp 0</span>
+        </div>
+        <button type="button" class="btn-sec" id="copyAmtBtn" style="padding:7px 12px;font-size:0.74rem;" onclick="copyCheckoutAmount()">Salin Nominal</button>
       </div>
 
       <div id="checkoutMethodBody"></div>
@@ -1029,7 +1046,9 @@
 
       if (!checked) return setMsg("Centang kotak konfirmasi terlebih dahulu.", true);
 
-      const total = getNetTotal();
+      const gross = sellPrice(pkg);
+      const validDisc = Math.min(disc, gross);
+      const total = Math.max(0, gross - validDisc);
       const invId = "NX-" + Date.now().toString().slice(-6);
       pendingOrder = {
         invId,
@@ -1037,6 +1056,9 @@
         name: pkg.name,
         tujuan,
         payMethod,
+        base: pkg.base,
+        admin: pkg.admin,
+        disc: validDisc,
         total
       };
 
@@ -1044,30 +1066,34 @@
       document.getElementById("cItem").textContent = pkg.name;
       document.getElementById("cTarget").textContent = tujuan;
       document.getElementById("cMethod").textContent = payMethod;
+      document.getElementById("cBase").textContent = rp(pkg.base);
+      document.getElementById("cAdmin").textContent = rp(pkg.admin);
+      document.getElementById("cDisc").textContent = "-" + rp(validDisc);
       document.getElementById("cTotal").textContent = rp(total);
+      document.getElementById("cBannerTotal").textContent = rp(total);
 
       const body = document.getElementById("checkoutMethodBody");
       if (payMethod === "QRIS") {
         body.innerHTML = `
           <div class="qr-panel">
-            <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:4px;">Scan Kode QRIS</strong>
+            <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:4px;">Scan Kode QRIS — Bayar Pas ${rp(total)}</strong>
             <img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qr-img" onerror="this.style.display='none'" />
             <div class="qr-amt-row">
-              <span>Nominal Pas: <strong style="color:#7dd3fc;">${rp(total)}</strong></span>
-              <button type="button" class="btn-sec" id="copyAmtBtn" style="padding:5px 10px;font-size:0.72rem;" onclick="copyCheckoutAmount()">Salin Nominal</button>
+              <span>Nominal Wajib Dibayar: <strong style="color:#7dd3fc;">${rp(total)}</strong></span>
+              <span style="font-size:0.7rem;color:var(--muted);">(${escapeHtml(pkg.name)})</span>
             </div>
-            <p style="font-size:0.7rem;color:var(--muted);text-align:left;">Scan menggunakan DANA, GoPay, OVO, ShopeePay, atau Mobile Banking sesuai nominal di atas, lalu tekan <b>Saya Sudah Bayar</b>.</p>
+            <p style="font-size:0.7rem;color:var(--muted);text-align:left;">QRIS statis tidak mengisi nominal otomatis—ketik manual <b>${rp(total)}</b> di aplikasi pembayaran saat scan, atau klik <b>Batal / Ubah Pesanan</b> jika ingin mengganti nominal.</p>
           </div>
         `;
       } else {
         body.innerHTML = `
           <div class="ew-pay-panel">
-            <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:6px;">Pembayaran via ${escapeHtml(payMethod)}</strong>
+            <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:6px;">Pembayaran via ${escapeHtml(payMethod)} — ${rp(total)}</strong>
             <div class="qr-amt-row">
               <span>Nominal Transfer: <strong style="color:#7dd3fc;">${rp(total)}</strong></span>
-              <button type="button" class="btn-sec" id="copyAmtBtn" style="padding:5px 10px;font-size:0.72rem;" onclick="copyCheckoutAmount()">Salin Nominal</button>
+              <span style="font-size:0.7rem;color:var(--muted);">Pokok ${rp(pkg.base)} + Admin ${rp(pkg.admin)}</span>
             </div>
-            <p style="font-size:0.72rem;color:var(--muted);">Selesaikan transfer saldo ${escapeHtml(payMethod)} sebesar ${rp(total)}, simpan bukti transfer, lalu tekan <b>Saya Sudah Bayar</b>.</p>
+            <p style="font-size:0.72rem;color:var(--muted);">Transfer sesuai nominal <b>${rp(total)}</b> ke akun ${escapeHtml(payMethod)}, lalu tekan <b>Saya Sudah Bayar</b>.</p>
           </div>
         `;
       }
@@ -1135,4 +1161,3 @@
   </script>
 </body>
 </html>
-
