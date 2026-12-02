@@ -206,7 +206,6 @@
       line-height: 1.5;
     }
 
-    /* Mascot Anime SVG Bergerak */
     .anime-mascot-wrap {
       width: 116px;
       flex-shrink: 0;
@@ -219,40 +218,15 @@
       0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
       50% { transform: translateY(-8px) rotate(1.5deg); }
     }
-    .aura-ring {
-      transform-origin: 60px 62px;
-      animation: spinSlow 10s linear infinite;
-    }
-    .crystal-gem {
-      transform-origin: 96px 26px;
-      animation: gemBounce 2s ease-in-out infinite;
-    }
-    .scarf-wave {
-      transform-origin: 60px 88px;
-      animation: scarfSway 2.4s ease-in-out infinite alternate;
-    }
-    .eye-blink {
-      transform-origin: center;
-      animation: blinkAnim 4.5s infinite;
-    }
-    @keyframes spinSlow {
-      0% { transform: rotate(0deg); }
-      100% { transform: rotate(360deg); }
-    }
-    @keyframes gemBounce {
-      0%, 100% { transform: translateY(0) scale(1); }
-      50% { transform: translateY(-5px) scale(1.1); }
-    }
-    @keyframes scarfSway {
-      0% { transform: skewX(-4deg); }
-      100% { transform: skewX(5deg); }
-    }
-    @keyframes blinkAnim {
-      0%, 46%, 50%, 100% { transform: scaleY(1); }
-      48% { transform: scaleY(0.15); }
-    }
+    .aura-ring { transform-origin: 60px 62px; animation: spinSlow 10s linear infinite; }
+    .crystal-gem { transform-origin: 96px 26px; animation: gemBounce 2s ease-in-out infinite; }
+    .scarf-wave { transform-origin: 60px 88px; animation: scarfSway 2.4s ease-in-out infinite alternate; }
+    .eye-blink { transform-origin: center; animation: blinkAnim 4.5s infinite; }
+    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+    @keyframes gemBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.1); } }
+    @keyframes scarfSway { 0% { transform: skewX(-4deg); } 100% { transform: skewX(5deg); } }
+    @keyframes blinkAnim { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.15); } }
 
-    /* Marquee Bergerak */
     .ticker-wrap {
       overflow: hidden;
       border-radius: 10px;
@@ -288,6 +262,89 @@
     }
     .stat-label { font-size: 10.5px; color: #94a3b8; display: block; }
     .stat-val { font-size: 12px; font-weight: 700; color: #f1f5f9; margin-top: 2px; display: block; }
+
+    /* Grid Button Layanan Gaya Ikon + Label Seperti Gambar */
+    .service-group-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #93c5fd;
+      margin: 12px 0 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .service-group-label:first-of-type { margin-top: 2px; }
+
+    .icon-grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .tile-btn {
+      position: relative;
+      background: rgba(12, 20, 33, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 13px;
+      padding: 11px 6px 9px;
+      color: #e2e8f0;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 7px;
+      text-align: center;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+    .tile-btn:active { transform: scale(0.96); }
+    .tile-btn.active {
+      background: linear-gradient(155deg, rgba(37, 99, 235, 0.28), rgba(236, 72, 153, 0.14));
+      border-color: #60a5fa;
+      box-shadow: 0 0 14px rgba(59, 130, 246, 0.25);
+    }
+
+    .tile-badge {
+      position: absolute;
+      top: -6px;
+      right: 4px;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+      color: #fff;
+      background: linear-gradient(135deg, #f59e0b, #ec4899);
+    }
+    .tile-badge.new {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+    }
+
+    .tile-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #38bdf8);
+      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28);
+    }
+    .tile-icon.pink { background: linear-gradient(135deg, #ec4899, #f43f5e); box-shadow: 0 5px 12px rgba(236, 72, 153, 0.28); }
+    .tile-icon.green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
+    .tile-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
+    .tile-icon.amber { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
+
+    .tile-label {
+      font-size: 10.8px;
+      font-weight: 600;
+      line-height: 1.25;
+      color: #e2e8f0;
+      word-break: break-word;
+    }
 
     .card {
       background: rgba(15, 23, 36, 0.9);
@@ -357,9 +414,7 @@
       font-weight: 700;
       cursor: pointer;
       text-align: left;
-      transition: transform 0.15s ease, border-color 0.2s ease;
     }
-    .choice-btn:active { transform: scale(0.98); }
     .choice-btn.center { text-align: center; }
     .choice-btn.active {
       background: linear-gradient(145deg, rgba(59, 130, 246, 0.28), rgba(236, 72, 153, 0.16));
@@ -517,10 +572,22 @@
       font-size: 11.5px;
       color: #94a3b8;
     }
+
+    .back-top-btn {
+      display: block;
+      margin: 14px auto 0;
+      background: rgba(37, 99, 235, 0.22);
+      border: 1px solid rgba(96, 165, 250, 0.35);
+      color: #93c5fd;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <!-- Latar belakang anime dinamis -->
   <div class="anime-bg" aria-hidden="true">
     <div class="cyber-grid"></div>
     <div class="orb orb-1"></div>
@@ -529,7 +596,7 @@
     <div id="sakura-layer"></div>
   </div>
 
-  <div class="container">
+  <div class="container" id="top-page">
     <div class="topbar">
       <div class="brand">
         <div class="brand-logo">NT</div>
@@ -544,17 +611,15 @@
       </div>
     </div>
 
-    <!-- Beranda Anime Bergerak -->
     <div class="hero-card">
       <div class="hero-scanline"></div>
       <div class="hero-top-flex">
         <div class="hero-text-col">
           <div class="hero-badge">✦ ANIME CYBER STORE • LIVE 24 JAM</div>
           <h1 class="hero-title">Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
-          <p class="hero-desc">Pilih paket favoritmu, pakai kode promo aktif, dan selesaikan pembayaran lewat Saldo Akun, QRIS, DANA, atau GoPay.</p>
+          <p class="hero-desc">Ketuk ikon layanan di bawah untuk memilih paket, lalu bayar via Saldo Akun, QRIS, DANA, atau GoPay.</p>
         </div>
 
-        <!-- Ilustrasi Karakter Anime Cyber-Gamer SVG Bergerak -->
         <div class="anime-mascot-wrap" aria-hidden="true">
           <svg width="114" height="118" viewBox="0 0 120 124" fill="none" xmlns="http://www.w3.org/2000/svg">
             <defs>
@@ -572,52 +637,30 @@
                 <stop offset="1" stop-color="#0F172A"/>
               </linearGradient>
             </defs>
-
-            <!-- Cincin hologram berputar -->
             <g class="aura-ring">
               <circle cx="60" cy="62" r="46" stroke="url(#auraGrad)" stroke-width="2" stroke-dasharray="10 6" opacity="0.85"/>
               <circle cx="60" cy="62" r="39" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 8" opacity="0.55"/>
             </g>
-
-            <!-- Kristal Diamond Melayang -->
             <g class="crystal-gem">
               <polygon points="96,14 104,24 96,36 88,24" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.2"/>
               <polygon points="96,14 104,24 96,24" fill="#E0F2FE" opacity="0.75"/>
             </g>
-
-            <!-- Syal cyber berkibar -->
             <path class="scarf-wave" d="M36 82 C20 86, 16 98, 26 103 C34 106, 44 95, 48 88 Z" fill="#EC4899"/>
-
-            <!-- Jaket / Kostum Anime -->
             <path d="M33 114 C35 90, 44 82, 60 82 C76 82, 85 90, 87 114 Z" fill="url(#coatGrad)" stroke="#60A5FA" stroke-width="1.5"/>
             <path d="M51 82 L60 98 L69 82" stroke="#F472B6" stroke-width="2" fill="none"/>
-
-            <!-- Rambut Belakang -->
             <path d="M32 54 C28 74, 34 86, 40 88 C38 72, 40 60, 44 54 Z" fill="#312E81"/>
             <path d="M88 54 C92 74, 86 86, 80 88 C82 72, 80 60, 76 54 Z" fill="#312E81"/>
-
-            <!-- Wajah Anime -->
             <path d="M40 46 C40 34, 80 34, 80 46 C80 63, 71 74, 60 74 C49 74, 40 63, 40 46 Z" fill="#FDE6D8"/>
-
-            <!-- Pipi merona -->
             <ellipse cx="47" cy="59" rx="3.5" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
             <ellipse cx="73" cy="59" rx="3.5" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
-
-            <!-- Mata Anime Berkilau -->
             <g class="eye-blink">
               <ellipse cx="50" cy="53" rx="3.6" ry="4.5" fill="#1E1B4B"/>
               <circle cx="49" cy="51.5" r="1.4" fill="#FFFFFF"/>
               <ellipse cx="70" cy="53" rx="3.6" ry="4.5" fill="#1E1B4B"/>
               <circle cx="69" cy="51.5" r="1.4" fill="#FFFFFF"/>
             </g>
-
-            <!-- Senyum -->
             <path d="M56 64 Q60 68 64 64" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-
-            <!-- Rambut Depan & Poni Anime -->
             <path d="M34 49 C33 27, 47 19, 60 19 C73 19, 87 27, 86 49 C82 40, 77 36, 72 44 C68 35, 63 35, 60 45 C56 35, 51 35, 47 44 C43 36, 38 40, 34 49 Z" fill="url(#hairGrad)"/>
-
-            <!-- Headset Gaming Neon -->
             <path d="M34 48 C34 28, 86 28, 86 48" stroke="#F472B6" stroke-width="3" fill="none"/>
             <rect x="29" y="44" width="7" height="14" rx="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
             <rect x="84" y="44" width="7" height="14" rx="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
@@ -625,10 +668,9 @@
         </div>
       </div>
 
-      <!-- Teks Berjalan (Marquee) -->
       <div class="ticker-wrap">
         <div class="ticker-move">
-          ⚡ PROMO AKTIF: HEMAT5RB (Potongan Rp 5.000) • NEXUS10 (Diskon 10%) • TOPUP2K (Potongan Rp 2.000) • Support FF, ML, Genshin, PUBG, Google Play, Pulsa &amp; E-Wallet ⚡
+          ⚡ PROMO AKTIF: HEMAT5RB (Potongan Rp 5.000) • NEXUS10 (Diskon 10%) • TOPUP2K (Potongan Rp 2.000) • Ketuk tombol layanan di bawah untuk langsung pilih paket ⚡
         </div>
       </div>
 
@@ -643,8 +685,68 @@
         </div>
         <div class="stat-box">
           <span class="stat-label">Layanan</span>
-          <span class="stat-val">4 Kategori</span>
+          <span class="stat-val">12+ Item</span>
         </div>
+      </div>
+    </div>
+
+    <!-- Menu Grid Tombol Layanan Gaya Ikon + Label -->
+    <div class="card">
+      <div class="section-title">
+        <span>Semua Layanan</span>
+        <span style="font-size:11.5px;color:#94a3b8;font-weight:500;">Ketuk ikon untuk pilih paket</span>
+      </div>
+
+      <div class="service-group-label">
+        <span>Voucher Games &amp; Google Play</span>
+      </div>
+      <div class="icon-grid-4">
+        <button type="button" class="tile-btn active" data-layanan="GAME" data-keyword="FF">
+          <span class="tile-badge new">HOT</span>
+          <span class="tile-icon pink">FF</span>
+          <span class="tile-label">Voucher Free Fire</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="ML">
+          <span class="tile-icon">ML</span>
+          <span class="tile-label">Voucher MLBB</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="PUBG">
+          <span class="tile-icon amber">UC</span>
+          <span class="tile-label">Voucher PUBGM</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="GI">
+          <span class="tile-icon purple">GI</span>
+          <span class="tile-label">Genshin Impact</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="GPLAY" data-keyword="">
+          <span class="tile-badge">PROMO</span>
+          <span class="tile-icon green">▶</span>
+          <span class="tile-label">Google Play</span>
+        </button>
+      </div>
+
+      <div class="service-group-label">
+        <span>Pulsa, Data &amp; Saldo E-Wallet</span>
+      </div>
+      <div class="icon-grid-4">
+        <button type="button" class="tile-btn" data-layanan="PULSA" data-keyword="Pulsa">
+          <span class="tile-icon">☎</span>
+          <span class="tile-label">Pulsa All Op</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="PULSA" data-keyword="Paket Data">
+          <span class="tile-badge">PROMO</span>
+          <span class="tile-icon purple">📶</span>
+          <span class="tile-label">Paket Data</span>
+        </button>
+        <button type="button" class="tile-btn" data-layanan="EWALLET" data-keyword="">
+          <span class="tile-icon green">👛</span>
+          <span class="tile-label">Saldo E-Wallet</span>
+        </button>
+        <button type="button" class="tile-btn" id="btn-tile-topup-saldo">
+          <span class="tile-badge new">BARU</span>
+          <span class="tile-icon pink">+</span>
+          <span class="tile-label">Top Up Saldo</span>
+        </button>
       </div>
     </div>
 
@@ -751,7 +853,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="card" id="card-checkout">
       <div class="section-title">
         <span>1. Pilih Layanan &amp; Nominal</span>
       </div>
@@ -859,11 +961,11 @@
         <span>Riwayat Pembelian</span>
       </div>
       <div id="daftar-pesanan-box" style="font-size:12px;color:#94a3b8;">Belum ada transaksi pembelian.</div>
+      <button type="button" class="back-top-btn" onclick="document.getElementById('top-page').scrollIntoView({ behavior: 'smooth' })">↑ KEMBALI KE ATAS</button>
     </div>
   </div>
 
   <script>
-    /* Generator kelopak sakura & partikel cahaya bergerak */
     (function buatPartikelAnime() {
       const layer = document.getElementById("sakura-layer");
       if (!layer) return;
@@ -1064,10 +1166,23 @@
       `).join("");
     }
 
-    function renderPaket() {
+    function sinkronLayanan(layanan, keyword = "") {
+      layananTerpilih = layanan;
+      document.querySelectorAll(".layanan-btn").forEach((b) => {
+        b.classList.toggle("active", b.dataset.layanan === layanan);
+      });
+
       const selectEl = document.getElementById("select-paket");
-      const daftar = PAKET_LAYANAN[layananTerpilih] || PAKET_LAYANAN.GAME;
+      const daftar = PAKET_LAYANAN[layanan] || PAKET_LAYANAN.GAME;
       selectEl.innerHTML = daftar.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
+
+      if (keyword) {
+        const matchIdx = daftar.findIndex((p) => p.nama.toLowerCase().includes(keyword.toLowerCase()));
+        if (matchIdx >= 0) {
+          selectEl.value = String(matchIdx);
+        }
+      }
+
       renderPricelist();
       updateRingkasanCheckout();
     }
@@ -1379,6 +1494,21 @@
       }).join("");
     }
 
+    document.querySelectorAll(".tile-btn[data-layanan]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tile-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        sinkronLayanan(btn.dataset.layanan, btn.dataset.keyword || "");
+        document.getElementById("card-checkout").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    document.getElementById("btn-tile-topup-saldo").addEventListener("click", () => {
+      const panel = document.getElementById("panel-topup-saldo");
+      panel.style.display = "block";
+      panel.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
     document.getElementById("btn-buka-akun").addEventListener("click", () => {
       const panel = document.getElementById("panel-akun");
       panel.style.display = panel.style.display === "block" ? "none" : "block";
@@ -1476,10 +1606,7 @@
 
     document.querySelectorAll(".layanan-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll(".layanan-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        layananTerpilih = btn.dataset.layanan;
-        renderPaket();
+        sinkronLayanan(btn.dataset.layanan, "");
       });
     });
 
@@ -1520,7 +1647,7 @@
     });
 
     initData();
-    renderPaket();
+    sinkronLayanan("GAME", "");
     renderTagihan();
     renderPesanan();
   </script>
