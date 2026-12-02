@@ -19,7 +19,7 @@ cat << 'EOF' > index.html
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { min-height: 100vh; background: var(--bg); color: var(--text); padding: 14px; line-height: 1.45; }
+    body { min-height: 100vh; background: var(--bg); color: var(--text); padding: 14px 12px 36px; line-height: 1.45; }
     .wrap { max-width: 560px; margin: 0 auto; }
 
     .topbar {
@@ -41,25 +41,26 @@ cat << 'EOF' > index.html
 
     .card {
       background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px; margin-bottom: 12px;
+      padding: 16px 14px; margin-bottom: 12px;
     }
-    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 800; font-size: 0.92rem; }
+    .step-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-weight: 800; font-size: 0.9rem; }
     .step-num {
       width: 22px; height: 22px; border-radius: 999px; background: var(--brand); color: #05101d;
       font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-svc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .opt {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+      padding: 10px 10px; text-align: left; color: var(--text); cursor: pointer;
     }
     .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.14); }
-    .opt strong { display: block; font-size: 0.84rem; }
-    .opt span { display: block; font-size: 0.75rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
-    .opt small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
+    .opt strong { display: block; font-size: 0.82rem; }
+    .opt span { display: block; font-size: 0.72rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+    .opt small { display: block; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
 
-    label { display: block; font-size: 0.76rem; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
+    label { display: block; font-size: 0.76rem; color: #cbd5e1; margin: 11px 0 5px; font-weight: 600; }
     input, select {
       width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-size: 0.86rem; outline: none;
@@ -71,9 +72,21 @@ cat << 'EOF' > index.html
       white-space: nowrap;
     }
 
-    .sum { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 0.82rem; }
-    .sum div { display: flex; justify-content: space-between; margin-bottom: 5px; color: var(--muted); }
-    .sum .tot { color: var(--text); font-weight: 800; font-size: 0.94rem; margin-top: 6px; }
+    .pay-box {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem;
+    }
+    .pay-box strong { display: block; font-size: 0.84rem; color: #7dd3fc; margin-bottom: 4px; }
+    .pay-box p { color: var(--muted); }
+    .qr-img {
+      display: block; max-width: 190px; width: 100%; margin: 8px auto 4px;
+      border-radius: 10px; border: 1px solid var(--border);
+    }
+
+    .sum { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem; }
+    .sum div { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--muted); }
+    .sum div:last-of-type:not(.tot) { margin-bottom: 0; }
+    .sum .tot { border-top: 1px solid var(--border); padding-top: 8px; color: var(--text); font-weight: 800; font-size: 0.94rem; margin-top: 8px; margin-bottom: 0; }
     .sum .tot span:last-child { color: var(--brand); }
 
     .btn-main {
@@ -98,7 +111,7 @@ cat << 'EOF' > index.html
         <div class="logo">NT</div>
         <div>
           <strong style="font-size:0.98rem;display:block;">NexusTopUp</strong>
-          <span style="font-size:0.72rem;color:var(--muted);">Game • Pulsa • Data • E-Wallet</span>
+          <span style="font-size:0.72rem;color:var(--muted);">Game • Pulsa • E-Wallet • Google Play</span>
         </div>
       </div>
       <span class="pill">● Layanan Aktif</span>
@@ -106,31 +119,71 @@ cat << 'EOF' > index.html
 
     <section class="card">
       <div class="step-head"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
-      <div class="grid-2" id="svcGrid">
+      <div class="grid-svc" id="svcGrid">
         <button type="button" class="opt active" data-svc="GAME" onclick="pickSvc(this)">
           <strong>Game Populer</strong>
           <span>FF • ML</span>
           <small>Diamonds instan</small>
         </button>
+        <button type="button" class="opt" data-svc="GOOGLE_PLAY" onclick="pickSvc(this)">
+          <strong>Google Play</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 1.000</small>
+        </button>
+        <button type="button" class="opt" data-svc="EW_GOPAY" onclick="pickSvc(this)">
+          <strong>Saldo GoPay</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 500</small>
+        </button>
+        <button type="button" class="opt" data-svc="EW_LINKAJA" onclick="pickSvc(this)">
+          <strong>Saldo LinkAja</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 500</small>
+        </button>
+        <button type="button" class="opt" data-svc="EW_DANA" onclick="pickSvc(this)">
+          <strong>Saldo DANA</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 500</small>
+        </button>
+        <button type="button" class="opt" data-svc="EW_OVO" onclick="pickSvc(this)">
+          <strong>Saldo OVO</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 500</small>
+        </button>
+        <button type="button" class="opt" data-svc="EW_SHOPEEPAY" onclick="pickSvc(this)">
+          <strong>Saldo ShopeePay</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 500</small>
+        </button>
         <button type="button" class="opt" data-svc="PULSA_SMARTFREN" onclick="pickSvc(this)">
           <strong>Pulsa Smartfren</strong>
           <span>5.000 – 1.000.000</span>
-          <small>All nominal reguler</small>
+          <small>Admin mulai Rp 1.000</small>
         </button>
         <button type="button" class="opt" data-svc="PULSA_TRI" onclick="pickSvc(this)">
           <strong>Pulsa Tri</strong>
           <span>5.000 – 1.000.000</span>
-          <small>All nominal reguler</small>
+          <small>Admin mulai Rp 1.000</small>
+        </button>
+        <button type="button" class="opt" data-svc="PULSA_AXIS" onclick="pickSvc(this)">
+          <strong>Pulsa AXIS</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 1.000</small>
         </button>
         <button type="button" class="opt" data-svc="PULSA_XL" onclick="pickSvc(this)">
           <strong>Pulsa XL</strong>
           <span>5.000 – 1.000.000</span>
-          <small>All nominal reguler</small>
+          <small>Admin mulai Rp 1.000</small>
         </button>
         <button type="button" class="opt" data-svc="PULSA_TELKOMSEL" onclick="pickSvc(this)">
           <strong>Pulsa Telkomsel</strong>
           <span>5.000 – 1.000.000</span>
-          <small>Simpati &amp; By.U</small>
+          <small>Admin mulai Rp 1.000</small>
+        </button>
+        <button type="button" class="opt" data-svc="PULSA_BYU" onclick="pickSvc(this)">
+          <strong>Pulsa by.U</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 1.000</small>
         </button>
       </div>
 
@@ -138,8 +191,8 @@ cat << 'EOF' > index.html
       <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
 
       <div class="step-head" style="margin-top:16px;"><span class="step-num">2</span><span>Lengkapi Tujuan</span></div>
-      <label for="uidInput">User ID / Nomor Tujuan</label>
-      <input type="text" id="uidInput" placeholder="Contoh: 12345678 atau 088123456789" />
+      <label for="uidInput">User ID / Nomor Tujuan / Akun</label>
+      <input type="text" id="uidInput" placeholder="Contoh: 12345678, 088123456789, atau email/ID" />
 
       <label for="zoneInput">Server / Zona (Opsional)</label>
       <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
@@ -152,16 +205,22 @@ cat << 'EOF' > index.html
       </div>
 
       <label>Metode Pembayaran</label>
-      <div class="grid-2" id="payGrid">
-        <button type="button" class="opt active" data-pay="QRIS Instan" onclick="pickPay(this)">
-          <strong>QRIS Instan</strong>
+      <div class="grid-3" id="payGrid">
+        <button type="button" class="opt active" data-pay="DANA" onclick="pickPay(this)">
+          <strong>DANA</strong>
+          <span>E-Wallet</span>
+        </button>
+        <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)">
+          <strong>GoPay</strong>
+          <span>E-Wallet</span>
+        </button>
+        <button type="button" class="opt" data-pay="QRIS" onclick="pickPay(this)">
+          <strong>QRIS</strong>
           <span>Scan QR</span>
         </button>
-        <button type="button" class="opt" data-pay="E-Wallet DANA" onclick="pickPay(this)">
-          <strong>E-Wallet DANA</strong>
-          <span>Transfer</span>
-        </button>
       </div>
+
+      <div class="pay-box" id="payInfoBox"></div>
 
       <div class="sum">
         <div><span>Item</span><span id="sItem">-</span></div>
@@ -182,50 +241,104 @@ cat << 'EOF' > index.html
   </div>
 
   <script>
-    const pulsaNominals = [
-      { nom: 5000, admin: 2000 },
-      { nom: 10000, admin: 2500 },
-      { nom: 15000, admin: 3000 },
-      { nom: 20000, admin: 3500 },
-      { nom: 25000, admin: 4000 },
-      { nom: 50000, admin: 6500 },
-      { nom: 100000, admin: 11000 },
-      { nom: 150000, admin: 15000 },
-      { nom: 200000, admin: 19000 },
-      { nom: 300000, admin: 27000 },
-      { nom: 500000, admin: 42000 },
-      { nom: 1000000, admin: 75000 }
+    const gplayAdminTable = [
+      { nom: 5000, admin: 1000 },
+      { nom: 10000, admin: 1000 },
+      { nom: 20000, admin: 1500 },
+      { nom: 25000, admin: 1500 },
+      { nom: 50000, admin: 2000 },
+      { nom: 100000, admin: 3000 },
+      { nom: 200000, admin: 4500 },
+      { nom: 500000, admin: 8000 },
+      { nom: 1000000, admin: 12000 }
     ];
 
-    function makePulsaList(opName) {
-      return pulsaNominals.map((x) => ({
-        name: `Pulsa ${opName} ${x.nom.toLocaleString("id-ID")}`,
+    const pulsaAdminTable = [
+      { nom: 5000, admin: 1000 },
+      { nom: 10000, admin: 1000 },
+      { nom: 20000, admin: 1500 },
+      { nom: 25000, admin: 1500 },
+      { nom: 50000, admin: 2000 },
+      { nom: 100000, admin: 3000 },
+      { nom: 200000, admin: 4500 },
+      { nom: 500000, admin: 8000 },
+      { nom: 1000000, admin: 12000 }
+    ];
+
+    const ewalletAdminTable = [
+      { nom: 5000, admin: 500 },
+      { nom: 10000, admin: 500 },
+      { nom: 20000, admin: 1000 },
+      { nom: 25000, admin: 1000 },
+      { nom: 50000, admin: 1000 },
+      { nom: 100000, admin: 1500 },
+      { nom: 200000, admin: 2000 },
+      { nom: 500000, admin: 3000 },
+      { nom: 1000000, admin: 5000 }
+    ];
+
+    const buildList = (label, list) =>
+      list.map((x) => ({
+        name: `${label} ${x.nom.toLocaleString("id-ID")}`,
         base: x.nom,
         admin: x.admin
       }));
-    }
 
     const catalogs = {
       GAME: [
-        { name: "70 Diamonds FF", base: 10000, admin: 1500 },
-        { name: "140 Diamonds FF", base: 20000, admin: 2500 },
-        { name: "86 Diamonds ML", base: 22000, admin: 2500 },
-        { name: "172 Diamonds ML", base: 44000, admin: 4500 }
+        { name: "70 Diamonds FF", base: 10000, admin: 1000 },
+        { name: "140 Diamonds FF", base: 20000, admin: 1500 },
+        { name: "86 Diamonds ML", base: 22000, admin: 1500 },
+        { name: "172 Diamonds ML", base: 44000, admin: 2500 }
       ],
-      PULSA_SMARTFREN: makePulsaList("Smartfren"),
-      PULSA_TRI: makePulsaList("Tri"),
-      PULSA_XL: makePulsaList("XL"),
-      PULSA_TELKOMSEL: makePulsaList("Telkomsel")
+      GOOGLE_PLAY: buildList("Google Play", gplayAdminTable),
+      EW_GOPAY: buildList("GoPay", ewalletAdminTable),
+      EW_LINKAJA: buildList("LinkAja", ewalletAdminTable),
+      EW_DANA: buildList("DANA", ewalletAdminTable),
+      EW_OVO: buildList("OVO", ewalletAdminTable),
+      EW_SHOPEEPAY: buildList("ShopeePay", ewalletAdminTable),
+      PULSA_SMARTFREN: buildList("Smartfren", pulsaAdminTable),
+      PULSA_TRI: buildList("Tri", pulsaAdminTable),
+      PULSA_AXIS: buildList("AXIS", pulsaAdminTable),
+      PULSA_XL: buildList("XL", pulsaAdminTable),
+      PULSA_TELKOMSEL: buildList("Telkomsel", pulsaAdminTable),
+      PULSA_BYU: buildList("by.U", pulsaAdminTable)
+    };
+
+    const payDetails = {
+      DANA: {
+        title: "Pembayaran via DANA",
+        desc: "Transfer saldo DANA sesuai Total Bayar, lalu simpan bukti pembayaran."
+      },
+      GoPay: {
+        title: "Pembayaran via GoPay",
+        desc: "Kirim saldo GoPay sesuai Total Bayar, lalu konfirmasi setelah selesai."
+      },
+      QRIS: {
+        title: "Pembayaran via QRIS",
+        desc: "Scan kode QRIS (qris-renzza.jpg) menggunakan aplikasi pembayaran pilihanmu sesuai Total Bayar.",
+        showQr: true
+      }
     };
 
     let curSvc = "GAME";
     let pkg = catalogs.GAME[0];
     let disc = 0;
-    let payMethod = "QRIS Instan";
+    let payMethod = "DANA";
     const logs = [];
 
     const rp = (n) => "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
     const sellPrice = (p) => p.base + p.admin;
+
+    function renderPayInfo() {
+      const info = payDetails[payMethod] || payDetails.DANA;
+      const box = document.getElementById("payInfoBox");
+      box.innerHTML = `
+        <strong>${info.title}</strong>
+        <p>${info.desc}</p>
+        ${info.showQr ? `<img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qr-img" onerror="this.style.display='none'" />` : ""}
+      `;
+    }
 
     function renderSelect() {
       const sel = document.getElementById("pkgSelect");
@@ -233,7 +346,7 @@ cat << 'EOF' > index.html
       catalogs[curSvc].forEach((item, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
-        opt.textContent = `${item.name} — ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
+        opt.textContent = `${item.name} • ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
         sel.appendChild(opt);
       });
       pkg = catalogs[curSvc][0];
@@ -271,6 +384,7 @@ cat << 'EOF' > index.html
       document.querySelectorAll("#payGrid .opt").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
       payMethod = btn.dataset.pay;
+      renderPayInfo();
     }
 
     function applyPromo() {
@@ -307,10 +421,11 @@ cat << 'EOF' > index.html
       document.getElementById("histList").innerHTML = logs
         .map((x) => `<div class="hist-item"><div><strong>${x.name}</strong><div style="color:var(--muted);font-size:0.7rem;">${x.tujuan} • ${x.payMethod}</div></div><strong>${rp(x.total)}</strong></div>`)
         .join("");
-      msg.textContent = `Pesanan ${pkg.name} untuk ${tujuan} siap dibayar via ${payMethod}.`;
+      msg.textContent = `Pesanan ${pkg.name} untuk ${tujuan} (${rp(total)}) via ${payMethod} tercatat.`;
     }
 
     renderSelect();
+    renderPayInfo();
   </script>
 </body>
 </html>
