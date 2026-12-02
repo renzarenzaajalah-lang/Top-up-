@@ -15,8 +15,6 @@ cat << 'EOF' > index.html
       --muted: #94a3b8;
       --brand: #38bdf8;
       --brand-2: #818cf8;
-      --ok: #22c55e;
-      --warn: #f59e0b;
       --border: rgba(148, 163, 184, 0.16);
     }
 
@@ -51,18 +49,41 @@ cat << 'EOF' > index.html
       font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .grid-svc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .grid-nom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+    .grid-nom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 10px; }
 
     .opt {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 10px; text-align: left; color: var(--text); cursor: pointer;
+      padding: 10px 11px; text-align: left; color: var(--text); cursor: pointer;
     }
     .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.14); }
     .opt strong { display: block; font-size: 0.82rem; }
     .opt span { display: block; font-size: 0.72rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
     .opt small { display: block; font-size: 0.66rem; color: var(--muted); margin-top: 2px; }
+
+    .sub-picker {
+      margin-top: 12px; padding: 11px; border-radius: 12px;
+      background: var(--bg); border: 1px solid var(--border);
+    }
+    .sub-title { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px; }
+
+    .chip-btn {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
+      padding: 8px 9px; text-align: center; color: var(--text); cursor: pointer;
+      font-size: 0.76rem; font-weight: 700;
+    }
+    .chip-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+
+    .nom-btn {
+      background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 11px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .nom-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.16); }
+    .nom-title { font-size: 0.8rem; font-weight: 700; color: var(--text); }
+    .nom-price { font-size: 0.78rem; font-weight: 800; color: #7dd3fc; }
+    .nom-adm { font-size: 0.66rem; color: var(--muted); }
 
     label { display: block; font-size: 0.76rem; color: #cbd5e1; margin: 11px 0 5px; font-weight: 600; }
     input, select {
@@ -75,7 +96,6 @@ cat << 'EOF' > index.html
       background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
       white-space: nowrap;
     }
-    .btn-sec:hover { border-color: var(--brand); }
 
     .acc-card {
       margin-top: 9px; padding: 11px 12px; border-radius: 12px;
@@ -141,72 +161,50 @@ cat << 'EOF' > index.html
 
     <section class="card">
       <div class="step-head"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
-      <div class="grid-svc" id="svcGrid">
-        <button type="button" class="opt active" data-svc="GAME" onclick="pickSvc(this)">
+      <div class="grid-2" id="catGrid">
+        <button type="button" class="opt active" data-cat="GAME" onclick="pickCat(this)">
           <strong>Game Populer</strong>
           <span>FF • ML</span>
           <small>Diamonds instan</small>
         </button>
-        <button type="button" class="opt" data-svc="GOOGLE_PLAY" onclick="pickSvc(this)">
+        <button type="button" class="opt" data-cat="GOOGLE_PLAY" onclick="pickCat(this)">
           <strong>Google Play</strong>
           <span>5.000 – 1.000.000</span>
           <small>Admin mulai Rp 1.000</small>
         </button>
-        <button type="button" class="opt" data-svc="EW_GOPAY" onclick="pickSvc(this)">
-          <strong>Saldo GoPay</strong>
+        <button type="button" class="opt" data-cat="PULSA" onclick="pickCat(this)">
+          <strong>Pulsa (All Operator)</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Admin mulai Rp 1.000</small>
+        </button>
+        <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)">
+          <strong>E-Wallet (All Saldo)</strong>
           <span>5.000 – 1.000.000</span>
           <small>Admin mulai Rp 500</small>
         </button>
-        <button type="button" class="opt" data-svc="EW_LINKAJA" onclick="pickSvc(this)">
-          <strong>Saldo LinkAja</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 500</small>
-        </button>
-        <button type="button" class="opt" data-svc="EW_DANA" onclick="pickSvc(this)">
-          <strong>Saldo DANA</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 500</small>
-        </button>
-        <button type="button" class="opt" data-svc="EW_OVO" onclick="pickSvc(this)">
-          <strong>Saldo OVO</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 500</small>
-        </button>
-        <button type="button" class="opt" data-svc="EW_SHOPEEPAY" onclick="pickSvc(this)">
-          <strong>Saldo ShopeePay</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 500</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_SMARTFREN" onclick="pickSvc(this)">
-          <strong>Pulsa Smartfren</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_TRI" onclick="pickSvc(this)">
-          <strong>Pulsa Tri</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_AXIS" onclick="pickSvc(this)">
-          <strong>Pulsa AXIS</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_XL" onclick="pickSvc(this)">
-          <strong>Pulsa XL</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_TELKOMSEL" onclick="pickSvc(this)">
-          <strong>Pulsa Telkomsel</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-svc="PULSA_BYU" onclick="pickSvc(this)">
-          <strong>Pulsa by.U</strong>
-          <span>5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
+      </div>
+
+      <div class="sub-picker" id="pulsaPicker" style="display:none;">
+        <div class="sub-title">Pilih Operator Pulsa</div>
+        <div class="grid-3" id="pulsaChips">
+          <button type="button" class="chip-btn active" data-op="Smartfren" onclick="pickSub('PULSA', this)">Smartfren</button>
+          <button type="button" class="chip-btn" data-op="Tri" onclick="pickSub('PULSA', this)">Tri</button>
+          <button type="button" class="chip-btn" data-op="AXIS" onclick="pickSub('PULSA', this)">AXIS</button>
+          <button type="button" class="chip-btn" data-op="XL" onclick="pickSub('PULSA', this)">XL</button>
+          <button type="button" class="chip-btn" data-op="Telkomsel" onclick="pickSub('PULSA', this)">Telkomsel</button>
+          <button type="button" class="chip-btn" data-op="by.U" onclick="pickSub('PULSA', this)">by.U</button>
+        </div>
+      </div>
+
+      <div class="sub-picker" id="ewalletPicker" style="display:none;">
+        <div class="sub-title">Pilih E-Wallet</div>
+        <div class="grid-3" id="ewalletChips">
+          <button type="button" class="chip-btn active" data-ew="GoPay" onclick="pickSub('EWALLET', this)">GoPay</button>
+          <button type="button" class="chip-btn" data-ew="LinkAja" onclick="pickSub('EWALLET', this)">LinkAja</button>
+          <button type="button" class="chip-btn" data-ew="DANA" onclick="pickSub('EWALLET', this)">DANA</button>
+          <button type="button" class="chip-btn" data-ew="OVO" onclick="pickSub('EWALLET', this)">OVO</button>
+          <button type="button" class="chip-btn" data-ew="ShopeePay" onclick="pickSub('EWALLET', this)">ShopeePay</button>
+        </div>
       </div>
 
       <label for="pkgSelect">Pilih Nominal / Paket</label>
@@ -214,9 +212,9 @@ cat << 'EOF' > index.html
       <div class="grid-nom" id="nomGrid"></div>
 
       <div class="step-head" style="margin-top:16px;"><span class="step-num">2</span><span>Lengkapi Tujuan</span></div>
-      <label for="uidInput" id="uidLabel">User ID / Nomor Tujuan / Akun</label>
+      <label for="uidInput" id="uidLabel">User ID Game</label>
       <div class="row-inline">
-        <input type="text" id="uidInput" placeholder="Contoh: 12345678 atau 088123456789" oninput="onTargetTyping()" />
+        <input type="text" id="uidInput" placeholder="Contoh: 12345678" oninput="onTargetTyping()" />
         <button type="button" class="btn-sec" id="checkAccBtn" onclick="checkAccount()" style="display:none;">Cek Akun</button>
       </div>
       <div class="acc-card" id="accCard"></div>
@@ -295,33 +293,19 @@ cat << 'EOF' > index.html
         admin: x.admin
       }));
 
-    const catalogs = {
-      GAME: [
-        { name: "70 Diamonds FF", base: 10000, admin: 1000 },
-        { name: "140 Diamonds FF", base: 20000, admin: 1500 },
-        { name: "86 Diamonds ML", base: 22000, admin: 1500 },
-        { name: "172 Diamonds ML", base: 44000, admin: 2500 }
-      ],
-      GOOGLE_PLAY: buildList("Google Play", gplayAdminTable),
-      EW_GOPAY: buildList("GoPay", ewalletAdminTable),
-      EW_LINKAJA: buildList("LinkAja", ewalletAdminTable),
-      EW_DANA: buildList("DANA", ewalletAdminTable),
-      EW_OVO: buildList("OVO", ewalletAdminTable),
-      EW_SHOPEEPAY: buildList("ShopeePay", ewalletAdminTable),
-      PULSA_SMARTFREN: buildList("Smartfren", pulsaAdminTable),
-      PULSA_TRI: buildList("Tri", pulsaAdminTable),
-      PULSA_AXIS: buildList("AXIS", pulsaAdminTable),
-      PULSA_XL: buildList("XL", pulsaAdminTable),
-      PULSA_TELKOMSEL: buildList("Telkomsel", pulsaAdminTable),
-      PULSA_BYU: buildList("by.U", pulsaAdminTable)
-    };
+    const gameList = [
+      { name: "70 Diamonds FF", base: 10000, admin: 1000 },
+      { name: "140 Diamonds FF", base: 20000, admin: 1500 },
+      { name: "86 Diamonds ML", base: 22000, admin: 1500 },
+      { name: "172 Diamonds ML", base: 44000, admin: 2500 }
+    ];
 
     const ewalletMeta = {
-      EW_DANA: { brand: "DANA", premTier: "DANA Premium ✓", regTier: "DANA Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
-      EW_GOPAY: { brand: "GoPay", premTier: "GoPay Plus ✓", regTier: "GoPay Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
-      EW_OVO: { brand: "OVO", premTier: "OVO Premier ✓", regTier: "OVO Club", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
-      EW_SHOPEEPAY: { brand: "ShopeePay", premTier: "ShopeePay Plus ✓", regTier: "ShopeePay Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
-      EW_LINKAJA: { brand: "LinkAja", premTier: "LinkAja Full Service ✓", regTier: "LinkAja Basic", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" }
+      DANA: { premTier: "DANA Premium ✓", regTier: "DANA Reguler", limit: "Maks. saldo Rp 20.000.000" },
+      GoPay: { premTier: "GoPay Plus ✓", regTier: "GoPay Reguler", limit: "Maks. saldo Rp 20.000.000" },
+      OVO: { premTier: "OVO Premier ✓", regTier: "OVO Club", limit: "Maks. saldo Rp 20.000.000" },
+      ShopeePay: { premTier: "ShopeePay Plus ✓", regTier: "ShopeePay Reguler", limit: "Maks. saldo Rp 20.000.000" },
+      LinkAja: { premTier: "LinkAja Full Service ✓", regTier: "LinkAja Basic", limit: "Maks. saldo Rp 20.000.000" }
     };
 
     const sampleNames = [
@@ -335,9 +319,12 @@ cat << 'EOF' > index.html
       QRIS: { title: "Pembayaran via QRIS", desc: "Scan kode QRIS (qris-renzza.jpg) menggunakan aplikasi pembayaran pilihanmu sesuai Total Bayar.", showQr: true }
     };
 
-    let curSvc = "GAME";
+    let curCat = "GAME";
+    let curOp = "Smartfren";
+    let curEw = "GoPay";
     let curIdx = 0;
-    let pkg = catalogs.GAME[0];
+    let currentCatalog = gameList;
+    let pkg = gameList[0];
     let disc = 0;
     let payMethod = "DANA";
     let verifiedAccount = null;
@@ -352,11 +339,19 @@ cat << 'EOF' > index.html
       return digits;
     }
 
-    function updateInputMode() {
-      const isEw = Boolean(ewalletMeta[curSvc]);
+    function getCatalog() {
+      if (curCat === "GAME") return gameList;
+      if (curCat === "GOOGLE_PLAY") return buildList("Google Play", gplayAdminTable);
+      if (curCat === "PULSA") return buildList(curOp, pulsaAdminTable);
+      return buildList(curEw, ewalletAdminTable);
+    }
+
+    function updateSubAndInput() {
+      const pulsaPicker = document.getElementById("pulsaPicker");
+      const ewPicker = document.getElementById("ewalletPicker");
       const lbl = document.getElementById("uidLabel");
       const inp = document.getElementById("uidInput");
-      const btn = document.getElementById("checkAccBtn");
+      const checkBtn = document.getElementById("checkAccBtn");
       const zoneWrap = document.getElementById("zoneWrap");
       const accCard = document.getElementById("accCard");
 
@@ -364,28 +359,35 @@ cat << 'EOF' > index.html
       accCard.className = "acc-card";
       accCard.innerHTML = "";
 
-      if (isEw) {
-        const b = ewalletMeta[curSvc].brand;
-        lbl.textContent = `Nomor HP Akun ${b}`;
-        inp.placeholder = `Masukkan nomor ${b} (contoh: 088123456789)`;
-        btn.style.display = "inline-block";
+      pulsaPicker.style.display = curCat === "PULSA" ? "block" : "none";
+      ewPicker.style.display = curCat === "EWALLET" ? "block" : "none";
+
+      if (curCat === "EWALLET") {
+        lbl.textContent = `Nomor HP Akun ${curEw}`;
+        inp.placeholder = `Masukkan nomor ${curEw} (contoh: 088123456789)`;
+        checkBtn.style.display = "inline-block";
         zoneWrap.style.display = "none";
-      } else if (curSvc.startsWith("PULSA_")) {
-        lbl.textContent = "Nomor HP Tujuan";
+      } else if (curCat === "PULSA") {
+        lbl.textContent = `Nomor HP ${curOp}`;
         inp.placeholder = "Contoh: 088123456789";
-        btn.style.display = "none";
+        checkBtn.style.display = "none";
+        zoneWrap.style.display = "none";
+      } else if (curCat === "GOOGLE_PLAY") {
+        lbl.textContent = "Email / ID Akun Google Play";
+        inp.placeholder = "Contoh: nama@gmail.com";
+        checkBtn.style.display = "none";
         zoneWrap.style.display = "none";
       } else {
-        lbl.textContent = curSvc === "GOOGLE_PLAY" ? "Email / ID Akun Google Play" : "User ID Game";
-        inp.placeholder = curSvc === "GOOGLE_PLAY" ? "Contoh: nama@gmail.com" : "Contoh: 12345678";
-        btn.style.display = "none";
-        zoneWrap.style.display = curSvc === "GAME" ? "block" : "none";
+        lbl.textContent = "User ID Game";
+        inp.placeholder = "Contoh: 12345678";
+        checkBtn.style.display = "none";
+        zoneWrap.style.display = "block";
       }
     }
 
     function checkAccount(silent = false) {
-      const meta = ewalletMeta[curSvc];
-      if (!meta) return null;
+      if (curCat !== "EWALLET") return null;
+      const meta = ewalletMeta[curEw];
       const phone = normalizePhone(document.getElementById("uidInput").value.trim());
       const accCard = document.getElementById("accCard");
 
@@ -393,7 +395,7 @@ cat << 'EOF' > index.html
         verifiedAccount = null;
         accCard.className = "acc-card";
         if (!silent) {
-          document.getElementById("msgBox").textContent = `Masukkan nomor HP ${meta.brand} yang valid (diawali 08, 10–13 digit).`;
+          document.getElementById("msgBox").textContent = `Masukkan nomor ${curEw} yang valid (diawali 08, 10–13 digit).`;
         }
         return null;
       }
@@ -402,7 +404,6 @@ cat << 'EOF' > index.html
       const isPremium = sumDigits % 4 !== 0;
       const maskedName = sampleNames[sumDigits % sampleNames.length];
       const tierText = isPremium ? meta.premTier : meta.regTier;
-      const limitText = isPremium ? meta.premLimit : meta.regLimit;
 
       verifiedAccount = { phone, maskedName, tierText, isPremium };
       accCard.className = "acc-card show";
@@ -411,16 +412,16 @@ cat << 'EOF' > index.html
           <span class="acc-name">${maskedName}</span>
           <span class="tier-badge ${isPremium ? "" : "reg"}">${tierText}</span>
         </div>
-        <div class="acc-meta">${meta.brand} • ${phone} • ${limitText}</div>
+        <div class="acc-meta">${curEw} • ${phone} • ${meta.limit}</div>
       `;
       if (!silent) {
-        document.getElementById("msgBox").textContent = `Akun ${meta.brand} ditemukan (${tierText}).`;
+        document.getElementById("msgBox").textContent = `Akun ${curEw} terdeteksi (${tierText}).`;
       }
       return verifiedAccount;
     }
 
     function onTargetTyping() {
-      if (!ewalletMeta[curSvc]) return;
+      if (curCat !== "EWALLET") return;
       const phone = normalizePhone(document.getElementById("uidInput").value.trim());
       if (/^08\d{8,11}$/.test(phone)) {
         checkAccount(true);
@@ -440,12 +441,13 @@ cat << 'EOF' > index.html
     }
 
     function renderSelect() {
+      currentCatalog = getCatalog();
       const sel = document.getElementById("pkgSelect");
       const nomGrid = document.getElementById("nomGrid");
       sel.innerHTML = "";
       nomGrid.innerHTML = "";
 
-      catalogs[curSvc].forEach((item, idx) => {
+      currentCatalog.forEach((item, idx) => {
         const opt = document.createElement("option");
         opt.value = idx;
         opt.textContent = `${item.name} • ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
@@ -454,17 +456,21 @@ cat << 'EOF' > index.html
         const btn = document.createElement("button");
         btn.type = "button";
         btn.className = "nom-btn" + (idx === 0 ? " active" : "");
-        btn.innerHTML = `<strong>${item.name}</strong><span>${rp(sellPrice(item))}</span><small>Admin ${rp(item.admin)}</small>`;
+        btn.innerHTML = `
+          <span class="nom-title">${item.name}</span>
+          <span class="nom-price">${rp(sellPrice(item))}</span>
+          <span class="nom-adm">Admin ${rp(item.admin)}</span>
+        `;
         btn.onclick = () => {
           curIdx = idx;
-          pkg = catalogs[curSvc][curIdx];
+          pkg = currentCatalog[curIdx];
           syncActiveNominal();
         };
         nomGrid.appendChild(btn);
       });
 
       curIdx = 0;
-      pkg = catalogs[curSvc][0];
+      pkg = currentCatalog[0];
       syncActiveNominal();
     }
 
@@ -488,21 +494,38 @@ cat << 'EOF' > index.html
       document.getElementById("sTotal").textContent = rp(gross - validDisc);
     }
 
-    function pickSvc(btn) {
-      document.querySelectorAll("#svcGrid .opt").forEach((el) => el.classList.remove("active"));
+    function pickCat(btn) {
+      document.querySelectorAll("#catGrid .opt").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
-      curSvc = btn.dataset.svc;
+      curCat = btn.dataset.cat;
       disc = 0;
       document.getElementById("promoInput").value = "";
       document.getElementById("msgBox").textContent = "";
-      updateInputMode();
+      updateSubAndInput();
       renderSelect();
+    }
+
+    function pickSub(type, btn) {
+      if (type === "PULSA") {
+        document.querySelectorAll("#pulsaChips .chip-btn").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        curOp = btn.dataset.op;
+      } else {
+        document.querySelectorAll("#ewalletChips .chip-btn").forEach((el) => el.classList.remove("active"));
+        btn.classList.add("active");
+        curEw = btn.dataset.ew;
+      }
+      disc = 0;
+      document.getElementById("msgBox").textContent = "";
+      updateSubAndInput();
+      renderSelect();
+      if (type === "EWALLET") checkAccount(true);
     }
 
     function pickPkgBySelect() {
       const idx = Number(document.getElementById("pkgSelect").value) || 0;
-      curIdx = catalogs[curSvc][idx] ? idx : 0;
-      pkg = catalogs[curSvc][curIdx];
+      curIdx = currentCatalog[idx] ? idx : 0;
+      pkg = currentCatalog[curIdx];
       syncActiveNominal();
     }
 
@@ -540,11 +563,11 @@ cat << 'EOF' > index.html
         return;
       }
 
-      let tujuan = zone && curSvc === "GAME" ? `${uid} (${zone})` : uid;
-      if (ewalletMeta[curSvc]) {
+      let tujuan = zone && curCat === "GAME" ? `${uid} (${zone})` : uid;
+      if (curCat === "EWALLET") {
         const acc = checkAccount(true);
         if (!acc) {
-          msg.textContent = `Nomor HP ${ewalletMeta[curSvc].brand} belum valid.`;
+          msg.textContent = `Nomor HP ${curEw} belum valid.`;
           return;
         }
         tujuan = `${acc.phone} • ${acc.maskedName} (${acc.tierText})`;
@@ -561,7 +584,7 @@ cat << 'EOF' > index.html
       msg.textContent = `Pesanan ${pkg.name} untuk ${tujuan} (${rp(total)}) via ${payMethod} tercatat.`;
     }
 
-    updateInputMode();
+    updateSubAndInput();
     renderSelect();
     renderPayInfo();
   </script>
