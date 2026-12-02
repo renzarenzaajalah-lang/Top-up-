@@ -3,1739 +3,486 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-Frame-Options" content="DENY" />
-  <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>NexusTopUp</title>
   <style>
-    :root {
-      --bg: #070b14;
-      --card: #0e1626;
-      --card-2: #152036;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --brand: #38bdf8;
-      --brand-2: #818cf8;
-      --ok: #22c55e;
-      --danger: #f87171;
-      --border: rgba(148, 163, 184, 0.16);
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    html, body { max-width: 100%; overflow-x: hidden; }
-    body {
-      min-height: 100vh; background: var(--bg); color: var(--text);
-      padding: 14px 12px 36px; line-height: 1.45;
-      -webkit-user-select: none; user-select: none;
-    }
-    input, select { -webkit-user-select: text; user-select: text; }
-    .wrap { width: 100%; max-width: 560px; margin: 0 auto; }
-
-    /* Animasi Pembuka Beranda (8 Detik) */
-    .splash-screen {
-      position: fixed; inset: 0; z-index: 90;
-      background:
-        radial-gradient(circle at 50% 30%, rgba(56, 189, 248, 0.24), transparent 55%),
-        radial-gradient(circle at 20% 80%, rgba(129, 140, 248, 0.18), transparent 50%),
-        #050811;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      padding: 20px; text-align: center;
-      transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
-    }
-    .splash-screen.hide {
-      opacity: 0; transform: scale(1.04); visibility: hidden; pointer-events: none;
-    }
-    .splash-ring-wrap {
-      position: relative; width: 96px; height: 96px;
-      display: grid; place-items: center; margin-bottom: 18px;
-    }
-    .splash-ring {
-      position: absolute; inset: 0; border-radius: 28px;
-      border: 2px solid transparent;
-      border-top-color: var(--brand);
-      border-right-color: var(--brand-2);
-      animation: spinRing 1.6s linear infinite;
-    }
-    .splash-logo {
-      width: 72px; height: 72px; border-radius: 20px;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #05101d; font-weight: 900; font-size: 1.65rem;
-      display: grid; place-items: center;
-      box-shadow: 0 0 32px rgba(56, 189, 248, 0.45);
-      animation: pulseLogo 2.2s ease-in-out infinite;
-    }
-    .splash-kicker {
-      font-size: 0.72rem; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase;
-      color: #7dd3fc; margin-bottom: 8px;
-      opacity: 0; transform: translateY(10px);
-      animation: fadeUpText 0.7s ease 0.2s forwards;
-    }
-    .splash-title {
-      font-size: 1.48rem; font-weight: 900; line-height: 1.2; max-width: 340px;
-      background: linear-gradient(90deg, #f8fafc, #7dd3fc, #c4b5fd);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-      opacity: 0; transform: translateY(12px);
-      animation: fadeUpText 0.8s ease 0.45s forwards;
-    }
-    .splash-quote {
-      margin-top: 10px; max-width: 340px; font-size: 0.84rem; color: #cbd5e1;
-      opacity: 0; transform: translateY(12px);
-      animation: fadeUpText 0.8s ease 0.8s forwards;
-    }
-    .splash-inner-card {
-      width: 100%; max-width: 360px; margin-top: 16px; padding: 13px 14px;
-      border-radius: 16px; background: rgba(14, 22, 38, 0.86);
-      border: 1px solid rgba(56, 189, 248, 0.28);
-      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.55);
-      opacity: 0; transform: translateY(14px);
-      animation: fadeUpText 0.85s ease 1.15s forwards;
-    }
-    .splash-pills {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-bottom: 10px;
-    }
-    .splash-pill {
-      font-size: 0.68rem; font-weight: 800; padding: 4px 9px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
-      animation: pillFloat 2.8s ease-in-out infinite;
-    }
-    .splash-pill:nth-child(2) { animation-delay: 0.4s; color: #c4b5fd; background: rgba(129, 140, 248, 0.14); border-color: rgba(129, 140, 248, 0.32); }
-    .splash-pill:nth-child(3) { animation-delay: 0.8s; color: #86efac; background: rgba(34, 197, 94, 0.14); border-color: rgba(34, 197, 94, 0.32); }
-    .splash-line-quote {
-      font-size: 0.78rem; font-weight: 700; color: #f1f5f9;
-      min-height: 36px; display: flex; align-items: center; justify-content: center;
-      padding: 6px 8px; border-radius: 10px;
-      background: rgba(7, 11, 20, 0.72); border: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .splash-meta-row {
-      margin-top: 8px; display: flex; justify-content: space-between; align-items: center;
-      font-size: 0.68rem; color: var(--muted);
-    }
-    .splash-bar {
-      width: 220px; height: 5px; border-radius: 999px;
-      background: rgba(148, 163, 184, 0.18); overflow: hidden; margin-top: 18px;
-      opacity: 0; animation: fadeUpText 0.5s ease 0.9s forwards;
-    }
-    .splash-bar > i {
-      display: block; height: 100%; width: 0%;
-      background: linear-gradient(90deg, var(--brand), var(--brand-2), #22c55e);
-      animation: fillBar8s linear 0.9s forwards;
-    }
-    .splash-skip {
-      margin-top: 14px; padding: 7px 16px; border-radius: 999px;
-      border: 1px solid rgba(148, 163, 184, 0.28); background: rgba(15, 23, 42, 0.8);
-      color: var(--text); font-size: 0.73rem; font-weight: 700; cursor: pointer;
-    }
-
-    @keyframes spinRing { to { transform: rotate(360deg); } }
-    @keyframes pulseLogo { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
-    @keyframes fadeUpText { to { opacity: 1; transform: translateY(0); } }
-    @keyframes pillFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-    @keyframes fillBar8s {
-      0% { width: 0%; }
-      45% { width: 48%; }
-      85% { width: 88%; }
-      100% { width: 100%; }
-    }
-
-    .topbar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
-      padding: 12px 14px; margin-bottom: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
-      background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #061021; font-weight: 900; display: grid; place-items: center; font-size: 0.9rem;
-    }
-    .auth-pill {
-      font-size: 0.74rem; font-weight: 800; padding: 8px 12px; border-radius: 999px;
-      background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .auth-pill.logged {
-      background: rgba(34, 197, 94, 0.14); color: #86efac; border-color: rgba(34, 197, 94, 0.35);
-    }
-
-    .card {
-      width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 15px 13px; margin-bottom: 12px;
-      animation: cardEnter 0.35s ease;
-    }
-    @keyframes cardEnter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-    .gate-card { border-color: rgba(56, 189, 248, 0.42); box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55); }
-    .gate-banner {
-      padding: 11px 12px; border-radius: 12px; margin-bottom: 12px;
-      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
-      font-size: 0.78rem; color: #cbd5e1;
-    }
-    .gate-banner strong { color: #7dd3fc; display: block; margin-bottom: 2px; font-size: 0.85rem; }
-
-    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-weight: 800; font-size: 0.92rem; }
-    .step-left { display: flex; align-items: center; gap: 8px; }
-    .step-num {
-      width: 24px; height: 24px; border-radius: 999px; background: var(--brand); color: #05101d;
-      font-size: 0.76rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
-    }
-
-    .auth-tabs, .sub-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-    .tab-btn {
-      padding: 11px 10px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-weight: 800; font-size: 0.82rem; cursor: pointer;
-    }
-    .tab-btn.active { border-color: var(--brand); color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }
-
-    .wallet-box {
-      padding: 13px; border-radius: 14px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
-      border: 1px solid rgba(56, 189, 248, 0.32);
-    }
-    .wallet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
-    .wallet-bal { font-size: 1.22rem; font-weight: 900; color: #7dd3fc; margin-top: 3px; }
-    .wallet-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
-    .topup-panel { margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border); display: none; }
-    .topup-panel.show { display: block; }
-    .quick-topup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
-    .q-btn {
-      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-weight: 800; font-size: 0.76rem; cursor: pointer;
-    }
-    .q-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-
-    .qris-logo-chip {
-      display: inline-flex; align-items: center; gap: 5px;
-      background: #ffffff; color: #0f172a;
-      padding: 2px 7px 2px 5px; border-radius: 6px;
-      font-weight: 900; font-size: 0.68rem; letter-spacing: 0.4px;
-      border: 1px solid #cbd5e1; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      flex-shrink: 0;
-    }
-    .qris-logo-chip svg { width: 14px; height: 14px; display: block; flex-shrink: 0; }
-
-    .badge {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 900;
-      color: #fff; letter-spacing: 0.3px; flex-shrink: 0;
-    }
-    .b-saldo { background: #059669; }
-    .b-game { background: #6366f1; }
-    .b-gp { background: #16a34a; }
-    .b-telco { background: #0284c7; }
-    .b-ew { background: #2563eb; }
-    .b-dana { background: #118eea; }
-    .b-gopay { background: #00aed6; color: #04151f; }
-    .b-ovo { background: #4c3494; }
-    .b-spay { background: #ee4d2d; }
-    .b-linkaja { background: #e82529; }
-    .b-sf { background: #e11d48; }
-    .b-tri { background: #be123c; }
-    .b-axis { background: #7c3aed; }
-    .b-xl { background: #1d4ed8; }
-    .b-tsel { background: #dc2626; }
-    .b-byu { background: #0891b2; }
-
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-    .grid-nom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
-
-    .opt {
-      min-width: 0; min-height: 82px;
-      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 14px;
-      padding: 12px 11px; text-align: left; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; justify-content: center;
-      transition: transform 0.08s ease, border-color 0.12s ease;
-    }
-    .opt:active { transform: scale(0.98); }
-    .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.15); }
-    .opt-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
-    .opt strong { display: block; font-size: 0.85rem; line-height: 1.25; }
-    .opt span.sub { display: block; font-size: 0.72rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
-    .opt small { display: block; font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
-
-    .sub-picker { margin-top: 12px; padding: 12px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
-    .sub-title { font-size: 0.76rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px; }
-
-    .chip-btn {
-      min-width: 0; min-height: 62px;
-      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 12px;
-      padding: 10px 6px; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
-      font-size: 0.76rem; font-weight: 800;
-      transition: transform 0.08s ease, border-color 0.12s ease;
-    }
-    .chip-btn:active { transform: scale(0.97); }
-    .chip-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
-
-    .nom-btn {
-      min-width: 0; min-height: 68px;
-      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 13px;
-      padding: 11px; text-align: left; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; justify-content: center; gap: 3px;
-    }
-    .nom-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.16); }
-    .nom-title { font-size: 0.81rem; font-weight: 700; color: var(--text); }
-    .nom-price { font-size: 0.79rem; font-weight: 800; color: #7dd3fc; }
-    .nom-adm { font-size: 0.67rem; color: var(--muted); }
-
-    label { display: block; font-size: 0.78rem; color: #cbd5e1; margin: 11px 0 5px; font-weight: 600; }
-    input, select {
-      width: 100%; max-width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.88rem; outline: none;
-    }
-    .row-inline { display: flex; gap: 8px; width: 100%; }
-    .row-inline input { flex: 1; min-width: 0; }
-    .btn-sec {
-      padding: 0 14px; border-radius: 12px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
-      white-space: nowrap; flex-shrink: 0;
-    }
-
-    .acc-card { margin-top: 9px; padding: 11px 12px; border-radius: 12px; background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem; display: none; }
-    .acc-card.show { display: block; }
-    .acc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
-    .acc-name { font-weight: 800; font-size: 0.85rem; color: var(--text); }
-    .tier-badge {
-      font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
-    }
-    .tier-badge.reg { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35); }
-    .acc-meta { color: var(--muted); font-size: 0.72rem; }
-
-    .sec-check {
-      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
-      padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
-      font-size: 0.77rem; color: #cbd5e1; cursor: pointer;
-    }
-    .sec-check input { width: auto; margin-top: 2px; flex-shrink: 0; }
-
-    .sum { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem; }
-    .sum div { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--muted); }
-    .sum div:last-of-type:not(.tot) { margin-bottom: 0; }
-    .sum .tot { border-top: 1px solid var(--border); padding-top: 8px; color: var(--text); font-weight: 800; font-size: 0.94rem; margin-top: 8px; margin-bottom: 0; }
-    .sum .tot span:last-child { color: var(--brand); }
-
-    .btn-main {
-      width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 13px;
-      background: linear-gradient(90deg, var(--brand), var(--brand-2));
-      color: #061021; font-weight: 900; font-size: 0.92rem; cursor: pointer;
-    }
-    .btn-ok {
-      width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 13px;
-      background: var(--ok); color: #052e16; font-weight: 900; font-size: 0.92rem; cursor: pointer;
-    }
-    .btn-ghost {
-      width: 100%; margin-top: 8px; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
-      background: var(--card-2); color: var(--muted); font-weight: 700; font-size: 0.82rem; cursor: pointer;
-    }
-    .msg { margin-top: 8px; font-size: 0.79rem; color: #7dd3fc; min-height: 18px; }
-    .msg.err { color: var(--danger); }
-
-    /* Modal Detail Pembayaran */
-    .checkout-overlay { display: none; position: fixed; inset: 0; z-index: 50; background: rgba(3, 7, 18, 0.88); padding: 14px 12px; overflow-y: auto; }
-    .checkout-overlay.show { display: block; }
-    .checkout-box {
-      max-width: 480px; margin: 10px auto; background: var(--card);
-      border: 1px solid rgba(56, 189, 248, 0.35); border-radius: 18px; padding: 16px 14px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.65);
-    }
-    .inv-head {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      margin-bottom: 12px;
-    }
-    .inv-badge {
-      font-size: 0.69rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
-      background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35);
-      white-space: nowrap;
-    }
-    .inv-badge.paid {
-      background: rgba(34, 197, 94, 0.16); color: #86efac; border-color: rgba(34, 197, 94, 0.35);
-    }
-    .inv-summary {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 14px;
-      padding: 12px; font-size: 0.81rem;
-    }
-    .inv-summary .row {
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
-      margin-bottom: 6px; color: var(--muted);
-    }
-    .inv-summary .row:last-of-type:not(.row-total) { margin-bottom: 0; }
-    .inv-summary .row span:last-child { color: var(--text); font-weight: 700; text-align: right; }
-    .inv-summary .row-total {
-      border-top: 1px solid var(--border); padding-top: 9px; margin-top: 8px; margin-bottom: 0;
-      display: flex; justify-content: space-between; align-items: center;
-      font-weight: 800; font-size: 0.95rem; color: var(--text);
-    }
-    .inv-summary .row-total span:last-child { color: #38bdf8; font-weight: 900; }
-
-    .qris-scan-box {
-      margin-top: 12px; padding: 14px 12px; border-radius: 16px;
-      background: var(--bg); border: 1px solid var(--border); text-align: center;
-    }
-    .qris-scan-heading {
-      font-size: 0.82rem; font-weight: 800; color: var(--text); margin-bottom: 10px;
-    }
-    .qris-poster-wrap {
-      position: relative; max-width: 225px; margin: 0 auto 12px;
-      border-radius: 14px; overflow: hidden; background: #ffffff;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-    }
-    .qris-poster-img {
-      display: block; width: 100%; height: auto; object-fit: contain;
-    }
-    .qris-fallback-card {
-      padding: 14px 12px; color: #0f172a; background: #ffffff;
-    }
-    .qris-fallback-hdr {
-      background: #0284c7; color: #ffffff; font-weight: 900; font-size: 0.8rem;
-      padding: 6px 8px; border-radius: 8px; margin-bottom: 8px;
-    }
-    .qris-fallback-grid {
-      width: 116px; height: 116px; margin: 0 auto 8px; border: 2px solid #0f172a;
-      border-radius: 10px; padding: 8px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
-      background: #fff;
-    }
-    .qris-fallback-grid i {
-      display: block; border-radius: 2px; background: #0f172a;
-    }
-    .qris-fallback-grid i.w { background: transparent; }
-
-    .nominal-pas-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      background: var(--card-2); border: 1px solid var(--border); border-radius: 11px;
-      padding: 9px 11px; margin-bottom: 8px; font-size: 0.8rem;
-    }
-    .nominal-pas-label { color: var(--muted); font-weight: 700; }
-    .nominal-pas-val { color: #38bdf8; font-weight: 900; }
-    .btn-copy-sm {
-      padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.25);
-      background: var(--card); color: var(--text); font-size: 0.72rem; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .qris-scan-note {
-      font-size: 0.7rem; color: var(--muted); text-align: left; line-height: 1.4;
-    }
-
-    .ew-pay-panel {
-      margin-top: 12px; padding: 12px; border-radius: 14px;
-      background: var(--bg); border: 1px solid var(--border); font-size: 0.8rem;
-    }
-
-    .hist-empty { text-align: center; padding: 14px 8px; font-size: 0.8rem; color: var(--muted); }
-    .hist-item {
-      background: var(--bg); border: 1px solid var(--border); border-radius: 13px;
-      padding: 11px 12px; margin-bottom: 8px; font-size: 0.78rem;
-    }
-    .hist-top {
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
-      margin-bottom: 5px;
-    }
-    .hist-status {
-      font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 999px;
-      background: rgba(34, 197, 94, 0.15); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
-      white-space: nowrap;
-    }
-    .hist-meta {
-      color: var(--muted); font-size: 0.7rem; line-height: 1.4;
-    }
-    .hist-foot {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border);
-    }
-    .btn-receipt {
-      padding: 5px 10px; border-radius: 8px; border: 1px solid rgba(56, 189, 248, 0.35);
-      background: rgba(56, 189, 248, 0.12); color: #7dd3fc; font-size: 0.7rem; font-weight: 800;
-      cursor: pointer;
-    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 14px; background: #0b111a; color: #e6edf3; }
+    .container { max-width: 520px; margin: 0 auto; }
+    .card { background: #121b27; border: 1px solid #223247; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
+    .header-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-logo { width: 38px; height: 38px; border-radius: 10px; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: #9fb3c8; }
+    .saldo-pill { background: #0f291e; border: 1px solid #1f6f4a; color: #4ade80; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; font-size: 15px; }
+    .btn-outline { background: #182434; color: #d9e6f2; border: 1px solid #2c3f57; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
+    .btn-topup-saldo { background: #1d4ed8; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .saldo-box { background: #0d1520; border: 1px solid #223247; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .saldo-amount { font-size: 20px; font-weight: 800; color: #e6edf3; margin: 4px 0; }
+    .saldo-meta { font-size: 12px; color: #9fb3c8; }
+    .sub-label { font-size: 12px; color: #b7c9dc; margin: 12px 0 6px; display: block; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .choice-btn { background: #172231; border: 1px solid #293c54; color: #e6edf3; padding: 10px 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+    .choice-btn.center { text-align: center; }
+    .choice-btn.active { background: #172e4d; border-color: #3b82f6; color: #93c5fd; }
+    .choice-sub { display: block; font-size: 11px; color: #9fb3c8; margin-top: 3px; font-weight: 400; }
+    select, input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #293c54; background: #0d1520; color: #fff; font-size: 13px; }
+    .btn-primary { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 10px; background: #22c55e; color: #07130c; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .status-note { margin-top: 10px; font-size: 12px; color: #facc15; }
+    .topup-panel { display: none; margin-top: 12px; padding: 14px; border: 1px solid #2c4360; border-radius: 12px; background: #0d1520; }
+    .payment-box { display: none; margin-top: 12px; padding: 14px; border: 1px solid #2c4360; border-radius: 10px; background: #0b121c; }
+    .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .nominal-highlight { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #132235; border: 1px solid #294566; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .btn-copy { background: #1e3a5f; color: #93c5fd; border: 1px solid #3b82f6; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .btn-link-pg { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; }
+    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 12px; color: #d9e6f2; }
+    .check-row input[type="checkbox"] { width: auto; margin-top: 2px; }
+    .btn-confirm { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
+    .tagihan-item { padding: 10px 12px; border: 1px solid #233449; border-radius: 8px; background: #0b121c; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+    .btn-bayar { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .qris-img { max-width: 210px; width: 100%; border-radius: 8px; background: #fff; padding: 6px; margin-top: 8px; display: block; }
+    .promo-row { display: flex; gap: 8px; }
+    .summary-row { display: flex; justify-content: space-between; font-size: 12px; color: #9fb3c8; margin-top: 10px; padding-top: 10px; border-top: 1px solid #223247; }
+    .summary-val { color: #e6edf3; font-weight: 700; }
   </style>
 </head>
 <body>
-  <div class="splash-screen" id="splashScreen" onclick="dismissSplash()">
-    <div class="splash-ring-wrap">
-      <div class="splash-ring"></div>
-      <div class="splash-logo">NT</div>
-    </div>
-    <div class="splash-kicker">NEXUSTOPUP OFFICIAL</div>
-    <h1 class="splash-title">Selamat Datang di Beranda NexusTopUp</h1>
-    <p class="splash-quote">Top up game, pulsa &amp; paket data, serta saldo e-wallet lebih cepat, aman, dan penuh gaya.</p>
-
-    <div class="splash-inner-card" onclick="event.stopPropagation()">
-      <div class="splash-pills">
-        <span class="splash-pill">Game Diamonds</span>
-        <span class="splash-pill">Pulsa &amp; Kuota</span>
-        <span class="splash-pill">E-Wallet &amp; QRIS</span>
-      </div>
-      <div class="splash-line-quote" id="splashQuoteRotator">
-        “Satu akun, saldo siap pakai, transaksi kilat tanpa ribet.”
-      </div>
-      <div class="splash-meta-row">
-        <span id="splashStatusText">Menyiapkan beranda...</span>
-        <span id="splashSecText">8s</span>
-      </div>
-    </div>
-
-    <div class="splash-bar"><i></i></div>
-    <button type="button" class="splash-skip" onclick="event.stopPropagation(); dismissSplash()">Masuk Sekarang →</button>
-  </div>
-
-  <div class="wrap" id="appRoot">
-    <header class="topbar">
+  <div class="container">
+    <div class="card header-bar">
       <div class="brand">
-        <div class="logo">NT</div>
+        <div class="brand-logo">NT</div>
         <div>
-          <strong style="font-size:1rem;display:block;">NexusTopUp</strong>
-          <span style="font-size:0.72rem;color:var(--muted);">Game • Pulsa &amp; Paket Data • E-Wallet</span>
+          <div class="brand-title">NexusTopUp</div>
+          <div class="brand-sub">Game • Pulsa &amp; Paket Data • E-Wallet</div>
         </div>
       </div>
-      <button type="button" class="auth-pill" id="headerAuthBtn" onclick="onHeaderAuthClick()">Masuk / Daftar</button>
-    </header>
-
-    <section class="card gate-card" id="authGateCard">
-      <div class="gate-banner">
-        <strong>Masuk atau Daftar Akun NexusTopUp Dulu</strong>
-        <span>Silakan masuk atau buat akun baru untuk membuka Menu Saldo &amp; Akun serta melakukan transaksi.</span>
-      </div>
-
-      <div class="auth-tabs">
-        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Masuk Akun</button>
-        <button type="button" class="tab-btn" id="tabReg" onclick="switchAuthTab('register')">Daftar Akun Baru</button>
-      </div>
-
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <label for="loginUser">Username / Email / No. HP</label>
-        <input type="text" id="loginUser" placeholder="Masukkan username atau no. HP" required />
-        <label for="loginPass">Kata Sandi</label>
-        <input type="password" id="loginPass" placeholder="Masukkan kata sandi" required />
-        <button type="submit" class="btn-main">Masuk ke Akun Nexus</button>
-      </form>
-
-      <form id="regForm" onsubmit="handleRegister(event)" style="display:none;">
-        <label for="regName">Nama Lengkap</label>
-        <input type="text" id="regName" placeholder="Contoh: Renzza Pratama" required />
-        <label for="regUser">Username Unik</label>
-        <input type="text" id="regUser" placeholder="Contoh: renzza99 (huruf/angka)" required />
-        <label for="regContact">No. HP atau Email</label>
-        <input type="text" id="regContact" placeholder="Contoh: 088123456789" required />
-        <label for="regPass">Kata Sandi (Min. 8 karakter)</label>
-        <input type="password" id="regPass" minlength="8" placeholder="Buat kata sandi (min. 8 karakter)" required />
-        <label for="regPass2">Ulangi Kata Sandi</label>
-        <input type="password" id="regPass2" minlength="8" placeholder="Ketik ulang kata sandi" required />
-        <button type="submit" class="btn-main">Daftar &amp; Aktifkan Akun</button>
-      </form>
-      <div class="msg" id="authMsg"></div>
-    </section>
-
-    <div id="mainAppContent" style="display:none;">
-      <section class="card">
-        <div class="step-head">
-          <div class="step-left"><span class="step-num">★</span><span>Menu Saldo &amp; Akun</span></div>
-          <button type="button" class="btn-sec" style="padding:6px 11px;font-size:0.74rem;color:#fca5a5;" onclick="handleLogout()">Keluar</button>
-        </div>
-
-        <div class="wallet-box">
-          <div class="wallet-top">
-            <div>
-              <span style="font-size:0.72rem;color:var(--muted);">Saldo Akun Nexus</span>
-              <div class="wallet-bal" id="walletBalanceText">Rp 0</div>
-              <div class="wallet-sub" id="profileSummary">-</div>
-            </div>
-            <button type="button" class="btn-sec" style="padding:8px 12px;font-size:0.76rem;background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;" onclick="toggleTopupPanel()">+ Top Up Saldo</button>
-          </div>
-
-          <div class="topup-panel" id="topupPanel">
-            <label style="margin-top:0;">Pilih Nominal Top Up Saldo</label>
-            <div class="quick-topup" id="quickTopupGrid">
-              <button type="button" class="q-btn active" data-amt="25000" onclick="pickTopupAmt(this)">Rp 25.000</button>
-              <button type="button" class="q-btn" data-amt="50000" onclick="pickTopupAmt(this)">Rp 50.000</button>
-              <button type="button" class="q-btn" data-amt="100000" onclick="pickTopupAmt(this)">Rp 100.000</button>
-            </div>
-            <label for="topupCustomInput">Atau Ketik Nominal (Min. Rp 5.000)</label>
-            <input type="number" id="topupCustomInput" value="25000" min="5000" step="1000" oninput="syncCustomTopup()" />
-
-            <label>Metode Top Up</label>
-            <div class="grid-3" id="topupPayGrid">
-              <button type="button" class="chip-btn active" data-tpay="QRIS" onclick="pickTopupPay(this)">
-                <span class="qris-logo-chip">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                    <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>
-                    <rect x="7" y="7" width="4" height="4" fill="currentColor" stroke="none"/>
-                    <rect x="13" y="7" width="4" height="4" fill="currentColor" stroke="none"/>
-                    <rect x="7" y="13" width="4" height="4" fill="currentColor" stroke="none"/>
-                    <path d="M14 14h3v3h-3z"/>
-                  </svg>
-                  <span>QRIS</span>
-                </span>
-                <span>QRIS</span>
-              </button>
-              <button type="button" class="chip-btn" data-tpay="DANA" onclick="pickTopupPay(this)">
-                <span class="badge b-dana">DANA</span><span>DANA</span>
-              </button>
-              <button type="button" class="chip-btn" data-tpay="GoPay" onclick="pickTopupPay(this)">
-                <span class="badge b-gopay">GOPAY</span><span>GoPay</span>
-              </button>
-            </div>
-
-            <button type="button" class="btn-ok" onclick="processTopup()">Konfirmasi &amp; Tambah Saldo</button>
-            <div class="msg" id="topupMsg"></div>
-          </div>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="step-head">
-          <div class="step-left"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
-        </div>
-
-        <div class="grid-2" id="catGrid">
-          <button type="button" class="opt active" data-cat="GAME" onclick="pickCat(this)">
-            <div class="opt-top"><span class="badge b-game">GAME</span><strong>Game Populer</strong></div>
-            <span class="sub">FF • ML</span>
-            <small>Diamonds instan</small>
-          </button>
-          <button type="button" class="opt" data-cat="GOOGLE_PLAY" onclick="pickCat(this)">
-            <div class="opt-top"><span class="badge b-gp">GPLAY</span><strong>Google Play</strong></div>
-            <span class="sub">5.000 – 1.000.000</span>
-            <small>Admin mulai Rp 1.000</small>
-          </button>
-          <button type="button" class="opt" data-cat="TELCO" onclick="pickCat(this)">
-            <div class="opt-top"><span class="badge b-telco">PULSA &amp; DATA</span><strong>Pulsa &amp; Paket Data</strong></div>
-            <span class="sub">All Operator</span>
-            <small>Pulsa reguler &amp; kuota</small>
-          </button>
-          <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)">
-            <div class="opt-top"><span class="badge b-ew">E-WALLET</span><strong>Saldo E-Wallet</strong></div>
-            <span class="sub">DANA • OVO • GoPay • SPay • LinkAja</span>
-            <small>Admin mulai Rp 500</small>
-          </button>
-        </div>
-
-        <div class="sub-picker" id="telcoPicker" style="display:none;">
-          <div class="sub-title">Pilih Jenis &amp; Operator</div>
-          <div class="sub-mode-tabs">
-            <button type="button" class="tab-btn active" id="modePulsaBtn" onclick="pickTelcoMode('PULSA')">Pulsa Reguler</button>
-            <button type="button" class="tab-btn" id="modeDataBtn" onclick="pickTelcoMode('DATA')">Paket Data / Kuota</button>
-          </div>
-          <div class="grid-3" id="opChips">
-            <button type="button" class="chip-btn active" data-op="Smartfren" onclick="pickOp(this)">
-              <span class="badge b-sf">SF</span><span>Smartfren</span>
-            </button>
-            <button type="button" class="chip-btn" data-op="Tri" onclick="pickOp(this)">
-              <span class="badge b-tri">TRI</span><span>Tri</span>
-            </button>
-            <button type="button" class="chip-btn" data-op="AXIS" onclick="pickOp(this)">
-              <span class="badge b-axis">AXIS</span><span>AXIS</span>
-            </button>
-            <button type="button" class="chip-btn" data-op="XL" onclick="pickOp(this)">
-              <span class="badge b-xl">XL</span><span>XL</span>
-            </button>
-            <button type="button" class="chip-btn" data-op="Telkomsel" onclick="pickOp(this)">
-              <span class="badge b-tsel">TSEL</span><span>Telkomsel</span>
-            </button>
-            <button type="button" class="chip-btn" data-op="by.U" onclick="pickOp(this)">
-              <span class="badge b-byu">by.U</span><span>by.U</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="sub-picker" id="ewalletPicker" style="display:none;">
-          <div class="sub-title">Pilih E-Wallet Tujuan</div>
-          <div class="grid-3" id="ewalletChips">
-            <button type="button" class="chip-btn active" data-ew="DANA" onclick="pickEw(this)">
-              <span class="badge b-dana">DANA</span><span>DANA</span>
-            </button>
-            <button type="button" class="chip-btn" data-ew="OVO" onclick="pickEw(this)">
-              <span class="badge b-ovo">OVO</span><span>OVO</span>
-            </button>
-            <button type="button" class="chip-btn" data-ew="GoPay" onclick="pickEw(this)">
-              <span class="badge b-gopay">GOPAY</span><span>GoPay</span>
-            </button>
-            <button type="button" class="chip-btn" data-ew="ShopeePay" onclick="pickEw(this)">
-              <span class="badge b-spay">SPAY</span><span>ShopeePay</span>
-            </button>
-            <button type="button" class="chip-btn" data-ew="LinkAja" onclick="pickEw(this)">
-              <span class="badge b-linkaja">LINKAJA</span><span>LinkAja</span>
-            </button>
-          </div>
-        </div>
-
-        <label for="pkgSelect">Pilih Nominal / Paket</label>
-        <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
-        <div class="grid-nom" id="nomGrid"></div>
-
-        <div class="step-head" style="margin-top:16px;">
-          <div class="step-left"><span class="step-num">2</span><span>Lengkapi Tujuan &amp; Keamanan</span></div>
-        </div>
-        <label for="uidInput" id="uidLabel">User ID Game</label>
-        <div class="row-inline">
-          <input type="text" id="uidInput" placeholder="Contoh: 12345678" oninput="onTargetTyping()" />
-          <button type="button" class="btn-sec" id="checkAccBtn" onclick="checkAccount()" style="display:none;">Verifikasi Akun</button>
-        </div>
-        <div class="acc-card" id="accCard"></div>
-
-        <div id="zoneWrap">
-          <label for="zoneInput">Server / Zona (Opsional)</label>
-          <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
-        </div>
-
-        <label class="sec-check" for="confirmCheck">
-          <input type="checkbox" id="confirmCheck" />
-          <span>Saya sudah memeriksa nomor/ID tujuan dan status akun agar tidak salah kirim.</span>
-        </label>
-
-        <div class="step-head" style="margin-top:16px;">
-          <div class="step-left"><span class="step-num">3</span><span>Promo &amp; Metode Pembayaran</span></div>
-        </div>
-        <label for="promoInput">Kode Promo (NEXUS10 / HEMAT5RB)</label>
-        <div class="row-inline">
-          <input type="text" id="promoInput" placeholder="Masukkan kode promo" />
-          <button type="button" class="btn-sec" onclick="applyPromo()">Pakai</button>
-        </div>
-
-        <label>Pilih Pembayaran (Saldo / QRIS / DANA / GoPay)</label>
-        <div class="grid-4" id="payGrid">
-          <button type="button" class="opt" data-pay="SALDO" onclick="pickPay(this)" style="min-height:74px;">
-            <div class="opt-top"><span class="badge b-saldo">SALDO</span></div>
-            <strong>Saldo Akun</strong>
-            <span class="sub" id="paySaldoSub">Rp 0</span>
-          </button>
-          <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)" style="min-height:74px;">
-            <div class="opt-top">
-              <span class="qris-logo-chip">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-                  <path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4"/>
-                  <rect x="7" y="7" width="4" height="4" fill="currentColor" stroke="none"/>
-                  <rect x="13" y="7" width="4" height="4" fill="currentColor" stroke="none"/>
-                  <rect x="7" y="13" width="4" height="4" fill="currentColor" stroke="none"/>
-                  <path d="M14 14h3v3h-3z"/>
-                </svg>
-                <span>QRIS</span>
-              </span>
-            </div>
-            <strong>QRIS</strong>
-            <span class="sub">Scan QR</span>
-          </button>
-          <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)" style="min-height:74px;">
-            <div class="opt-top"><span class="badge b-dana">DANA</span></div>
-            <strong>DANA</strong>
-            <span class="sub">E-Wallet</span>
-          </button>
-          <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)" style="min-height:74px;">
-            <div class="opt-top"><span class="badge b-gopay">GOPAY</span></div>
-            <strong>GoPay</strong>
-            <span class="sub">E-Wallet</span>
-          </button>
-        </div>
-
-        <div class="sum">
-          <div><span>Akun Pemesan</span><span id="sBuyer">-</span></div>
-          <div><span>Saldo Tersedia</span><span id="sWallet">Rp 0</span></div>
-          <div><span>Item</span><span id="sItem">-</span></div>
-          <div><span>Harga Pokok</span><span id="sBase">Rp 0</span></div>
-          <div><span>Biaya Admin</span><span id="sAdmin">Rp 0</span></div>
-          <div><span>Diskon Promo</span><span id="sDisc">-Rp 0</span></div>
-          <div class="tot"><span>Total Bayar</span><span id="sTotal">Rp 0</span></div>
-        </div>
-
-        <button type="button" class="btn-main" id="payBtn" onclick="openCheckout()">Beli Sekarang &amp; Bayar</button>
-        <div class="msg" id="msgBox"></div>
-      </section>
-
-      <section class="card">
-        <div class="step-head">
-          <div class="step-left"><span class="step-num">4</span><span>Riwayat Transaksi</span></div>
-        </div>
-        <div id="histList" class="hist-empty">Belum ada transaksi.</div>
-      </section>
+      <div class="saldo-pill" id="header-saldo-pill">@adul • Rp 0</div>
     </div>
-  </div>
 
-  <div class="checkout-overlay" id="checkoutModal">
-    <div class="checkout-box">
-      <div class="inv-head">
+    <div class="card">
+      <div class="section-title">
+        <span>Menu Saldo &amp; Akun</span>
+        <button type="button" class="btn-outline" id="btn-reset-data">Reset</button>
+      </div>
+
+      <div class="saldo-box">
         <div>
-          <strong style="font-size:0.95rem;display:block;" id="modalTitle">Detail Pembayaran</strong>
-          <span id="invCode" style="font-size:0.72rem;color:var(--muted);">No. Tagihan: -</span>
+          <div class="saldo-meta">Saldo Akun Nexus</div>
+          <div class="saldo-amount" id="tampilan-saldo-utama">Rp 0</div>
+          <div class="saldo-meta">Adul (@adul) • 0881012557765</div>
         </div>
-        <span class="inv-badge" id="invTimer">Batas Bayar 15:00</span>
+        <button type="button" class="btn-topup-saldo" id="btn-buka-topup-saldo">+ Top Up Saldo</button>
       </div>
 
-      <div class="inv-summary">
-        <div class="row"><span>Layanan</span><span id="cCat">-</span></div>
-        <div class="row"><span>Produk</span><span id="cItem">-</span></div>
-        <div class="row"><span>Tujuan</span><span id="cTarget">-</span></div>
-        <div class="row"><span>Metode</span><span id="cMethod">-</span></div>
-        <div class="row"><span>Harga Pokok</span><span id="cBase">Rp 0</span></div>
-        <div class="row"><span>Biaya Admin</span><span id="cAdmin">Rp 0</span></div>
-        <div class="row"><span>Diskon Promo</span><span id="cDisc">-Rp 0</span></div>
-        <div class="row-total"><span>Total Bayar</span><span id="cTotal">Rp 0</span></div>
+      <div class="topup-panel" id="panel-topup-saldo">
+        <div class="payment-header">
+          <strong>Top Up Saldo Akun</strong>
+          <button type="button" class="btn-outline" id="btn-tutup-topup-saldo">Tutup</button>
+        </div>
+
+        <span class="sub-label">Pilih Nominal Top Up Saldo</span>
+        <div class="grid-3">
+          <button type="button" class="choice-btn center nominal-preset active" data-nominal="1000">Rp 1.000</button>
+          <button type="button" class="choice-btn center nominal-preset" data-nominal="100000">Rp 100.000</button>
+          <button type="button" class="choice-btn center nominal-preset" data-nominal="1000000">Rp 1.000.000</button>
+        </div>
+
+        <span class="sub-label">Atau Ketik Nominal (Min. Rp 1.000 - Maks. Rp 1.000.000)</span>
+        <input type="number" id="input-nominal-topup" min="1000" max="1000000" step="500" value="1000" />
+
+        <span class="sub-label">Metode Top Up Saldo</span>
+        <div class="grid-3">
+          <button type="button" class="choice-btn center metode-btn active" data-metode="QRIS">QRIS</button>
+          <button type="button" class="choice-btn center metode-btn" data-metode="DANA">DANA</button>
+          <button type="button" class="choice-btn center metode-btn" data-metode="GoPay">GoPay</button>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-buat-tagihan">Buat Tagihan Top Up Saldo</button>
+        <div class="status-note" id="status-topup-info">Buat tagihan dulu, bayar sesuai harga tertera, lalu centang &amp; konfirmasi agar saldo bertambah.</div>
+
+        <div class="payment-box" id="payment-instruction-box">
+          <div class="payment-header">
+            <strong>Instruksi Pembayaran Saldo</strong>
+            <button type="button" class="btn-outline" onclick="tutupInstruksi()">Tutup</button>
+          </div>
+          <div id="payment-instruction-content" style="font-size: 13px; line-height: 1.6;"></div>
+
+          <label class="check-row" id="row-cek-sesuai">
+            <input type="checkbox" id="cek-nominal-sesuai" />
+            <span id="teks-cek-sesuai">Saya sudah membayar sesuai nominal yang tertera.</span>
+          </label>
+
+          <button type="button" class="btn-confirm" id="btn-konfirmasi-bayar">Saya Sudah Bayar (Konfirmasi)</button>
+        </div>
+
+        <div id="daftar-tagihan-box"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>1. Pilih Layanan &amp; Nominal</span>
       </div>
 
-      <div id="checkoutMethodBody"></div>
+      <div class="grid-2">
+        <button type="button" class="choice-btn layanan-btn active" data-layanan="GAME">
+          Game Populer
+          <span class="choice-sub">FF • ML • Diamonds instan</span>
+        </button>
+        <button type="button" class="choice-btn layanan-btn" data-layanan="GPLAY">
+          Google Play
+          <span class="choice-sub">5.000 - 1.000.000</span>
+        </button>
+        <button type="button" class="choice-btn layanan-btn" data-layanan="PULSA">
+          Pulsa &amp; Paket Data
+          <span class="choice-sub">All Operator • Pulsa &amp; kuota</span>
+        </button>
+        <button type="button" class="choice-btn layanan-btn" data-layanan="EWALLET">
+          Saldo E-Wallet
+          <span class="choice-sub">DANA • OVO • GoPay • SPay • LinkAja</span>
+        </button>
+      </div>
 
-      <button type="button" class="btn-ok" id="confirmPayBtn" onclick="confirmPaid()">Saya Sudah Bayar</button>
-      <button type="button" class="btn-ghost" id="closeModalBtn" onclick="closeCheckout()">Batal / Ubah Pesanan</button>
+      <span class="sub-label">Pilih Nominal / Paket</span>
+      <select id="select-paket"></select>
+
+      <span class="sub-label">2. Lengkapi Tujuan &amp; Keamanan</span>
+      <input type="text" id="input-user-id" placeholder="Contoh: 12345678 atau nomor tujuan" />
+      <div style="height: 8px;"></div>
+      <input type="text" id="input-server-id" placeholder="Server / Zona (Opsional) - Contoh: 2458" />
+
+      <label class="check-row">
+        <input type="checkbox" id="cek-tujuan" />
+        <span>Saya sudah memeriksa nomor/ID tujuan dan status akun agar tidak salah kirim.</span>
+      </label>
+
+      <span class="sub-label">3. Promo &amp; Metode Pembayaran</span>
+      <div class="promo-row">
+        <input type="text" id="input-kode-promo" placeholder="Kode promo (HEMAT5RB)" />
+        <button type="button" class="btn-outline" id="btn-pakai-promo">Pakai</button>
+      </div>
+
+      <div class="status-note" id="status-order-info">Saldo masuk otomatis setelah konfirmasi pembayaran top up saldo.</div>
+
+      <div class="summary-row">
+        <span>Akun Pemesan: <span class="summary-val">@adul</span></span>
+        <span>Saldo Tersedia: <span class="summary-val" id="summary-saldo-tersedia">Rp 0</span></span>
+      </div>
     </div>
   </div>
 
   <script>
-    (function enforceAntiEmbed() {
-      if (window.top !== window.self) {
-        try { window.top.location = window.location.href; } catch (_) {}
-        document.body.innerHTML = "Akses dalam frame diblokir.";
-      }
-      document.addEventListener("contextmenu", (e) => {
-        if (!e.target.closest("input, textarea")) e.preventDefault();
-      });
-    })();
+    const API_BASE_URL = "http://127.0.0.1:3000";
 
-    let splashDismissed = false;
-    let splashInterval = null;
-    let splashTimeout = null;
-
-    const splashQuotes = [
-      "“Satu akun, saldo siap pakai, transaksi kilat tanpa ribet.”",
-      "“Cek nomor e-wallet dulu biar nggak salah kirim.”",
-      "“Siap push rank dan isi kuota kapan saja di NexusTopUp.”"
-    ];
-
-    function startSplashSequence(durationMs = 8000) {
-      const totalSec = Math.round(durationMs / 1000);
-      let elapsedSec = 0;
-      const quoteEl = document.getElementById("splashQuoteRotator");
-      const statusEl = document.getElementById("splashStatusText");
-      const secEl = document.getElementById("splashSecText");
-
-      splashInterval = setInterval(() => {
-        elapsedSec += 1;
-        const left = Math.max(0, totalSec - elapsedSec);
-        if (secEl) secEl.textContent = `${left}s`;
-        if (quoteEl) {
-          const qIdx = Math.floor(elapsedSec / 2.6) % splashQuotes.length;
-          quoteEl.textContent = splashQuotes[qIdx];
-        }
-        if (statusEl) {
-          if (elapsedSec < 3) statusEl.textContent = "Menyiapkan beranda...";
-          else if (elapsedSec < 6) statusEl.textContent = "Memuat katalog & dompet...";
-          else statusEl.textContent = "Hampir selesai, membuka beranda...";
-        }
-      }, 1000);
-
-      splashTimeout = setTimeout(() => {
-        dismissSplash();
-      }, durationMs);
-    }
-
-    function dismissSplash() {
-      if (splashDismissed) return;
-      splashDismissed = true;
-      clearInterval(splashInterval);
-      clearTimeout(splashTimeout);
-      const sp = document.getElementById("splashScreen");
-      if (sp) sp.classList.add("hide");
-    }
-
-    startSplashSequence(8000);
-
-    const USERS_KEY = "nexus_users_v2";
-    const SESSION_KEY = "nexus_session_v2";
-    const LOGS_KEY = "nexus_logs_v3";
-
-    const gplayAdminTable = [
-      { nom: 5000, admin: 1000 }, { nom: 10000, admin: 1000 }, { nom: 20000, admin: 1500 },
-      { nom: 25000, admin: 1500 }, { nom: 50000, admin: 2000 }, { nom: 100000, admin: 3000 },
-      { nom: 200000, admin: 4500 }, { nom: 500000, admin: 8000 }, { nom: 1000000, admin: 12000 }
-    ];
-
-    const pulsaAdminTable = [
-      { nom: 5000, admin: 1000 }, { nom: 10000, admin: 1000 }, { nom: 20000, admin: 1500 },
-      { nom: 25000, admin: 1500 }, { nom: 50000, admin: 2000 }, { nom: 100000, admin: 3000 },
-      { nom: 200000, admin: 4500 }, { nom: 500000, admin: 8000 }, { nom: 1000000, admin: 12000 }
-    ];
-
-    const ewalletAdminTable = [
-      { nom: 5000, admin: 500 }, { nom: 10000, admin: 500 }, { nom: 20000, admin: 1000 },
-      { nom: 25000, admin: 1000 }, { nom: 50000, admin: 1000 }, { nom: 100000, admin: 1500 },
-      { nom: 200000, admin: 2000 }, { nom: 500000, admin: 3000 }, { nom: 1000000, admin: 5000 }
-    ];
-
-    const dataPackages = [
-      { label: "3 GB / 3 Hari", base: 10000, admin: 1000 },
-      { label: "7 GB / 7 Hari", base: 20000, admin: 1500 },
-      { label: "15 GB / 30 Hari", base: 38000, admin: 1500 },
-      { label: "30 GB / 30 Hari", base: 62000, admin: 2000 },
-      { label: "60 GB / 30 Hari", base: 98000, admin: 2500 },
-      { label: "100 GB / 30 Hari", base: 145000, admin: 3000 }
-    ];
-
-    const gameList = [
-      { name: "70 Diamonds FF", base: 10000, admin: 1000 },
-      { name: "140 Diamonds FF", base: 20000, admin: 1500 },
-      { name: "86 Diamonds ML", base: 22000, admin: 1500 },
-      { name: "172 Diamonds ML", base: 44000, admin: 2500 }
-    ];
-
-    const ewalletMeta = {
-      DANA: { premTier: "DANA Premium ✓", regTier: "DANA Reguler", limit: "Maks. saldo Rp 20.000.000" },
-      OVO: { premTier: "OVO Premier ✓", regTier: "OVO Club", limit: "Maks. saldo Rp 20.000.000" },
-      GoPay: { premTier: "GoPay Plus ✓", regTier: "GoPay Reguler", limit: "Maks. saldo Rp 20.000.000" },
-      ShopeePay: { premTier: "ShopeePay Plus ✓", regTier: "ShopeePay Reguler", limit: "Maks. saldo Rp 20.000.000" },
-      LinkAja: { premTier: "LinkAja Full Service ✓", regTier: "LinkAja Basic", limit: "Maks. saldo Rp 20.000.000" }
+    const DATA_PEMBAYARAN = {
+      qrisImage: "qris-renzza.jpg",
+      danaNumber: "0881012557765",
+      gopayNumber: "0881012557765",
+      atasNama: "Adul"
     };
 
-    const sampleNames = [
-      "REN*** PRAT***", "AND*** SAPU***", "SIT*** NURH***",
-      "RIZ*** FADH***", "DEW*** LEST***", "BAG*** SETI***"
-    ];
+    const PAKET_LAYANAN = {
+      GAME: [
+        { label: "70 Diamonds FF • Rp 11.000 (Admin Rp 1.000)", harga: 12000 },
+        { label: "140 Diamonds FF • Rp 21.500 (Admin Rp 1.500)", harga: 23000 },
+        { label: "86 Diamonds ML • Rp 23.500 (Admin Rp 1.500)", harga: 25000 },
+        { label: "172 Diamonds ML • Rp 46.500 (Admin Rp 2.500)", harga: 49000 }
+      ],
+      GPLAY: [
+        { label: "Voucher Google Play Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
+        { label: "Voucher Google Play Rp 50.000 (Admin Rp 1.500)", harga: 51500 }
+      ],
+      PULSA: [
+        { label: "Pulsa Reguler Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
+        { label: "Pulsa Reguler Rp 25.000 (Admin Rp 1.000)", harga: 26000 }
+      ],
+      EWALLET: [
+        { label: "Saldo E-Wallet Rp 20.000 (Admin Rp 1.000)", harga: 21000 },
+        { label: "Saldo E-Wallet Rp 50.000 (Admin Rp 1.500)", harga: 51500 }
+      ]
+    };
 
-    let curCat = "GAME";
-    let telcoMode = "PULSA";
-    let curOp = "Smartfren";
-    let curEw = "DANA";
-    let curIdx = 0;
-    let currentCatalog = gameList;
-    let pkg = gameList[0];
-    let disc = 0;
-    let payMethod = "QRIS";
-    let topupMethod = "QRIS";
-    let verifiedAccount = null;
-    let currentUser = null;
-    let pendingOrder = null;
-    let receiptMode = false;
-    let failedAttempts = 0;
-    let lockUntil = 0;
-    let invCountdown = null;
+    const MIN_DEPOSIT = 1000;
+    const MAX_DEPOSIT = 1000000;
 
-    const rp = (n) => "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
-    const sellPrice = (p) => p.base + p.admin;
+    const SALDO_KEY = "nexus_saldo_v1";
+    const TAGIHAN_KEY = "nexus_tagihan_v1";
+    const RESET_FLAG_KEY = "nexus_riwayat_reset_v1";
 
-    function getCategoryLabel(cat) {
-      if (cat === "GAME") return "Game Populer";
-      if (cat === "GOOGLE_PLAY") return "Kode Google Play";
-      if (cat === "TELCO") return telcoMode === "DATA" ? `Paket Data (${curOp})` : `Pulsa (${curOp})`;
-      if (cat === "EWALLET") return `Saldo E-Wallet (${curEw})`;
-      return "Top Up Saldo";
-    }
+    let saldo = 0;
+    let tagihanList = [];
+    let metodeTerpilih = "QRIS";
+    let layananTerpilih = "GAME";
+    let potonganPromo = 0;
 
-    function formatNowWib() {
-      try {
-        return new Date().toLocaleString("id-ID", {
-          day: "2-digit", month: "short", year: "numeric",
-          hour: "2-digit", minute: "2-digit"
-        });
-      } catch (_) {
-        return new Date().toISOString().slice(0, 16).replace("T", " ");
-      }
-    }
+    function rupiah(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (ch) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[ch]));
-    }
-
-    function hashPass(str) {
-      let h = 2166136261;
-      const salted = "NX_SALT_" + str + "_2026";
-      for (let i = 0; i < salted.length; i++) {
-        h ^= salted.charCodeAt(i);
-        h = Math.imul(h, 16777619);
-      }
-      return (h >>> 0).toString(16);
-    }
-
-    function readJson(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    function writeJson(key, val) {
-      try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
-    }
-
-    function getUserBalance(username) {
-      if (!username) return 0;
-      const users = readJson(USERS_KEY, []);
-      const u = users.find((x) => x.username === username);
-      return u ? Math.max(0, Number(u.balance) || 0) : 0;
-    }
-
-    function setUserBalance(username, newBal) {
-      if (!username) return 0;
-      const users = readJson(USERS_KEY, []);
-      const idx = users.findIndex((x) => x.username === username);
-      if (idx === -1) return 0;
-      const clean = Math.max(0, Math.round(Number(newBal) || 0));
-      users[idx].balance = clean;
-      writeJson(USERS_KEY, users);
-      if (currentUser && currentUser.username === username) {
-        currentUser.balance = clean;
-        writeJson(SESSION_KEY, currentUser);
-      }
-      return clean;
-    }
-
-    function setAuthMsg(text, isErr = false) {
-      const el = document.getElementById("authMsg");
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
-    }
-
-    function setTopupMsg(text, isErr = false) {
-      const el = document.getElementById("topupMsg");
-      el.textContent = text;
-      el.className = isErr ? "msg err" : "msg";
-    }
-
-    function onHeaderAuthClick() {
-      if (currentUser) {
-        const box = document.getElementById("walletBalanceText");
-        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+    function initData() {
+      if (!localStorage.getItem(RESET_FLAG_KEY)) {
+        saldo = 0;
+        tagihanList = [];
+        localStorage.setItem(SALDO_KEY, "0");
+        localStorage.setItem(TAGIHAN_KEY, "[]");
+        localStorage.setItem(RESET_FLAG_KEY, "1");
       } else {
-        document.getElementById("authGateCard").scrollIntoView({ behavior: "smooth", block: "start" });
+        saldo = Number(localStorage.getItem(SALDO_KEY) || 0);
+        tagihanList = JSON.parse(localStorage.getItem(TAGIHAN_KEY) || "[]");
       }
+      updateTampilanSaldo();
     }
 
-    function switchAuthTab(tab) {
-      const isLogin = tab === "login";
-      document.getElementById("tabLogin").classList.toggle("active", isLogin);
-      document.getElementById("tabReg").classList.toggle("active", !isLogin);
-      document.getElementById("loginForm").style.display = isLogin ? "block" : "none";
-      document.getElementById("regForm").style.display = isLogin ? "none" : "block";
-      setAuthMsg("");
+    function simpanData() {
+      localStorage.setItem(SALDO_KEY, String(saldo));
+      localStorage.setItem(TAGIHAN_KEY, JSON.stringify(tagihanList));
+      updateTampilanSaldo();
     }
 
-    function syncAuthUI() {
-      const btn = document.getElementById("headerAuthBtn");
-      const gateCard = document.getElementById("authGateCard");
-      const mainApp = document.getElementById("mainAppContent");
-
-      if (currentUser) {
-        const bal = getUserBalance(currentUser.username);
-        btn.textContent = `@${currentUser.username} • ${rp(bal)}`;
-        btn.classList.add("logged");
-        gateCard.style.display = "none";
-        mainApp.style.display = "block";
-
-        document.getElementById("walletBalanceText").textContent = rp(bal);
-        document.getElementById("profileSummary").textContent = `${currentUser.name} (@${currentUser.username}) • ${currentUser.contact}`;
-        document.getElementById("sBuyer").textContent = `@${currentUser.username}`;
-        document.getElementById("sWallet").textContent = rp(bal);
-        document.getElementById("paySaldoSub").textContent = rp(bal);
-      } else {
-        btn.textContent = "Masuk / Daftar";
-        btn.classList.remove("logged");
-        gateCard.style.display = "block";
-        mainApp.style.display = "none";
-      }
-      renderHistory();
+    function updateTampilanSaldo() {
+      document.getElementById("header-saldo-pill").textContent = `@adul • ${rupiah(saldo)}`;
+      document.getElementById("tampilan-saldo-utama").textContent = rupiah(saldo);
+      document.getElementById("summary-saldo-tersedia").textContent = rupiah(saldo);
     }
 
-    function handleRegister(e) {
-      e.preventDefault();
-      const name = document.getElementById("regName").value.trim();
-      const username = document.getElementById("regUser").value.trim().toLowerCase();
-      const contact = document.getElementById("regContact").value.trim();
-      const pass = document.getElementById("regPass").value;
-      const pass2 = document.getElementById("regPass2").value;
-
-      if (name.length < 3) return setAuthMsg("Nama lengkap minimal 3 karakter.", true);
-      if (!/^[a-z0-9_]{4,18}$/.test(username)) return setAuthMsg("Username 4–18 karakter (huruf kecil, angka, _).", true);
-      if (contact.length < 6) return setAuthMsg("Isi No. HP atau Email yang valid.", true);
-      if (pass.length < 8) return setAuthMsg("Kata sandi minimal 8 karakter.", true);
-      if (pass !== pass2) return setAuthMsg("Konfirmasi kata sandi tidak cocok.", true);
-
-      const users = readJson(USERS_KEY, []);
-      if (users.some((u) => u.username === username || u.contact.toLowerCase() === contact.toLowerCase())) {
-        return setAuthMsg("Username atau kontak sudah terdaftar.", true);
-      }
-
-      const startBalance = 25000;
-      const newUser = { name, username, contact, passHash: hashPass(pass), balance: startBalance };
-      users.push(newUser);
-      writeJson(USERS_KEY, users);
-      currentUser = { name, username, contact, balance: startBalance };
-      writeJson(SESSION_KEY, currentUser);
-      document.getElementById("regForm").reset();
-      syncAuthUI();
-      setMsg(`Selamat datang, ${name}! Bonus saldo awal ${rp(startBalance)} aktif.`);
+    function renderPaket() {
+      const selectEl = document.getElementById("select-paket");
+      const daftar = PAKET_LAYANAN[layananTerpilih] || PAKET_LAYANAN.GAME;
+      selectEl.innerHTML = daftar.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
     }
 
-    function handleLogin(e) {
-      e.preventDefault();
-      if (Date.now() < lockUntil) {
-        const sisa = Math.ceil((lockUntil - Date.now()) / 1000);
-        return setAuthMsg(`Terlalu banyak percobaan gagal. Coba lagi dalam ${sisa} detik.`, true);
-      }
-
-      const id = document.getElementById("loginUser").value.trim().toLowerCase();
-      const pass = document.getElementById("loginPass").value;
-      const users = readJson(USERS_KEY, []);
-      const found = users.find(
-        (u) => (u.username === id || u.contact.toLowerCase() === id) && u.passHash === hashPass(pass)
-      );
-
-      if (!found) {
-        failedAttempts += 1;
-        if (failedAttempts >= 3) {
-          lockUntil = Date.now() + 15000;
-          failedAttempts = 0;
-          return setAuthMsg("Login dikunci 15 detik demi keamanan akun.", true);
-        }
-        return setAuthMsg("Username/kontak atau kata sandi salah.", true);
-      }
-
-      failedAttempts = 0;
-      const bal = Math.max(0, Number(found.balance) || 0);
-      currentUser = { name: found.name, username: found.username, contact: found.contact, balance: bal };
-      writeJson(SESSION_KEY, currentUser);
-      document.getElementById("loginForm").reset();
-      syncAuthUI();
-      setMsg(`Berhasil masuk sebagai @${found.username}.`);
-    }
-
-    function handleLogout() {
-      closeCheckout();
-      currentUser = null;
-      localStorage.removeItem(SESSION_KEY);
-      syncAuthUI();
-      setAuthMsg("Anda telah keluar. Silakan masuk atau daftar akun untuk melanjutkan.");
-    }
-
-    function toggleTopupPanel() {
-      const panel = document.getElementById("topupPanel");
-      panel.classList.toggle("show");
-      setTopupMsg("");
-    }
-
-    function pickTopupAmt(btn) {
-      document.querySelectorAll("#quickTopupGrid .q-btn").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("topupCustomInput").value = btn.dataset.amt;
-      setTopupMsg("");
-    }
-
-    function syncCustomTopup() {
-      const val = Number(document.getElementById("topupCustomInput").value) || 0;
-      document.querySelectorAll("#quickTopupGrid .q-btn").forEach((el) => {
-        el.classList.toggle("active", Number(el.dataset.amt) === val);
-      });
-    }
-
-    function pickTopupPay(btn) {
-      document.querySelectorAll("#topupPayGrid .chip-btn").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      topupMethod = btn.dataset.tpay;
-    }
-
-    function processTopup() {
-      if (!currentUser) return;
-      const amt = Math.round(Number(document.getElementById("topupCustomInput").value) || 0);
-      if (amt < 5000) {
-        return setTopupMsg("Minimal top up saldo adalah Rp 5.000.", true);
-      }
-
-      const nextBal = setUserBalance(currentUser.username, getUserBalance(currentUser.username) + amt);
-      const invId = "TU-" + Date.now().toString().slice(-6);
-      const allLogs = readJson(LOGS_KEY, []);
-      allLogs.unshift({
-        invId,
-        owner: currentUser.username,
-        category: "Saldo NexusTopUp",
-        name: `Top Up Saldo (${rp(amt)})`,
-        tujuan: `@${currentUser.username}`,
-        payMethod: topupMethod,
-        base: amt,
-        admin: 0,
-        disc: 0,
-        total: amt,
-        status: "Berhasil",
-        time: formatNowWib()
-      });
-      writeJson(LOGS_KEY, allLogs.slice(0, 40));
-
-      syncAuthUI();
-      setTopupMsg(`Top up ${rp(amt)} (${invId}) via ${topupMethod} berhasil. Saldo kini ${rp(nextBal)}.`);
-    }
-
-    function setMsg(text, isErr = false) {
-      const box = document.getElementById("msgBox");
-      box.textContent = text;
-      box.className = isErr ? "msg err" : "msg";
-    }
-
-    function normalizePhone(raw) {
-      let digits = raw.replace(/\D/g, "");
-      if (digits.startsWith("62")) digits = "0" + digits.slice(2);
-      return digits;
-    }
-
-    function isValidPhone(phone) {
-      if (!/^08\d{8,11}$/.test(phone)) return false;
-      if (/^(\d)\1{6,}$/.test(phone.slice(2))) return false;
-      return true;
-    }
-
-    function getCatalog() {
-      if (curCat === "GAME") return gameList;
-      if (curCat === "GOOGLE_PLAY") {
-        return gplayAdminTable.map((x) => ({
-          name: `Google Play ${x.nom.toLocaleString("id-ID")}`,
-          base: x.nom,
-          admin: x.admin
-        }));
-      }
-      if (curCat === "TELCO") {
-        if (telcoMode === "PULSA") {
-          return pulsaAdminTable.map((x) => ({
-            name: `Pulsa ${curOp} ${x.nom.toLocaleString("id-ID")}`,
-            base: x.nom,
-            admin: x.admin
-          }));
-        }
-        return dataPackages.map((x) => ({
-          name: `Data ${curOp} ${x.label}`,
-          base: x.base,
-          admin: x.admin
-        }));
-      }
-      return ewalletAdminTable.map((x) => ({
-        name: `${curEw} ${x.nom.toLocaleString("id-ID")}`,
-        base: x.nom,
-        admin: x.admin
-      }));
-    }
-
-    function updateSubAndInput() {
-      const telcoPicker = document.getElementById("telcoPicker");
-      const ewPicker = document.getElementById("ewalletPicker");
-      const lbl = document.getElementById("uidLabel");
-      const inp = document.getElementById("uidInput");
-      const checkBtn = document.getElementById("checkAccBtn");
-      const zoneWrap = document.getElementById("zoneWrap");
-      const accCard = document.getElementById("accCard");
-
-      verifiedAccount = null;
-      accCard.className = "acc-card";
-      accCard.innerHTML = "";
-
-      telcoPicker.style.display = curCat === "TELCO" ? "block" : "none";
-      ewPicker.style.display = curCat === "EWALLET" ? "block" : "none";
-
-      if (curCat === "EWALLET") {
-        lbl.textContent = `Nomor HP Akun ${curEw} (Wajib Verifikasi)`;
-        inp.placeholder = "Contoh: 088123456789";
-        checkBtn.style.display = "inline-block";
-        zoneWrap.style.display = "none";
-      } else if (curCat === "TELCO") {
-        lbl.textContent = `Nomor HP ${curOp} (${telcoMode === "DATA" ? "Paket Data" : "Pulsa"})`;
-        inp.placeholder = "Contoh: 088123456789";
-        checkBtn.style.display = "none";
-        zoneWrap.style.display = "none";
-      } else if (curCat === "GOOGLE_PLAY") {
-        lbl.textContent = "Email / ID Akun Google Play";
-        inp.placeholder = "Contoh: nama@gmail.com";
-        checkBtn.style.display = "none";
-        zoneWrap.style.display = "none";
-      } else {
-        lbl.textContent = "User ID Game";
-        inp.placeholder = "Contoh: 12345678";
-        checkBtn.style.display = "none";
-        zoneWrap.style.display = "block";
-      }
-    }
-
-    function checkAccount(silent = false) {
-      if (curCat !== "EWALLET") return null;
-      const meta = ewalletMeta[curEw];
-      const phone = normalizePhone(document.getElementById("uidInput").value.trim());
-      const accCard = document.getElementById("accCard");
-
-      if (!isValidPhone(phone)) {
-        verifiedAccount = null;
-        accCard.className = "acc-card";
-        if (!silent) {
-          setMsg(`Nomor ${curEw} tidak valid. Gunakan nomor 08xx (10–13 digit).`, true);
-        }
-        return null;
-      }
-
-      const sumDigits = phone.split("").reduce((a, b) => a + Number(b), 0);
-      const isPremium = sumDigits % 4 !== 0;
-      const maskedName = sampleNames[sumDigits % sampleNames.length];
-      const tierText = isPremium ? meta.premTier : meta.regTier;
-
-      verifiedAccount = { phone, maskedName, tierText, isPremium };
-      accCard.className = "acc-card show";
-      accCard.innerHTML = `
-        <div class="acc-top">
-          <span class="acc-name">${maskedName}</span>
-          <span class="tier-badge ${isPremium ? "" : "reg"}">${tierText}</span>
-        </div>
-        <div class="acc-meta">Terverifikasi • ${curEw} • ${phone} • ${meta.limit}</div>
-      `;
-      if (!silent) {
-        setMsg(`Akun ${curEw} terverifikasi (${tierText}).`);
-      }
-      return verifiedAccount;
-    }
-
-    function onTargetTyping() {
-      if (curCat !== "EWALLET") return;
-      const phone = normalizePhone(document.getElementById("uidInput").value.trim());
-      if (isValidPhone(phone)) {
-        checkAccount(true);
-      } else {
-        verifiedAccount = null;
-        document.getElementById("accCard").className = "acc-card";
-      }
-    }
-
-    function syncActiveNominal() {
-      const sel = document.getElementById("pkgSelect");
-      sel.value = String(curIdx);
-      document.querySelectorAll("#nomGrid .nom-btn").forEach((b, i) => {
-        b.classList.toggle("active", i === curIdx);
-      });
-      renderSummary();
-    }
-
-    function renderSelect() {
-      currentCatalog = getCatalog();
-      const sel = document.getElementById("pkgSelect");
-      const nomGrid = document.getElementById("nomGrid");
-      sel.innerHTML = "";
-      nomGrid.innerHTML = "";
-
-      currentCatalog.forEach((item, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${item.name} • ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
-        sel.appendChild(opt);
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "nom-btn" + (idx === 0 ? " active" : "");
-        btn.innerHTML = `
-          <span class="nom-title">${escapeHtml(item.name)}</span>
-          <span class="nom-price">${rp(sellPrice(item))}</span>
-          <span class="nom-adm">Admin ${rp(item.admin)}</span>
-        `;
-        btn.onclick = () => {
-          curIdx = idx;
-          pkg = currentCatalog[curIdx];
-          syncActiveNominal();
-        };
-        nomGrid.appendChild(btn);
-      });
-
-      curIdx = 0;
-      pkg = currentCatalog[0];
-      syncActiveNominal();
-    }
-
-    function renderSummary() {
-      const gross = sellPrice(pkg);
-      const validDisc = Math.min(disc, gross);
-      document.getElementById("sItem").textContent = pkg.name;
-      document.getElementById("sBase").textContent = rp(pkg.base);
-      document.getElementById("sAdmin").textContent = rp(pkg.admin);
-      document.getElementById("sDisc").textContent = "-" + rp(validDisc);
-      document.getElementById("sTotal").textContent = rp(gross - validDisc);
-    }
-
-    function pickCat(btn) {
-      document.querySelectorAll("#catGrid .opt").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      curCat = btn.dataset.cat;
-      disc = 0;
-      document.getElementById("promoInput").value = "";
-      setMsg("");
-      updateSubAndInput();
-      renderSelect();
-    }
-
-    function pickTelcoMode(mode) {
-      telcoMode = mode;
-      document.getElementById("modePulsaBtn").classList.toggle("active", mode === "PULSA");
-      document.getElementById("modeDataBtn").classList.toggle("active", mode === "DATA");
-      disc = 0;
-      setMsg("");
-      updateSubAndInput();
-      renderSelect();
-    }
-
-    function pickOp(btn) {
-      document.querySelectorAll("#opChips .chip-btn").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      curOp = btn.dataset.op;
-      disc = 0;
-      setMsg("");
-      updateSubAndInput();
-      renderSelect();
-    }
-
-    function pickEw(btn) {
-      document.querySelectorAll("#ewalletChips .chip-btn").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      curEw = btn.dataset.ew;
-      disc = 0;
-      setMsg("");
-      updateSubAndInput();
-      renderSelect();
-      checkAccount(true);
-    }
-
-    function pickPkgBySelect() {
-      const idx = Number(document.getElementById("pkgSelect").value) || 0;
-      curIdx = currentCatalog[idx] ? idx : 0;
-      pkg = currentCatalog[curIdx];
-      syncActiveNominal();
-    }
-
-    function pickPay(btn) {
-      document.querySelectorAll("#payGrid .opt").forEach((el) => el.classList.remove("active"));
-      btn.classList.add("active");
-      payMethod = btn.dataset.pay;
-      setMsg("");
-    }
-
-    function applyPromo() {
-      const code = document.getElementById("promoInput").value.trim().toUpperCase();
-      const gross = sellPrice(pkg);
-      if (code === "NEXUS10") {
-        disc = Math.round(gross * 0.1);
-        setMsg("Promo NEXUS10 aktif (diskon 10%).");
-      } else if (code === "HEMAT5RB") {
-        disc = 5000;
-        setMsg("Promo HEMAT5RB aktif (potongan Rp 5.000).");
-      } else {
-        disc = 0;
-        setMsg(code ? "Kode promo tidak dikenali." : "Kode promo dikosongkan.", Boolean(code));
-      }
-      renderSummary();
-    }
-
-    function copyCheckoutAmount() {
-      const amt = pendingOrder ? String(pendingOrder.total) : "";
-      if (!amt) return;
+    function salinTeks(teks, tombolEl) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(amt).catch(() => {});
+        navigator.clipboard.writeText(teks).catch(() => {});
       }
-      const btn = document.getElementById("copyAmtBtn");
-      if (btn) btn.textContent = "Tersalin ✓";
+      const labelAsli = tombolEl.textContent;
+      tombolEl.textContent = "Tersalin!";
+      setTimeout(() => { tombolEl.textContent = labelAsli; }, 1200);
     }
 
-    function startInvTimer(seconds = 900) {
-      clearInterval(invCountdown);
-      let left = seconds;
-      const el = document.getElementById("invTimer");
-      el.classList.remove("paid");
-      const update = () => {
-        const m = String(Math.floor(left / 60)).padStart(2, "0");
-        const s = String(left % 60).padStart(2, "0");
-        el.textContent = `Batas Bayar ${m}:${s}`;
-      };
-      update();
-      invCountdown = setInterval(() => {
-        left -= 1;
-        if (left <= 0) {
-          clearInterval(invCountdown);
-          el.textContent = "Waktu Habis";
-        } else {
-          update();
-        }
-      }, 1000);
-    }
-
-    function renderQrisFallbackHtml() {
-      const cells = [
-        1,1,1,0,1,
-        1,0,1,1,0,
-        1,1,1,0,1,
-        0,1,0,1,1,
-        1,0,1,1,1
-      ];
-      return `
-        <div class="qris-fallback-card">
-          <div class="qris-fallback-hdr">gopay merchant • QRIS</div>
-          <div class="qris-fallback-grid">
-            ${cells.map((v) => `<i class="${v ? "" : "w"}"></i>`).join("")}
-          </div>
-          <div style="font-size:0.65rem;font-weight:800;color:#334155;">NEXUSTOPUP QRIS</div>
-        </div>
-      `;
-    }
-
-    function onQrisImgError(imgEl) {
-      if (!imgEl || !imgEl.parentElement) return;
-      imgEl.style.display = "none";
-      const fb = document.createElement("div");
-      fb.innerHTML = renderQrisFallbackHtml();
-      imgEl.parentElement.appendChild(fb.firstElementChild);
-    }
-
-    function populateModalFields(order, isReceipt = false) {
-      document.getElementById("modalTitle").textContent = isReceipt ? "Struk Transaksi" : "Detail Pembayaran";
-      document.getElementById("invCode").textContent = `No. Tagihan: ${order.invId}`;
-      document.getElementById("cCat").textContent = order.category || "-";
-      document.getElementById("cItem").textContent = order.name;
-      document.getElementById("cTarget").textContent = order.tujuan;
-      document.getElementById("cMethod").textContent = order.payMethod;
-      document.getElementById("cBase").textContent = rp(order.base || 0);
-      document.getElementById("cAdmin").textContent = rp(order.admin || 0);
-      document.getElementById("cDisc").textContent = "-" + rp(order.disc || 0);
-      document.getElementById("cTotal").textContent = rp(order.total);
-    }
-
-    function openCheckout() {
-      if (!currentUser) {
-        syncAuthUI();
+    async function buatTagihanTopUp() {
+      const nominal = Number(document.getElementById("input-nominal-topup").value);
+      const infoEl = document.getElementById("status-topup-info");
+      if (!nominal || nominal < MIN_DEPOSIT) {
+        infoEl.style.color = "#f87171";
+        infoEl.textContent = "Minimal top up saldo adalah Rp 1.000.";
+        return;
+      }
+      if (nominal > MAX_DEPOSIT) {
+        infoEl.style.color = "#f87171";
+        infoEl.textContent = "Maksimal top up saldo adalah Rp 1.000.000.";
         return;
       }
 
-      const rawUid = document.getElementById("uidInput").value.trim();
-      const zone = document.getElementById("zoneInput").value.trim();
-      const checked = document.getElementById("confirmCheck").checked;
+      let idTagihan = "TU-" + Math.floor(100000 + Math.random() * 900000);
+      let redirectUrl = "";
+      let modeApi = "LOKAL";
 
-      if (!rawUid) return setMsg("Isi tujuan terlebih dahulu.", true);
-
-      let tujuan = rawUid;
-      if (curCat === "EWALLET") {
-        const acc = checkAccount(false);
-        if (!acc) return;
-        tujuan = `${acc.phone} • ${acc.maskedName} (${acc.tierText})`;
-      } else if (curCat === "TELCO") {
-        const phone = normalizePhone(rawUid);
-        if (!isValidPhone(phone)) {
-          return setMsg("Nomor HP harus diawali 08 (10–13 digit) dan bukan angka berulang.", true);
+      try {
+        const res = await fetch(`${API_BASE_URL}/api/payment/create`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            nominal,
+            metode: metodeTerpilih,
+            nomorAkun: DATA_PEMBAYARAN.danaNumber
+          })
+        });
+        const data = await res.json();
+        if (res.ok && data?.ok) {
+          idTagihan = data.orderId || idTagihan;
+          redirectUrl = data.redirectUrl || "";
+          modeApi = data.mode || "API";
         }
-        tujuan = phone;
-      } else if (curCat === "GOOGLE_PLAY") {
-        const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(rawUid);
-        const isId = /^[A-Za-z0-9._-]{5,40}$/.test(rawUid);
-        if (!isEmail && !isId) {
-          return setMsg("Masukkan email Google Play valid atau ID akun minimal 5 karakter.", true);
-        }
-      } else {
-        if (!/^\d{5,15}$/.test(rawUid)) {
-          return setMsg("User ID Game harus berupa angka minimal 5 digit.", true);
-        }
-        if (zone) tujuan = `${rawUid} (${zone})`;
+      } catch (_) {
+        modeApi = "LOKAL";
       }
 
-      if (!checked) return setMsg("Centang kotak konfirmasi terlebih dahulu.", true);
-
-      const gross = sellPrice(pkg);
-      const validDisc = Math.min(disc, gross);
-      const total = Math.max(0, gross - validDisc);
-      const curBal = getUserBalance(currentUser.username);
-
-      if (payMethod === "SALDO" && curBal < total) {
-        return setMsg(`Saldo tidak cukup (${rp(curBal)} < ${rp(total)}). Silakan Top Up Saldo atau pilih QRIS/DANA/GoPay.`, true);
-      }
-
-      receiptMode = false;
-      const invId = "NX-" + Date.now().toString().slice(-6);
-      const methodLabel = payMethod === "SALDO" ? "Saldo Akun Nexus" : payMethod;
-      pendingOrder = {
-        invId,
-        owner: currentUser.username,
-        category: getCategoryLabel(curCat),
-        name: pkg.name,
-        tujuan,
-        payMethod: methodLabel,
-        rawPayMethod: payMethod,
-        base: pkg.base,
-        admin: pkg.admin,
-        disc: validDisc,
-        total,
-        status: "Berhasil",
-        time: formatNowWib()
-      };
-
-      populateModalFields(pendingOrder, false);
-
-      const body = document.getElementById("checkoutMethodBody");
-      const confirmBtn = document.getElementById("confirmPayBtn");
-      const closeBtn = document.getElementById("closeModalBtn");
-      confirmBtn.style.display = "block";
-      closeBtn.textContent = "Batal / Ubah Pesanan";
-
-      if (payMethod === "SALDO") {
-        confirmBtn.textContent = "Bayar Pakai Saldo Sekarang";
-        body.innerHTML = `
-          <div class="ew-pay-panel">
-            <strong style="font-size:0.84rem;color:#86efac;display:block;margin-bottom:6px;">Pembayaran Langsung Saldo Akun</strong>
-            <div class="nominal-pas-bar" style="margin-bottom:6px;">
-              <span class="nominal-pas-label">Saldo Saat Ini:</span>
-              <span class="nominal-pas-val">${rp(curBal)}</span>
-            </div>
-            <div class="nominal-pas-bar" style="margin-bottom:6px;">
-              <span class="nominal-pas-label">Sisa Setelah Bayar:</span>
-              <span class="nominal-pas-val">${rp(curBal - total)}</span>
-            </div>
-            <p class="qris-scan-note">Saldo akun <b>@${escapeHtml(currentUser.username)}</b> akan terpotong otomatis sebesar <b>${rp(total)}</b>.</p>
-          </div>
-        `;
-      } else if (payMethod === "QRIS") {
-        confirmBtn.textContent = "Saya Sudah Bayar";
-        body.innerHTML = `
-          <div class="qris-scan-box">
-            <div class="qris-scan-heading">Scan Kode QRIS</div>
-            <div class="qris-poster-wrap">
-              <img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qris-poster-img" onerror="onQrisImgError(this)" />
-            </div>
-            <div class="nominal-pas-bar">
-              <div>
-                <span class="nominal-pas-label">Nominal Pas: </span>
-                <span class="nominal-pas-val">${rp(total)}</span>
-              </div>
-              <button type="button" class="btn-copy-sm" id="copyAmtBtn" onclick="copyCheckoutAmount()">Salin Nominal</button>
-            </div>
-            <p class="qris-scan-note">Scan menggunakan DANA, GoPay, OVO, ShopeePay, atau Mobile Banking sesuai nominal di atas, lalu tekan <b>Saya Sudah Bayar</b>.</p>
-          </div>
-        `;
-      } else {
-        confirmBtn.textContent = "Saya Sudah Bayar";
-        body.innerHTML = `
-          <div class="ew-pay-panel">
-            <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:6px;">Pembayaran via ${escapeHtml(payMethod)}</strong>
-            <div class="nominal-pas-bar">
-              <div>
-                <span class="nominal-pas-label">Nominal Pas: </span>
-                <span class="nominal-pas-val">${rp(total)}</span>
-              </div>
-              <button type="button" class="btn-copy-sm" id="copyAmtBtn" onclick="copyCheckoutAmount()">Salin Nominal</button>
-            </div>
-            <p class="qris-scan-note">Transfer sesuai nominal <b>${rp(total)}</b> ke akun ${escapeHtml(payMethod)}, lalu tekan <b>Saya Sudah Bayar</b>.</p>
-          </div>
-        `;
-      }
-
-      document.getElementById("checkoutModal").classList.add("show");
-      startInvTimer(900);
-    }
-
-    function openReceiptByIndex(index) {
-      if (!currentUser) return;
-      const allLogs = readJson(LOGS_KEY, []);
-      const userLogs = allLogs.filter((x) => x.owner === currentUser.username);
-      const item = userLogs[index];
-      if (!item) return;
-
-      clearInterval(invCountdown);
-      receiptMode = true;
-      pendingOrder = null;
-      populateModalFields(item, true);
-
-      const badge = document.getElementById("invTimer");
-      badge.textContent = item.status || "Berhasil";
-      badge.classList.add("paid");
-
-      document.getElementById("confirmPayBtn").style.display = "none";
-      document.getElementById("closeModalBtn").textContent = "Tutup Struk";
-      document.getElementById("checkoutMethodBody").innerHTML = `
-        <div class="ew-pay-panel">
-          <div class="nominal-pas-bar" style="margin-bottom:6px;">
-            <span class="nominal-pas-label">Waktu Transaksi:</span>
-            <span class="nominal-pas-val">${escapeHtml(item.time || "-")}</span>
-          </div>
-          <p class="qris-scan-note">Transaksi <b>${escapeHtml(item.invId || "-")}</b> telah tercatat pada akun <b>@${escapeHtml(currentUser.username)}</b>.</p>
-        </div>
-      `;
-      document.getElementById("checkoutModal").classList.add("show");
-    }
-
-    function closeCheckout() {
-      clearInterval(invCountdown);
-      document.getElementById("checkoutModal").classList.remove("show");
-      pendingOrder = null;
-      receiptMode = false;
-    }
-
-    function confirmPaid() {
-      if (!pendingOrder || !currentUser || receiptMode) return;
-      const curBal = getUserBalance(currentUser.username);
-      if (pendingOrder.rawPayMethod === "SALDO") {
-        if (curBal < pendingOrder.total) {
-          setMsg("Saldo tidak cukup untuk menyelesaikan pembayaran.", true);
-          closeCheckout();
-          return;
-        }
-        setUserBalance(currentUser.username, curBal - pendingOrder.total);
-      }
-
-      const allLogs = readJson(LOGS_KEY, []);
-      allLogs.unshift({
-        invId: pendingOrder.invId,
-        owner: pendingOrder.owner,
-        category: pendingOrder.category,
-        name: pendingOrder.name,
-        tujuan: pendingOrder.tujuan,
-        payMethod: pendingOrder.payMethod,
-        base: pendingOrder.base,
-        admin: pendingOrder.admin,
-        disc: pendingOrder.disc,
-        total: pendingOrder.total,
-        status: "Berhasil",
-        time: pendingOrder.time
+      tagihanList.unshift({
+        id: idTagihan,
+        nominal,
+        metode: metodeTerpilih,
+        status: "MENUNGGU_PEMBAYARAN",
+        redirectUrl,
+        modeApi
       });
-      writeJson(LOGS_KEY, allLogs.slice(0, 40));
-
-      document.getElementById("confirmCheck").checked = false;
-      const doneText = `Pembayaran ${pendingOrder.invId} (${pendingOrder.name} • ${rp(pendingOrder.total)}) via ${pendingOrder.payMethod} berhasil dicatat.`;
-      closeCheckout();
-      syncAuthUI();
-      setMsg(doneText);
+      simpanData();
+      renderTagihan();
+      tampilkanInstruksi(idTagihan);
+      infoEl.style.color = "#facc15";
+      infoEl.textContent = `Tagihan saldo ${idTagihan} (${rupiah(nominal)}) dibuat. Bayar sesuai harga tertera lalu konfirmasi.`;
     }
 
-    function renderHistory() {
-      const histEl = document.getElementById("histList");
-      if (!currentUser) {
-        histEl.className = "hist-empty";
-        histEl.textContent = "Masuk akun terlebih dahulu untuk melihat riwayat transaksi.";
-        return;
-      }
+    function tampilkanInstruksi(idTagihan) {
+      const order = tagihanList.find((item) => item.id === idTagihan);
+      if (!order) return;
+      const box = document.getElementById("payment-instruction-box");
+      const content = document.getElementById("payment-instruction-content");
+      const btnKonfirm = document.getElementById("btn-konfirmasi-bayar");
+      const rowCek = document.getElementById("row-cek-sesuai");
+      const checkboxCek = document.getElementById("cek-nominal-sesuai");
+      const teksCek = document.getElementById("teks-cek-sesuai");
 
-      const allLogs = readJson(LOGS_KEY, []);
-      const filtered = allLogs.filter((x) => x.owner === currentUser.username);
-
-      if (!filtered.length) {
-        histEl.className = "hist-empty";
-        histEl.textContent = `Belum ada transaksi untuk akun @${currentUser.username}.`;
-        return;
-      }
-
-      histEl.className = "";
-      histEl.innerHTML = filtered
-        .map((x, idx) => `
-          <div class="hist-item">
-            <div class="hist-top">
-              <div>
-                <strong>${escapeHtml(x.name)}</strong>
-                <div class="hist-meta">${escapeHtml(x.invId || "INV")} • ${escapeHtml(x.category || "Layanan")} • ${escapeHtml(x.time || "-")}</div>
-              </div>
-              <span class="hist-status">${escapeHtml(x.status || "Berhasil")}</span>
-            </div>
-            <div class="hist-meta">Tujuan: <b>${escapeHtml(x.tujuan)}</b> • Metode: <b>${escapeHtml(x.payMethod)}</b></div>
-            <div class="hist-foot">
-              <strong style="font-size:0.86rem;color:#7dd3fc;">${rp(x.total)}</strong>
-              <button type="button" class="btn-receipt" onclick="openReceiptByIndex(${idx})">Lihat Struk</button>
-            </div>
+      const blokNominal = `
+        <div class="nominal-highlight">
+          <div>
+            <div style="font-size:11px;color:#9fb3c8;">Nominal Top Up Saldo Tertera</div>
+            <strong style="font-size:15px;color:#4ade80;">${rupiah(order.nominal)}</strong>
           </div>
-        `)
-        .join("");
+          <button type="button" class="btn-copy" onclick="salinTeks('${order.nominal}', this)">Salin Angka (${order.nominal})</button>
+        </div>
+      `;
+
+      const tombolGateway = order.redirectUrl
+        ? `<div><a href="${order.redirectUrl}" target="_blank" rel="noopener noreferrer" class="btn-link-pg">Buka Halaman Pembayaran Terkunci</a></div>`
+        : "";
+
+      let panduan = "";
+      if (order.metode === "QRIS") {
+        panduan = `
+          <div>Scan kode QRIS lalu bayar sesuai nominal tagihan <strong>${rupiah(order.nominal)}</strong>:</div>
+          ${blokNominal}
+          ${tombolGateway}
+          <img src="${DATA_PEMBAYARAN.qrisImage}" alt="QRIS NexusTopUp" class="qris-img" onerror="this.outerHTML='<div style=\\'color:#f87171;margin-top:6px;\\'>File gambar QRIS (${DATA_PEMBAYARAN.qrisImage}) belum ditemukan di folder proyek.</div>'" />
+        `;
+      } else if (order.metode === "DANA") {
+        panduan = `
+          <div>Transfer ke DANA: <strong>${DATA_PEMBAYARAN.danaNumber}</strong> (${DATA_PEMBAYARAN.atasNama}) <button type="button" class="btn-copy" onclick="salinTeks('${DATA_PEMBAYARAN.danaNumber}', this)">Salin Nomor</button></div>
+          <div>Catatan/ID: <strong>${order.id}</strong></div>
+          ${blokNominal}
+          ${tombolGateway}
+        `;
+      } else {
+        panduan = `
+          <div>Transfer ke GoPay: <strong>${DATA_PEMBAYARAN.gopayNumber}</strong> (${DATA_PEMBAYARAN.atasNama}) <button type="button" class="btn-copy" onclick="salinTeks('${DATA_PEMBAYARAN.gopayNumber}', this)">Salin Nomor</button></div>
+          <div>Catatan/ID: <strong>${order.id}</strong></div>
+          ${blokNominal}
+          ${tombolGateway}
+        `;
+      }
+
+      content.innerHTML = `
+        <div>ID Tagihan: <strong>${order.id}</strong></div>
+        <div>Metode: <strong>${order.metode}</strong></div>
+        <div>Status: <strong style="color:${order.status === "LUNAS" ? "#4ade80" : "#facc15"};">${order.status === "LUNAS" ? "LUNAS" : "MENUNGGU PEMBAYARAN"}</strong></div>
+        <hr style="border:0;border-top:1px solid #223247;margin:8px 0;" />
+        ${panduan}
+      `;
+
+      teksCek.textContent = `Saya sudah membayar sesuai nominal yang tertera (${rupiah(order.nominal)}).`;
+      checkboxCek.checked = false;
+      rowCek.style.display = order.status === "LUNAS" ? "none" : "flex";
+
+      btnKonfirm.disabled = order.status === "LUNAS";
+      btnKonfirm.textContent = order.status === "LUNAS" ? "Sudah Dikonfirmasi" : "Saya Sudah Bayar (Konfirmasi)";
+      btnKonfirm.onclick = () => konfirmasiPembayaran(order.id);
+      box.style.display = "block";
     }
 
-    currentUser = readJson(SESSION_KEY, null);
-    syncAuthUI();
-    updateSubAndInput();
-    renderSelect();
+    function tutupInstruksi() { document.getElementById("payment-instruction-box").style.display = "none"; }
+
+    function konfirmasiPembayaran(idTagihan) {
+      const order = tagihanList.find((item) => item.id === idTagihan);
+      const checkboxCek = document.getElementById("cek-nominal-sesuai");
+      const infoEl = document.getElementById("status-topup-info");
+      if (!order || order.status === "LUNAS") return;
+
+      if (checkboxCek && !checkboxCek.checked) {
+        infoEl.style.color = "#f87171";
+        infoEl.textContent = `Centang dulu bahwa pembayaran sudah sesuai nominal ${rupiah(order.nominal)}.`;
+        return;
+      }
+
+      order.status = "LUNAS";
+      saldo += Number(order.nominal);
+      simpanData();
+      renderTagihan();
+      tampilkanInstruksi(idTagihan);
+      infoEl.style.color = "#4ade80";
+      infoEl.textContent = `Top up saldo ${order.id} (${rupiah(order.nominal)}) berhasil dikonfirmasi. Saldo bertambah!`;
+    }
+
+    function renderTagihan() {
+      const listEl = document.getElementById("daftar-tagihan-box");
+      if (!tagihanList.length) { listEl.innerHTML = ""; return; }
+      listEl.innerHTML = tagihanList.slice(0, 5).map((t) => {
+        const pending = t.status === "MENUNGGU_PEMBAYARAN";
+        return `
+          <div class="tagihan-item">
+            <div>
+              <div><strong>${t.id}</strong> • ${t.metode} • <strong>${rupiah(t.nominal)}</strong></div>
+              <div style="color:${pending ? "#facc15" : "#4ade80"};">${pending ? "Menunggu Pembayaran" : "Lunas"}</div>
+            </div>
+            ${pending ? `<button type="button" class="btn-bayar" onclick="tampilkanInstruksi('${t.id}')">Bayar / Konfirmasi</button>` : `<span style="color:#4ade80;font-weight:600;">Lunas</span>`}
+          </div>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("btn-buka-topup-saldo").addEventListener("click", () => {
+      const panel = document.getElementById("panel-topup-saldo");
+      panel.style.display = panel.style.display === "block" ? "none" : "block";
+    });
+
+    document.getElementById("btn-tutup-topup-saldo").addEventListener("click", () => {
+      document.getElementById("panel-topup-saldo").style.display = "none";
+    });
+
+    document.getElementById("btn-reset-data").addEventListener("click", () => {
+      saldo = 0;
+      tagihanList = [];
+      potonganPromo = 0;
+      simpanData();
+      renderTagihan();
+      tutupInstruksi();
+      document.getElementById("status-topup-info").style.color = "#9fb3c8";
+      document.getElementById("status-topup-info").textContent = "Data saldo dan riwayat tagihan telah direset.";
+    });
+
+    document.querySelectorAll(".nominal-preset").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nominal-preset").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("input-nominal-topup").value = btn.dataset.nominal;
+      });
+    });
+
+    document.querySelectorAll(".metode-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".metode-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        metodeTerpilih = btn.dataset.metode;
+      });
+    });
+
+    document.querySelectorAll(".layanan-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".layanan-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        layananTerpilih = btn.dataset.layanan;
+        renderPaket();
+      });
+    });
+
+    document.getElementById("btn-pakai-promo").addEventListener("click", () => {
+      const kode = document.getElementById("input-kode-promo").value.trim().toUpperCase();
+      const orderInfo = document.getElementById("status-order-info");
+      if (kode === "HEMAT5RB") {
+        potonganPromo = 5000;
+        orderInfo.style.color = "#4ade80";
+        orderInfo.textContent = "Kode promo HEMAT5RB aktif: potongan Rp 5.000.";
+      } else {
+        potonganPromo = 0;
+        orderInfo.style.color = "#f87171";
+        orderInfo.textContent = "Kode promo tidak ditemukan (coba HEMAT5RB).";
+      }
+    });
+
+    document.getElementById("btn-buat-tagihan").addEventListener("click", buatTagihanTopUp);
+
+    initData();
+    renderPaket();
+    renderTagihan();
   </script>
 </body>
 </html>
