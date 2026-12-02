@@ -15,6 +15,8 @@ cat << 'EOF' > index.html
       --muted: #94a3b8;
       --brand: #38bdf8;
       --brand-2: #818cf8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
       --border: rgba(148, 163, 184, 0.16);
     }
 
@@ -51,6 +53,8 @@ cat << 'EOF' > index.html
 
     .grid-svc { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .grid-nom { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 8px; }
+
     .opt {
       background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
       padding: 10px 10px; text-align: left; color: var(--text); cursor: pointer;
@@ -65,12 +69,30 @@ cat << 'EOF' > index.html
       width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-size: 0.86rem; outline: none;
     }
-    .row-promo { display: flex; gap: 8px; }
+    .row-inline { display: flex; gap: 8px; }
     .btn-sec {
       padding: 0 14px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
       white-space: nowrap;
     }
+    .btn-sec:hover { border-color: var(--brand); }
+
+    .acc-card {
+      margin-top: 9px; padding: 11px 12px; border-radius: 12px;
+      background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem;
+      display: none;
+    }
+    .acc-card.show { display: block; }
+    .acc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; }
+    .acc-name { font-weight: 800; font-size: 0.85rem; color: var(--text); }
+    .tier-badge {
+      font-size: 0.68rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+    .tier-badge.reg {
+      background: rgba(245, 158, 11, 0.16); color: #fcd34d; border-color: rgba(245, 158, 11, 0.35);
+    }
+    .acc-meta { color: var(--muted); font-size: 0.72rem; }
 
     .pay-box {
       margin-top: 10px; padding: 12px; border-radius: 12px;
@@ -189,17 +211,24 @@ cat << 'EOF' > index.html
 
       <label for="pkgSelect">Pilih Nominal / Paket</label>
       <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
+      <div class="grid-nom" id="nomGrid"></div>
 
       <div class="step-head" style="margin-top:16px;"><span class="step-num">2</span><span>Lengkapi Tujuan</span></div>
-      <label for="uidInput">User ID / Nomor Tujuan / Akun</label>
-      <input type="text" id="uidInput" placeholder="Contoh: 12345678, 088123456789, atau email/ID" />
+      <label for="uidInput" id="uidLabel">User ID / Nomor Tujuan / Akun</label>
+      <div class="row-inline">
+        <input type="text" id="uidInput" placeholder="Contoh: 12345678 atau 088123456789" oninput="onTargetTyping()" />
+        <button type="button" class="btn-sec" id="checkAccBtn" onclick="checkAccount()" style="display:none;">Cek Akun</button>
+      </div>
+      <div class="acc-card" id="accCard"></div>
 
-      <label for="zoneInput">Server / Zona (Opsional)</label>
-      <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
+      <div id="zoneWrap">
+        <label for="zoneInput">Server / Zona (Opsional)</label>
+        <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
+      </div>
 
       <div class="step-head" style="margin-top:16px;"><span class="step-num">3</span><span>Promo &amp; Pembayaran</span></div>
       <label for="promoInput">Kode Promo (NEXUS10 / HEMAT5RB)</label>
-      <div class="row-promo">
+      <div class="row-inline">
         <input type="text" id="promoInput" placeholder="Masukkan kode promo" />
         <button type="button" class="btn-sec" onclick="applyPromo()">Pakai</button>
       </div>
@@ -242,39 +271,21 @@ cat << 'EOF' > index.html
 
   <script>
     const gplayAdminTable = [
-      { nom: 5000, admin: 1000 },
-      { nom: 10000, admin: 1000 },
-      { nom: 20000, admin: 1500 },
-      { nom: 25000, admin: 1500 },
-      { nom: 50000, admin: 2000 },
-      { nom: 100000, admin: 3000 },
-      { nom: 200000, admin: 4500 },
-      { nom: 500000, admin: 8000 },
-      { nom: 1000000, admin: 12000 }
+      { nom: 5000, admin: 1000 }, { nom: 10000, admin: 1000 }, { nom: 20000, admin: 1500 },
+      { nom: 25000, admin: 1500 }, { nom: 50000, admin: 2000 }, { nom: 100000, admin: 3000 },
+      { nom: 200000, admin: 4500 }, { nom: 500000, admin: 8000 }, { nom: 1000000, admin: 12000 }
     ];
 
     const pulsaAdminTable = [
-      { nom: 5000, admin: 1000 },
-      { nom: 10000, admin: 1000 },
-      { nom: 20000, admin: 1500 },
-      { nom: 25000, admin: 1500 },
-      { nom: 50000, admin: 2000 },
-      { nom: 100000, admin: 3000 },
-      { nom: 200000, admin: 4500 },
-      { nom: 500000, admin: 8000 },
-      { nom: 1000000, admin: 12000 }
+      { nom: 5000, admin: 1000 }, { nom: 10000, admin: 1000 }, { nom: 20000, admin: 1500 },
+      { nom: 25000, admin: 1500 }, { nom: 50000, admin: 2000 }, { nom: 100000, admin: 3000 },
+      { nom: 200000, admin: 4500 }, { nom: 500000, admin: 8000 }, { nom: 1000000, admin: 12000 }
     ];
 
     const ewalletAdminTable = [
-      { nom: 5000, admin: 500 },
-      { nom: 10000, admin: 500 },
-      { nom: 20000, admin: 1000 },
-      { nom: 25000, admin: 1000 },
-      { nom: 50000, admin: 1000 },
-      { nom: 100000, admin: 1500 },
-      { nom: 200000, admin: 2000 },
-      { nom: 500000, admin: 3000 },
-      { nom: 1000000, admin: 5000 }
+      { nom: 5000, admin: 500 }, { nom: 10000, admin: 500 }, { nom: 20000, admin: 1000 },
+      { nom: 25000, admin: 1000 }, { nom: 50000, admin: 1000 }, { nom: 100000, admin: 1500 },
+      { nom: 200000, admin: 2000 }, { nom: 500000, admin: 3000 }, { nom: 1000000, admin: 5000 }
     ];
 
     const buildList = (label, list) =>
@@ -305,30 +316,157 @@ cat << 'EOF' > index.html
       PULSA_BYU: buildList("by.U", pulsaAdminTable)
     };
 
+    const ewalletMeta = {
+      EW_DANA: { brand: "DANA", premTier: "DANA Premium ✓", regTier: "DANA Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
+      EW_GOPAY: { brand: "GoPay", premTier: "GoPay Plus ✓", regTier: "GoPay Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
+      EW_OVO: { brand: "OVO", premTier: "OVO Premier ✓", regTier: "OVO Club", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
+      EW_SHOPEEPAY: { brand: "ShopeePay", premTier: "ShopeePay Plus ✓", regTier: "ShopeePay Reguler", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" },
+      EW_LINKAJA: { brand: "LinkAja", premTier: "LinkAja Full Service ✓", regTier: "LinkAja Basic", premLimit: "Maks. saldo Rp 20.000.000", regLimit: "Maks. saldo Rp 2.000.000" }
+    };
+
+    const sampleNames = [
+      "REN*** PRAT***", "AND*** SAPU***", "SIT*** NURH***",
+      "RIZ*** FADH***", "DEW*** LEST***", "BAG*** SETI***"
+    ];
+
     const payDetails = {
-      DANA: {
-        title: "Pembayaran via DANA",
-        desc: "Transfer saldo DANA sesuai Total Bayar, lalu simpan bukti pembayaran."
-      },
-      GoPay: {
-        title: "Pembayaran via GoPay",
-        desc: "Kirim saldo GoPay sesuai Total Bayar, lalu konfirmasi setelah selesai."
-      },
-      QRIS: {
-        title: "Pembayaran via QRIS",
-        desc: "Scan kode QRIS (qris-renzza.jpg) menggunakan aplikasi pembayaran pilihanmu sesuai Total Bayar.",
-        showQr: true
-      }
+      DANA: { title: "Pembayaran via DANA", desc: "Transfer saldo DANA sesuai Total Bayar, lalu simpan bukti pembayaran." },
+      GoPay: { title: "Pembayaran via GoPay", desc: "Kirim saldo GoPay sesuai Total Bayar, lalu konfirmasi setelah selesai." },
+      QRIS: { title: "Pembayaran via QRIS", desc: "Scan kode QRIS (qris-renzza.jpg) menggunakan aplikasi pembayaran pilihanmu sesuai Total Bayar.", showQr: true }
     };
 
     let curSvc = "GAME";
+    let curIdx = 0;
     let pkg = catalogs.GAME[0];
     let disc = 0;
     let payMethod = "DANA";
+    let verifiedAccount = null;
     const logs = [];
 
     const rp = (n) => "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
     const sellPrice = (p) => p.base + p.admin;
+
+    function normalizePhone(raw) {
+      let digits = raw.replace(/\D/g, "");
+      if (digits.startsWith("62")) digits = "0" + digits.slice(2);
+      return digits;
+    }
+
+    function updateInputMode() {
+      const isEw = Boolean(ewalletMeta[curSvc]);
+      const lbl = document.getElementById("uidLabel");
+      const inp = document.getElementById("uidInput");
+      const btn = document.getElementById("checkAccBtn");
+      const zoneWrap = document.getElementById("zoneWrap");
+      const accCard = document.getElementById("accCard");
+
+      verifiedAccount = null;
+      accCard.className = "acc-card";
+      accCard.innerHTML = "";
+
+      if (isEw) {
+        const b = ewalletMeta[curSvc].brand;
+        lbl.textContent = `Nomor HP Akun ${b}`;
+        inp.placeholder = `Masukkan nomor ${b} (contoh: 088123456789)`;
+        btn.style.display = "inline-block";
+        zoneWrap.style.display = "none";
+      } else if (curSvc.startsWith("PULSA_")) {
+        lbl.textContent = "Nomor HP Tujuan";
+        inp.placeholder = "Contoh: 088123456789";
+        btn.style.display = "none";
+        zoneWrap.style.display = "none";
+      } else {
+        lbl.textContent = curSvc === "GOOGLE_PLAY" ? "Email / ID Akun Google Play" : "User ID Game";
+        inp.placeholder = curSvc === "GOOGLE_PLAY" ? "Contoh: nama@gmail.com" : "Contoh: 12345678";
+        btn.style.display = "none";
+        zoneWrap.style.display = curSvc === "GAME" ? "block" : "none";
+      }
+    }
+
+    function checkAccount(silent = false) {
+      const meta = ewalletMeta[curSvc];
+      if (!meta) return null;
+      const phone = normalizePhone(document.getElementById("uidInput").value.trim());
+      const accCard = document.getElementById("accCard");
+
+      if (!/^08\d{8,11}$/.test(phone)) {
+        verifiedAccount = null;
+        accCard.className = "acc-card";
+        if (!silent) {
+          document.getElementById("msgBox").textContent = `Masukkan nomor HP ${meta.brand} yang valid (diawali 08, 10–13 digit).`;
+        }
+        return null;
+      }
+
+      const sumDigits = phone.split("").reduce((a, b) => a + Number(b), 0);
+      const isPremium = sumDigits % 4 !== 0;
+      const maskedName = sampleNames[sumDigits % sampleNames.length];
+      const tierText = isPremium ? meta.premTier : meta.regTier;
+      const limitText = isPremium ? meta.premLimit : meta.regLimit;
+
+      verifiedAccount = { phone, maskedName, tierText, isPremium };
+      accCard.className = "acc-card show";
+      accCard.innerHTML = `
+        <div class="acc-top">
+          <span class="acc-name">${maskedName}</span>
+          <span class="tier-badge ${isPremium ? "" : "reg"}">${tierText}</span>
+        </div>
+        <div class="acc-meta">${meta.brand} • ${phone} • ${limitText}</div>
+      `;
+      if (!silent) {
+        document.getElementById("msgBox").textContent = `Akun ${meta.brand} ditemukan (${tierText}).`;
+      }
+      return verifiedAccount;
+    }
+
+    function onTargetTyping() {
+      if (!ewalletMeta[curSvc]) return;
+      const phone = normalizePhone(document.getElementById("uidInput").value.trim());
+      if (/^08\d{8,11}$/.test(phone)) {
+        checkAccount(true);
+      } else {
+        verifiedAccount = null;
+        document.getElementById("accCard").className = "acc-card";
+      }
+    }
+
+    function syncActiveNominal() {
+      const sel = document.getElementById("pkgSelect");
+      sel.value = String(curIdx);
+      document.querySelectorAll("#nomGrid .nom-btn").forEach((b, i) => {
+        b.classList.toggle("active", i === curIdx);
+      });
+      renderSummary();
+    }
+
+    function renderSelect() {
+      const sel = document.getElementById("pkgSelect");
+      const nomGrid = document.getElementById("nomGrid");
+      sel.innerHTML = "";
+      nomGrid.innerHTML = "";
+
+      catalogs[curSvc].forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${item.name} • ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
+        sel.appendChild(opt);
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nom-btn" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<strong>${item.name}</strong><span>${rp(sellPrice(item))}</span><small>Admin ${rp(item.admin)}</small>`;
+        btn.onclick = () => {
+          curIdx = idx;
+          pkg = catalogs[curSvc][curIdx];
+          syncActiveNominal();
+        };
+        nomGrid.appendChild(btn);
+      });
+
+      curIdx = 0;
+      pkg = catalogs[curSvc][0];
+      syncActiveNominal();
+    }
 
     function renderPayInfo() {
       const info = payDetails[payMethod] || payDetails.DANA;
@@ -338,20 +476,6 @@ cat << 'EOF' > index.html
         <p>${info.desc}</p>
         ${info.showQr ? `<img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qr-img" onerror="this.style.display='none'" />` : ""}
       `;
-    }
-
-    function renderSelect() {
-      const sel = document.getElementById("pkgSelect");
-      sel.innerHTML = "";
-      catalogs[curSvc].forEach((item, idx) => {
-        const opt = document.createElement("option");
-        opt.value = idx;
-        opt.textContent = `${item.name} • ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
-        sel.appendChild(opt);
-      });
-      pkg = catalogs[curSvc][0];
-      sel.value = "0";
-      renderSummary();
     }
 
     function renderSummary() {
@@ -371,13 +495,15 @@ cat << 'EOF' > index.html
       disc = 0;
       document.getElementById("promoInput").value = "";
       document.getElementById("msgBox").textContent = "";
+      updateInputMode();
       renderSelect();
     }
 
     function pickPkgBySelect() {
       const idx = Number(document.getElementById("pkgSelect").value) || 0;
-      pkg = catalogs[curSvc][idx] || catalogs[curSvc][0];
-      renderSummary();
+      curIdx = catalogs[curSvc][idx] ? idx : 0;
+      pkg = catalogs[curSvc][curIdx];
+      syncActiveNominal();
     }
 
     function pickPay(btn) {
@@ -408,13 +534,24 @@ cat << 'EOF' > index.html
       const uid = document.getElementById("uidInput").value.trim();
       const zone = document.getElementById("zoneInput").value.trim();
       const msg = document.getElementById("msgBox");
+
       if (!uid) {
-        msg.textContent = "Isi User ID atau nomor tujuan terlebih dahulu.";
+        msg.textContent = "Isi nomor tujuan atau ID akun terlebih dahulu.";
         return;
       }
+
+      let tujuan = zone && curSvc === "GAME" ? `${uid} (${zone})` : uid;
+      if (ewalletMeta[curSvc]) {
+        const acc = checkAccount(true);
+        if (!acc) {
+          msg.textContent = `Nomor HP ${ewalletMeta[curSvc].brand} belum valid.`;
+          return;
+        }
+        tujuan = `${acc.phone} • ${acc.maskedName} (${acc.tierText})`;
+      }
+
       const gross = sellPrice(pkg);
       const total = Math.max(0, gross - Math.min(disc, gross));
-      const tujuan = zone ? `${uid} (${zone})` : uid;
       logs.unshift({ name: pkg.name, tujuan, payMethod, total });
 
       document.getElementById("histList").className = "";
@@ -424,6 +561,7 @@ cat << 'EOF' > index.html
       msg.textContent = `Pesanan ${pkg.name} untuk ${tujuan} (${rp(total)}) via ${payMethod} tercatat.`;
     }
 
+    updateInputMode();
     renderSelect();
     renderPayInfo();
   </script>
