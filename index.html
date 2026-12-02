@@ -62,7 +62,6 @@ cat << 'EOF' > index.html
       font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
     }
 
-    /* Auth Box */
     .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .tab-btn {
       padding: 9px; border-radius: 10px; border: 1px solid var(--border);
@@ -75,7 +74,6 @@ cat << 'EOF' > index.html
       font-size: 0.78rem;
     }
 
-    /* Logos & Badges */
     .badge {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 2px 7px; border-radius: 6px; font-size: 0.64rem; font-weight: 900;
@@ -86,12 +84,12 @@ cat << 'EOF' > index.html
     .b-pulsa { background: #0284c7; }
     .b-data { background: #0d9488; }
     .b-ew { background: #2563eb; }
+    .b-qris { background: #0f766e; }
     .b-dana { background: #118eea; }
-    .b-ovo { background: #4c3494; }
     .b-gopay { background: #00aed6; color: #04151f; }
+    .b-ovo { background: #4c3494; }
     .b-spay { background: #ee4d2d; }
     .b-linkaja { background: #e82529; }
-    .b-qris { background: #334155; }
     .b-sf { background: #e11d48; }
     .b-tri { background: #be123c; }
     .b-axis { background: #7c3aed; }
@@ -178,12 +176,23 @@ cat << 'EOF' > index.html
       margin-top: 10px; padding: 12px; border-radius: 12px;
       background: var(--card-2); border: 1px solid var(--border); font-size: 0.78rem;
     }
-    .pay-box strong { display: block; font-size: 0.84rem; color: #7dd3fc; margin-bottom: 4px; }
+    .pay-box strong { display: block; font-size: 0.85rem; color: #7dd3fc; margin-bottom: 4px; }
     .pay-box p { color: var(--muted); }
-    .qr-img {
-      display: block; max-width: 190px; width: 100%; margin: 8px auto 4px;
-      border-radius: 10px; border: 1px solid var(--border);
+    .qr-panel {
+      margin-top: 10px; padding: 12px; border-radius: 12px;
+      background: var(--bg); border: 1px dashed rgba(56, 189, 248, 0.45);
+      text-align: center;
     }
+    .qr-img {
+      display: block; max-width: 200px; width: 100%; margin: 6px auto 10px;
+      border-radius: 10px; border: 1px solid var(--border); background: #fff;
+    }
+    .qr-amt-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      background: var(--card-2); padding: 8px 10px; border-radius: 10px;
+      border: 1px solid var(--border); font-size: 0.78rem; margin-bottom: 6px;
+    }
+    .qr-note { font-size: 0.69rem; color: var(--muted); text-align: left; }
 
     .sum { margin-top: 12px; padding: 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border); font-size: 0.82rem; }
     .sum div { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 6px; color: var(--muted); }
@@ -221,7 +230,6 @@ cat << 'EOF' > index.html
       <button type="button" class="auth-pill" id="headerAuthBtn" onclick="toggleAuthPanel()">Masuk / Daftar</button>
     </header>
 
-    <!-- Panel Akun Nexus -->
     <section class="card" id="authCard" style="display:none;">
       <div class="step-head">
         <div class="step-left"><span class="step-num">★</span><span>Akun Member NexusTopUp</span></div>
@@ -269,7 +277,6 @@ cat << 'EOF' > index.html
       </div>
     </section>
 
-    <!-- Katalog Layanan -->
     <section class="card">
       <div class="step-head">
         <div class="step-left"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
@@ -303,7 +310,6 @@ cat << 'EOF' > index.html
         </button>
       </div>
 
-      <!-- Picker Operator Pulsa & Paket Data Berlogo -->
       <div class="sub-picker" id="operatorPicker" style="display:none;">
         <div class="sub-title" id="opPickerTitle">Pilih Operator</div>
         <div class="grid-3" id="opChips">
@@ -328,7 +334,6 @@ cat << 'EOF' > index.html
         </div>
       </div>
 
-      <!-- Picker E-Wallet Berlogo -->
       <div class="sub-picker" id="ewalletPicker" style="display:none;">
         <div class="sub-title">Pilih E-Wallet</div>
         <div class="grid-3" id="ewalletChips">
@@ -383,37 +388,22 @@ cat << 'EOF' > index.html
         <button type="button" class="btn-sec" onclick="applyPromo()">Pakai</button>
       </div>
 
-      <label>Metode Pembayaran</label>
+      <label>Metode Pembayaran (QRIS • DANA • GoPay)</label>
       <div class="grid-3" id="payGrid">
-        <button type="button" class="opt active" data-pay="DANA" onclick="pickPay(this)">
+        <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)">
+          <div class="opt-top"><span class="badge b-qris">QRIS</span></div>
+          <strong>QRIS</strong>
+          <span class="sub">Scan QR</span>
+        </button>
+        <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)">
           <div class="opt-top"><span class="badge b-dana">DANA</span></div>
           <strong>DANA</strong>
-          <span class="sub">E-Wallet</span>
-        </button>
-        <button type="button" class="opt" data-pay="OVO" onclick="pickPay(this)">
-          <div class="opt-top"><span class="badge b-ovo">OVO</span></div>
-          <strong>OVO</strong>
           <span class="sub">E-Wallet</span>
         </button>
         <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)">
           <div class="opt-top"><span class="badge b-gopay">GOPAY</span></div>
           <strong>GoPay</strong>
           <span class="sub">E-Wallet</span>
-        </button>
-        <button type="button" class="opt" data-pay="ShopeePay" onclick="pickPay(this)">
-          <div class="opt-top"><span class="badge b-spay">SPAY</span></div>
-          <strong>ShopeePay</strong>
-          <span class="sub">E-Wallet</span>
-        </button>
-        <button type="button" class="opt" data-pay="LinkAja" onclick="pickPay(this)">
-          <div class="opt-top"><span class="badge b-linkaja">LINKAJA</span></div>
-          <strong>LinkAja</strong>
-          <span class="sub">E-Wallet</span>
-        </button>
-        <button type="button" class="opt" data-pay="QRIS" onclick="pickPay(this)">
-          <div class="opt-top"><span class="badge b-qris">QRIS</span></div>
-          <strong>QRIS</strong>
-          <span class="sub">Semua Bank/EW</span>
         </button>
       </div>
 
@@ -502,15 +492,6 @@ cat << 'EOF' > index.html
       "RIZ*** FADH***", "DEW*** LEST***", "BAG*** SETI***"
     ];
 
-    const payDetails = {
-      DANA: { title: "Pembayaran via DANA", desc: "Transfer saldo DANA sesuai Total Bayar setelah verifikasi tujuan." },
-      OVO: { title: "Pembayaran via OVO", desc: "Kirim saldo OVO sesuai Total Bayar setelah verifikasi tujuan." },
-      GoPay: { title: "Pembayaran via GoPay", desc: "Kirim saldo GoPay sesuai Total Bayar setelah verifikasi tujuan." },
-      ShopeePay: { title: "Pembayaran via ShopeePay", desc: "Transfer saldo ShopeePay sesuai Total Bayar setelah verifikasi tujuan." },
-      LinkAja: { title: "Pembayaran via LinkAja", desc: "Transfer saldo LinkAja sesuai Total Bayar setelah verifikasi tujuan." },
-      QRIS: { title: "Pembayaran via QRIS", desc: "Scan kode QRIS (qris-renzza.jpg) menggunakan e-wallet atau m-banking sesuai Total Bayar.", showQr: true }
-    };
-
     let curCat = "GAME";
     let curOp = "Smartfren";
     let curEw = "DANA";
@@ -518,7 +499,7 @@ cat << 'EOF' > index.html
     let currentCatalog = gameList;
     let pkg = gameList[0];
     let disc = 0;
-    let payMethod = "DANA";
+    let payMethod = "QRIS";
     let verifiedAccount = null;
     let currentUser = null;
     let failedAttempts = 0;
@@ -527,6 +508,11 @@ cat << 'EOF' > index.html
 
     const rp = (n) => "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
     const sellPrice = (p) => p.base + p.admin;
+
+    function getNetTotal() {
+      const gross = sellPrice(pkg);
+      return Math.max(0, gross - Math.min(disc, gross));
+    }
 
     function escapeHtml(str) {
       return String(str).replace(/[&<>"']/g, (ch) => ({
@@ -849,14 +835,42 @@ cat << 'EOF' > index.html
       syncActiveNominal();
     }
 
+    function copyQrAmount() {
+      const amountText = String(getNetTotal());
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(amountText).catch(() => {});
+      }
+      setMsg(`Nominal QRIS ${rp(getNetTotal())} disalin (${amountText}).`);
+    }
+
     function renderPayInfo() {
-      const info = payDetails[payMethod] || payDetails.DANA;
       const box = document.getElementById("payInfoBox");
-      box.innerHTML = `
-        <strong>${escapeHtml(info.title)}</strong>
-        <p>${escapeHtml(info.desc)}</p>
-        ${info.showQr ? `<img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qr-img" onerror="this.style.display='none'" />` : ""}
-      `;
+      const totalStr = rp(getNetTotal());
+
+      if (payMethod === "QRIS") {
+        box.innerHTML = `
+          <strong>Pembayaran via QRIS</strong>
+          <p>Scan kode QRIS di bawah menggunakan aplikasi e-wallet atau m-banking yang mendukung QRIS sesuai Total Bayar.</p>
+          <div class="qr-panel">
+            <img src="qris-renzza.jpg" alt="Kode QRIS NexusTopUp" class="qr-img" onerror="this.style.display='none'" />
+            <div class="qr-amt-row">
+              <span>Nominal Scan: <strong style="display:inline;color:#7dd3fc;">${totalStr}</strong></span>
+              <button type="button" class="btn-sec" style="padding:5px 10px;font-size:0.72rem;" onclick="copyQrAmount()">Salin Nominal</button>
+            </div>
+            <div class="qr-note">Pastikan nominal transfer pas ${totalStr} lalu simpan bukti pembayaran sebelum melanjutkan.</div>
+          </div>
+        `;
+      } else if (payMethod === "DANA") {
+        box.innerHTML = `
+          <strong>Pembayaran via DANA</strong>
+          <p>Kirim saldo DANA sebesar <strong style="display:inline;color:#7dd3fc;">${totalStr}</strong> lalu simpan bukti transfer sebelum klik Lanjutkan Pembayaran.</p>
+        `;
+      } else {
+        box.innerHTML = `
+          <strong>Pembayaran via GoPay</strong>
+          <p>Kirim saldo GoPay sebesar <strong style="display:inline;color:#7dd3fc;">${totalStr}</strong> lalu simpan bukti transfer sebelum klik Lanjutkan Pembayaran.</p>
+        `;
+      }
     }
 
     function renderSummary() {
@@ -867,6 +881,7 @@ cat << 'EOF' > index.html
       document.getElementById("sAdmin").textContent = rp(pkg.admin);
       document.getElementById("sDisc").textContent = "-" + rp(validDisc);
       document.getElementById("sTotal").textContent = rp(gross - validDisc);
+      renderPayInfo();
     }
 
     function pickCat(btn) {
@@ -1010,8 +1025,7 @@ cat << 'EOF' > index.html
 
       if (!checked) return setMsg("Centang kotak konfirmasi terlebih dahulu.", true);
 
-      const gross = sellPrice(pkg);
-      const total = Math.max(0, gross - Math.min(disc, gross));
+      const total = getNetTotal();
       const owner = currentUser ? currentUser.username : "tamu";
       const allLogs = readJson(LOGS_KEY, []);
       allLogs.unshift({ owner, name: pkg.name, tujuan, payMethod, total });
@@ -1034,4 +1048,3 @@ cat << 'EOF' > index.html
 EOF
 cp -f ~/nexus-html-js/index.html ~/storage/downloads/index.html
 wc -l ~/storage/downloads/index.html
-ls -lh ~/storage/downloads/index.html
