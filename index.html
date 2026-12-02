@@ -54,6 +54,17 @@
       width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 15px 13px; margin-bottom: 12px;
     }
+    .gate-card {
+      border-color: rgba(56, 189, 248, 0.42);
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55);
+    }
+    .gate-banner {
+      padding: 11px 12px; border-radius: 12px; margin-bottom: 12px;
+      background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.3);
+      font-size: 0.78rem; color: #cbd5e1;
+    }
+    .gate-banner strong { color: #7dd3fc; display: block; margin-bottom: 2px; font-size: 0.85rem; }
+
     .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-weight: 800; font-size: 0.92rem; }
     .step-left { display: flex; align-items: center; gap: 8px; }
     .step-num {
@@ -67,17 +78,33 @@
       background: var(--card-2); color: var(--muted); font-weight: 800; font-size: 0.82rem; cursor: pointer;
     }
     .tab-btn.active { border-color: var(--brand); color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }
-    .user-bar {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
-      font-size: 0.78rem;
+
+    .wallet-box {
+      padding: 13px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.32);
     }
+    .wallet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .wallet-bal { font-size: 1.22rem; font-weight: 900; color: #7dd3fc; margin-top: 3px; }
+    .wallet-sub { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+    .topup-panel {
+      margin-top: 11px; padding-top: 11px; border-top: 1px solid var(--border);
+      display: none;
+    }
+    .topup-panel.show { display: block; }
+    .quick-topup { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+    .q-btn {
+      padding: 9px 6px; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .q-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
 
     .badge {
       display: inline-flex; align-items: center; justify-content: center;
       padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 900;
       color: #fff; letter-spacing: 0.3px; flex-shrink: 0;
     }
+    .b-saldo { background: #059669; }
     .b-game { background: #6366f1; }
     .b-gp { background: #16a34a; }
     .b-telco { background: #0284c7; }
@@ -97,6 +124,7 @@
 
     .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
     .grid-nom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
 
     .opt {
@@ -261,204 +289,247 @@
           <span style="font-size:0.72rem;color:var(--muted);">Game • Pulsa &amp; Paket Data • E-Wallet</span>
         </div>
       </div>
-      <button type="button" class="auth-pill" id="headerAuthBtn" onclick="toggleAuthPanel()">Masuk / Daftar</button>
+      <button type="button" class="auth-pill" id="headerAuthBtn" onclick="onHeaderAuthClick()">Masuk / Daftar</button>
     </header>
 
-    <section class="card" id="authCard" style="display:none;">
-      <div class="step-head">
-        <div class="step-left"><span class="step-num">★</span><span>Akun Member NexusTopUp</span></div>
-        <button type="button" class="btn-sec" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleAuthPanel(false)">Tutup</button>
+    <!-- Gerbang Wajib Masuk / Daftar Akun Saat Belum Login -->
+    <section class="card gate-card" id="authGateCard">
+      <div class="gate-banner">
+        <strong>Masuk atau Daftar Akun NexusTopUp Dulu</strong>
+        <span>Silakan masuk atau buat akun baru untuk membuka Menu Saldo &amp; Akun serta melakukan transaksi.</span>
       </div>
 
-      <div id="loggedOutView">
-        <div class="auth-tabs">
-          <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Masuk Akun</button>
-          <button type="button" class="tab-btn" id="tabReg" onclick="switchAuthTab('register')">Daftar Akun Baru</button>
+      <div class="auth-tabs">
+        <button type="button" class="tab-btn active" id="tabLogin" onclick="switchAuthTab('login')">Masuk Akun</button>
+        <button type="button" class="tab-btn" id="tabReg" onclick="switchAuthTab('register')">Daftar Akun Baru</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <label for="loginUser">Username / Email / No. HP</label>
+        <input type="text" id="loginUser" placeholder="Masukkan username atau no. HP" required />
+        <label for="loginPass">Kata Sandi</label>
+        <input type="password" id="loginPass" placeholder="Masukkan kata sandi" required />
+        <button type="submit" class="btn-main">Masuk ke Akun Nexus</button>
+      </form>
+
+      <form id="regForm" onsubmit="handleRegister(event)" style="display:none;">
+        <label for="regName">Nama Lengkap</label>
+        <input type="text" id="regName" placeholder="Contoh: Renzza Pratama" required />
+        <label for="regUser">Username Unik</label>
+        <input type="text" id="regUser" placeholder="Contoh: renzza99 (huruf/angka)" required />
+        <label for="regContact">No. HP atau Email</label>
+        <input type="text" id="regContact" placeholder="Contoh: 088123456789" required />
+        <label for="regPass">Kata Sandi (Min. 6 karakter)</label>
+        <input type="password" id="regPass" placeholder="Buat kata sandi kuat" required />
+        <label for="regPass2">Ulangi Kata Sandi</label>
+        <input type="password" id="regPass2" placeholder="Ketik ulang kata sandi" required />
+        <button type="submit" class="btn-main">Daftar &amp; Aktifkan Akun</button>
+      </form>
+      <div class="msg" id="authMsg"></div>
+    </section>
+
+    <!-- Konten Utama (Hanya Terbuka Setelah Masuk / Daftar Akun) -->
+    <div id="mainAppContent" style="display:none;">
+      <section class="card">
+        <div class="step-head">
+          <div class="step-left"><span class="step-num">★</span><span>Menu Saldo &amp; Akun</span></div>
+          <button type="button" class="btn-sec" style="padding:6px 11px;font-size:0.74rem;color:#fca5a5;" onclick="handleLogout()">Keluar</button>
         </div>
 
-        <form id="loginForm" onsubmit="handleLogin(event)">
-          <label for="loginUser">Username / Email / No. HP</label>
-          <input type="text" id="loginUser" placeholder="Masukkan username atau no. HP" required />
-          <label for="loginPass">Kata Sandi</label>
-          <input type="password" id="loginPass" placeholder="Masukkan kata sandi" required />
-          <button type="submit" class="btn-main">Masuk ke Akun Nexus</button>
-        </form>
-
-        <form id="regForm" onsubmit="handleRegister(event)" style="display:none;">
-          <label for="regName">Nama Lengkap</label>
-          <input type="text" id="regName" placeholder="Contoh: Renzza Pratama" required />
-          <label for="regUser">Username Unik</label>
-          <input type="text" id="regUser" placeholder="Contoh: renzza99 (huruf/angka)" required />
-          <label for="regContact">No. HP atau Email</label>
-          <input type="text" id="regContact" placeholder="Contoh: 088123456789" required />
-          <label for="regPass">Kata Sandi (Min. 6 karakter)</label>
-          <input type="password" id="regPass" placeholder="Buat kata sandi kuat" required />
-          <label for="regPass2">Ulangi Kata Sandi</label>
-          <input type="password" id="regPass2" placeholder="Ketik ulang kata sandi" required />
-          <button type="submit" class="btn-main">Daftar &amp; Aktifkan Akun</button>
-        </form>
-        <div class="msg" id="authMsg"></div>
-      </div>
-
-      <div id="loggedInView" style="display:none;">
-        <div class="user-bar">
-          <div>
-            <strong id="profileName" style="display:block;font-size:0.86rem;">-</strong>
-            <span id="profileMeta" style="color:var(--muted);font-size:0.72rem;">-</span>
+        <div class="wallet-box">
+          <div class="wallet-top">
+            <div>
+              <span style="font-size:0.72rem;color:var(--muted);">Saldo Akun Nexus</span>
+              <div class="wallet-bal" id="walletBalanceText">Rp 0</div>
+              <div class="wallet-sub" id="profileSummary">-</div>
+            </div>
+            <button type="button" class="btn-sec" style="padding:8px 12px;font-size:0.76rem;background:rgba(56,189,248,0.18);border-color:rgba(56,189,248,0.45);color:#7dd3fc;" onclick="toggleTopupPanel()">+ Top Up Saldo</button>
           </div>
-          <button type="button" class="btn-sec" style="padding:7px 11px;color:#fca5a5;" onclick="handleLogout()">Keluar</button>
+
+          <div class="topup-panel" id="topupPanel">
+            <label style="margin-top:0;">Pilih Nominal Top Up Saldo</label>
+            <div class="quick-topup" id="quickTopupGrid">
+              <button type="button" class="q-btn active" data-amt="25000" onclick="pickTopupAmt(this)">Rp 25.000</button>
+              <button type="button" class="q-btn" data-amt="50000" onclick="pickTopupAmt(this)">Rp 50.000</button>
+              <button type="button" class="q-btn" data-amt="100000" onclick="pickTopupAmt(this)">Rp 100.000</button>
+            </div>
+            <label for="topupCustomInput">Atau Ketik Nominal (Min. Rp 5.000)</label>
+            <input type="number" id="topupCustomInput" value="25000" min="5000" step="1000" oninput="syncCustomTopup()" />
+
+            <label>Metode Top Up</label>
+            <div class="grid-3" id="topupPayGrid">
+              <button type="button" class="chip-btn active" data-tpay="QRIS" onclick="pickTopupPay(this)">
+                <span class="badge b-qris">QRIS</span><span>QRIS</span>
+              </button>
+              <button type="button" class="chip-btn" data-tpay="DANA" onclick="pickTopupPay(this)">
+                <span class="badge b-dana">DANA</span><span>DANA</span>
+              </button>
+              <button type="button" class="chip-btn" data-tpay="GoPay" onclick="pickTopupPay(this)">
+                <span class="badge b-gopay">GOPAY</span><span>GoPay</span>
+              </button>
+            </div>
+
+            <button type="button" class="btn-ok" onclick="processTopup()">Konfirmasi &amp; Tambah Saldo</button>
+            <div class="msg" id="topupMsg"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="card">
-      <div class="step-head">
-        <div class="step-left"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
-      </div>
-
-      <div class="grid-2" id="catGrid">
-        <button type="button" class="opt active" data-cat="GAME" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-game">GAME</span><strong>Game Populer</strong></div>
-          <span class="sub">FF • ML</span>
-          <small>Diamonds instan</small>
-        </button>
-        <button type="button" class="opt" data-cat="GOOGLE_PLAY" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-gp">GPLAY</span><strong>Google Play</strong></div>
-          <span class="sub">5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-cat="TELCO" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-telco">PULSA &amp; DATA</span><strong>Pulsa &amp; Paket Data</strong></div>
-          <span class="sub">All Operator</span>
-          <small>Pulsa reguler &amp; kuota</small>
-        </button>
-        <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-ew">E-WALLET</span><strong>Saldo E-Wallet</strong></div>
-          <span class="sub">DANA • OVO • GoPay • SPay • LinkAja</span>
-          <small>Admin mulai Rp 500</small>
-        </button>
-      </div>
-
-      <div class="sub-picker" id="telcoPicker" style="display:none;">
-        <div class="sub-title">Pilih Jenis &amp; Operator</div>
-        <div class="sub-mode-tabs">
-          <button type="button" class="tab-btn active" id="modePulsaBtn" onclick="pickTelcoMode('PULSA')">Pulsa Reguler</button>
-          <button type="button" class="tab-btn" id="modeDataBtn" onclick="pickTelcoMode('DATA')">Paket Data / Kuota</button>
+      <section class="card">
+        <div class="step-head">
+          <div class="step-left"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
         </div>
-        <div class="grid-3" id="opChips">
-          <button type="button" class="chip-btn active" data-op="Smartfren" onclick="pickOp(this)">
-            <span class="badge b-sf">SF</span><span>Smartfren</span>
+
+        <div class="grid-2" id="catGrid">
+          <button type="button" class="opt active" data-cat="GAME" onclick="pickCat(this)">
+            <div class="opt-top"><span class="badge b-game">GAME</span><strong>Game Populer</strong></div>
+            <span class="sub">FF • ML</span>
+            <small>Diamonds instan</small>
           </button>
-          <button type="button" class="chip-btn" data-op="Tri" onclick="pickOp(this)">
-            <span class="badge b-tri">TRI</span><span>Tri</span>
+          <button type="button" class="opt" data-cat="GOOGLE_PLAY" onclick="pickCat(this)">
+            <div class="opt-top"><span class="badge b-gp">GPLAY</span><strong>Google Play</strong></div>
+            <span class="sub">5.000 – 1.000.000</span>
+            <small>Admin mulai Rp 1.000</small>
           </button>
-          <button type="button" class="chip-btn" data-op="AXIS" onclick="pickOp(this)">
-            <span class="badge b-axis">AXIS</span><span>AXIS</span>
+          <button type="button" class="opt" data-cat="TELCO" onclick="pickCat(this)">
+            <div class="opt-top"><span class="badge b-telco">PULSA &amp; DATA</span><strong>Pulsa &amp; Paket Data</strong></div>
+            <span class="sub">All Operator</span>
+            <small>Pulsa reguler &amp; kuota</small>
           </button>
-          <button type="button" class="chip-btn" data-op="XL" onclick="pickOp(this)">
-            <span class="badge b-xl">XL</span><span>XL</span>
-          </button>
-          <button type="button" class="chip-btn" data-op="Telkomsel" onclick="pickOp(this)">
-            <span class="badge b-tsel">TSEL</span><span>Telkomsel</span>
-          </button>
-          <button type="button" class="chip-btn" data-op="by.U" onclick="pickOp(this)">
-            <span class="badge b-byu">by.U</span><span>by.U</span>
+          <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)">
+            <div class="opt-top"><span class="badge b-ew">E-WALLET</span><strong>Saldo E-Wallet</strong></div>
+            <span class="sub">DANA • OVO • GoPay • SPay • LinkAja</span>
+            <small>Admin mulai Rp 500</small>
           </button>
         </div>
-      </div>
 
-      <div class="sub-picker" id="ewalletPicker" style="display:none;">
-        <div class="sub-title">Pilih E-Wallet Tujuan</div>
-        <div class="grid-3" id="ewalletChips">
-          <button type="button" class="chip-btn active" data-ew="DANA" onclick="pickEw(this)">
-            <span class="badge b-dana">DANA</span><span>DANA</span>
+        <div class="sub-picker" id="telcoPicker" style="display:none;">
+          <div class="sub-title">Pilih Jenis &amp; Operator</div>
+          <div class="sub-mode-tabs">
+            <button type="button" class="tab-btn active" id="modePulsaBtn" onclick="pickTelcoMode('PULSA')">Pulsa Reguler</button>
+            <button type="button" class="tab-btn" id="modeDataBtn" onclick="pickTelcoMode('DATA')">Paket Data / Kuota</button>
+          </div>
+          <div class="grid-3" id="opChips">
+            <button type="button" class="chip-btn active" data-op="Smartfren" onclick="pickOp(this)">
+              <span class="badge b-sf">SF</span><span>Smartfren</span>
+            </button>
+            <button type="button" class="chip-btn" data-op="Tri" onclick="pickOp(this)">
+              <span class="badge b-tri">TRI</span><span>Tri</span>
+            </button>
+            <button type="button" class="chip-btn" data-op="AXIS" onclick="pickOp(this)">
+              <span class="badge b-axis">AXIS</span><span>AXIS</span>
+            </button>
+            <button type="button" class="chip-btn" data-op="XL" onclick="pickOp(this)">
+              <span class="badge b-xl">XL</span><span>XL</span>
+            </button>
+            <button type="button" class="chip-btn" data-op="Telkomsel" onclick="pickOp(this)">
+              <span class="badge b-tsel">TSEL</span><span>Telkomsel</span>
+            </button>
+            <button type="button" class="chip-btn" data-op="by.U" onclick="pickOp(this)">
+              <span class="badge b-byu">by.U</span><span>by.U</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sub-picker" id="ewalletPicker" style="display:none;">
+          <div class="sub-title">Pilih E-Wallet Tujuan</div>
+          <div class="grid-3" id="ewalletChips">
+            <button type="button" class="chip-btn active" data-ew="DANA" onclick="pickEw(this)">
+              <span class="badge b-dana">DANA</span><span>DANA</span>
+            </button>
+            <button type="button" class="chip-btn" data-ew="OVO" onclick="pickEw(this)">
+              <span class="badge b-ovo">OVO</span><span>OVO</span>
+            </button>
+            <button type="button" class="chip-btn" data-ew="GoPay" onclick="pickEw(this)">
+              <span class="badge b-gopay">GOPAY</span><span>GoPay</span>
+            </button>
+            <button type="button" class="chip-btn" data-ew="ShopeePay" onclick="pickEw(this)">
+              <span class="badge b-spay">SPAY</span><span>ShopeePay</span>
+            </button>
+            <button type="button" class="chip-btn" data-ew="LinkAja" onclick="pickEw(this)">
+              <span class="badge b-linkaja">LINKAJA</span><span>LinkAja</span>
+            </button>
+          </div>
+        </div>
+
+        <label for="pkgSelect">Pilih Nominal / Paket</label>
+        <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
+        <div class="grid-nom" id="nomGrid"></div>
+
+        <div class="step-head" style="margin-top:16px;">
+          <div class="step-left"><span class="step-num">2</span><span>Lengkapi Tujuan &amp; Keamanan</span></div>
+        </div>
+        <label for="uidInput" id="uidLabel">User ID Game</label>
+        <div class="row-inline">
+          <input type="text" id="uidInput" placeholder="Contoh: 12345678" oninput="onTargetTyping()" />
+          <button type="button" class="btn-sec" id="checkAccBtn" onclick="checkAccount()" style="display:none;">Verifikasi Akun</button>
+        </div>
+        <div class="acc-card" id="accCard"></div>
+
+        <div id="zoneWrap">
+          <label for="zoneInput">Server / Zona (Opsional)</label>
+          <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
+        </div>
+
+        <label class="sec-check" for="confirmCheck">
+          <input type="checkbox" id="confirmCheck" />
+          <span>Saya sudah memeriksa nomor/ID tujuan dan status akun agar tidak salah kirim.</span>
+        </label>
+
+        <div class="step-head" style="margin-top:16px;">
+          <div class="step-left"><span class="step-num">3</span><span>Promo &amp; Metode Pembayaran</span></div>
+        </div>
+        <label for="promoInput">Kode Promo (NEXUS10 / HEMAT5RB)</label>
+        <div class="row-inline">
+          <input type="text" id="promoInput" placeholder="Masukkan kode promo" />
+          <button type="button" class="btn-sec" onclick="applyPromo()">Pakai</button>
+        </div>
+
+        <label>Pilih Pembayaran (Saldo / QRIS / DANA / GoPay)</label>
+        <div class="grid-4" id="payGrid">
+          <button type="button" class="opt" data-pay="SALDO" onclick="pickPay(this)" style="min-height:70px;">
+            <div class="opt-top"><span class="badge b-saldo">SALDO</span></div>
+            <strong>Saldo Akun</strong>
+            <span class="sub" id="paySaldoSub">Rp 0</span>
           </button>
-          <button type="button" class="chip-btn" data-ew="OVO" onclick="pickEw(this)">
-            <span class="badge b-ovo">OVO</span><span>OVO</span>
+          <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)" style="min-height:70px;">
+            <div class="opt-top"><span class="badge b-qris">QRIS</span></div>
+            <strong>QRIS</strong>
+            <span class="sub">Scan QR</span>
           </button>
-          <button type="button" class="chip-btn" data-ew="GoPay" onclick="pickEw(this)">
-            <span class="badge b-gopay">GOPAY</span><span>GoPay</span>
+          <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)" style="min-height:70px;">
+            <div class="opt-top"><span class="badge b-dana">DANA</span></div>
+            <strong>DANA</strong>
+            <span class="sub">E-Wallet</span>
           </button>
-          <button type="button" class="chip-btn" data-ew="ShopeePay" onclick="pickEw(this)">
-            <span class="badge b-spay">SPAY</span><span>ShopeePay</span>
-          </button>
-          <button type="button" class="chip-btn" data-ew="LinkAja" onclick="pickEw(this)">
-            <span class="badge b-linkaja">LINKAJA</span><span>LinkAja</span>
+          <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)" style="min-height:70px;">
+            <div class="opt-top"><span class="badge b-gopay">GOPAY</span></div>
+            <strong>GoPay</strong>
+            <span class="sub">E-Wallet</span>
           </button>
         </div>
-      </div>
 
-      <label for="pkgSelect">Pilih Nominal / Paket</label>
-      <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
-      <div class="grid-nom" id="nomGrid"></div>
+        <div class="sum">
+          <div><span>Akun Pemesan</span><span id="sBuyer">-</span></div>
+          <div><span>Saldo Tersedia</span><span id="sWallet">Rp 0</span></div>
+          <div><span>Item</span><span id="sItem">-</span></div>
+          <div><span>Harga Pokok</span><span id="sBase">Rp 0</span></div>
+          <div><span>Biaya Admin</span><span id="sAdmin">Rp 0</span></div>
+          <div><span>Diskon Promo</span><span id="sDisc">-Rp 0</span></div>
+          <div class="tot"><span>Total Bayar</span><span id="sTotal">Rp 0</span></div>
+        </div>
 
-      <div class="step-head" style="margin-top:16px;">
-        <div class="step-left"><span class="step-num">2</span><span>Lengkapi Tujuan &amp; Keamanan</span></div>
-      </div>
-      <label for="uidInput" id="uidLabel">User ID Game</label>
-      <div class="row-inline">
-        <input type="text" id="uidInput" placeholder="Contoh: 12345678" oninput="onTargetTyping()" />
-        <button type="button" class="btn-sec" id="checkAccBtn" onclick="checkAccount()" style="display:none;">Verifikasi Akun</button>
-      </div>
-      <div class="acc-card" id="accCard"></div>
+        <button type="button" class="btn-main" id="payBtn" onclick="openCheckout()">Beli Sekarang &amp; Bayar</button>
+        <div class="msg" id="msgBox"></div>
+      </section>
 
-      <div id="zoneWrap">
-        <label for="zoneInput">Server / Zona (Opsional)</label>
-        <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
-      </div>
-
-      <label class="sec-check" for="confirmCheck">
-        <input type="checkbox" id="confirmCheck" />
-        <span>Saya sudah memeriksa nomor/ID tujuan dan status akun agar tidak salah kirim.</span>
-      </label>
-
-      <div class="step-head" style="margin-top:16px;">
-        <div class="step-left"><span class="step-num">3</span><span>Promo &amp; Metode Pembayaran</span></div>
-      </div>
-      <label for="promoInput">Kode Promo (NEXUS10 / HEMAT5RB)</label>
-      <div class="row-inline">
-        <input type="text" id="promoInput" placeholder="Masukkan kode promo" />
-        <button type="button" class="btn-sec" onclick="applyPromo()">Pakai</button>
-      </div>
-
-      <label>Pilih Pembayaran (QRIS / DANA / GoPay)</label>
-      <div class="grid-3" id="payGrid">
-        <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)" style="min-height:70px;">
-          <div class="opt-top"><span class="badge b-qris">QRIS</span></div>
-          <strong>QRIS</strong>
-          <span class="sub">Scan QR</span>
-        </button>
-        <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)" style="min-height:70px;">
-          <div class="opt-top"><span class="badge b-dana">DANA</span></div>
-          <strong>DANA</strong>
-          <span class="sub">E-Wallet</span>
-        </button>
-        <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)" style="min-height:70px;">
-          <div class="opt-top"><span class="badge b-gopay">GOPAY</span></div>
-          <strong>GoPay</strong>
-          <span class="sub">E-Wallet</span>
-        </button>
-      </div>
-
-      <div class="sum">
-        <div><span>Akun Pemesan</span><span id="sBuyer">Tamu</span></div>
-        <div><span>Item</span><span id="sItem">-</span></div>
-        <div><span>Harga Pokok</span><span id="sBase">Rp 0</span></div>
-        <div><span>Biaya Admin</span><span id="sAdmin">Rp 0</span></div>
-        <div><span>Diskon Promo</span><span id="sDisc">-Rp 0</span></div>
-        <div class="tot"><span>Total Bayar</span><span id="sTotal">Rp 0</span></div>
-      </div>
-
-      <button type="button" class="btn-main" id="payBtn" onclick="openCheckout()">Beli Sekarang &amp; Bayar</button>
-      <div class="msg" id="msgBox"></div>
-    </section>
-
-    <section class="card">
-      <div class="step-head">
-        <div class="step-left"><span class="step-num">4</span><span>Riwayat Transaksi</span></div>
-      </div>
-      <div id="histList" class="hist-empty">Belum ada transaksi.</div>
-    </section>
+      <section class="card">
+        <div class="step-head">
+          <div class="step-left"><span class="step-num">4</span><span>Riwayat Transaksi</span></div>
+        </div>
+        <div id="histList" class="hist-empty">Belum ada transaksi.</div>
+      </section>
+    </div>
   </div>
 
   <div class="checkout-overlay" id="checkoutModal">
@@ -491,7 +562,7 @@
 
       <div id="checkoutMethodBody"></div>
 
-      <button type="button" class="btn-ok" onclick="confirmPaid()">Saya Sudah Bayar</button>
+      <button type="button" class="btn-ok" id="confirmPayBtn" onclick="confirmPaid()">Saya Sudah Bayar</button>
       <button type="button" class="btn-ghost" onclick="closeCheckout()">Batal / Ubah Pesanan</button>
     </div>
   </div>
@@ -507,9 +578,9 @@
       });
     })();
 
-    const USERS_KEY = "nexus_users_v1";
-    const SESSION_KEY = "nexus_session_v1";
-    const LOGS_KEY = "nexus_logs_v1";
+    const USERS_KEY = "nexus_users_v2";
+    const SESSION_KEY = "nexus_session_v2";
+    const LOGS_KEY = "nexus_logs_v2";
 
     const gplayAdminTable = [
       { nom: 5000, admin: 1000 }, { nom: 10000, admin: 1000 }, { nom: 20000, admin: 1500 },
@@ -567,6 +638,7 @@
     let pkg = gameList[0];
     let disc = 0;
     let payMethod = "QRIS";
+    let topupMethod = "QRIS";
     let verifiedAccount = null;
     let currentUser = null;
     let pendingOrder = null;
@@ -611,17 +683,47 @@
       try { localStorage.setItem(key, JSON.stringify(val)); } catch (_) {}
     }
 
+    function getUserBalance(username) {
+      if (!username) return 0;
+      const users = readJson(USERS_KEY, []);
+      const u = users.find((x) => x.username === username);
+      return u ? Math.max(0, Number(u.balance) || 0) : 0;
+    }
+
+    function setUserBalance(username, newBal) {
+      if (!username) return 0;
+      const users = readJson(USERS_KEY, []);
+      const idx = users.findIndex((x) => x.username === username);
+      if (idx === -1) return 0;
+      const clean = Math.max(0, Math.round(Number(newBal) || 0));
+      users[idx].balance = clean;
+      writeJson(USERS_KEY, users);
+      if (currentUser && currentUser.username === username) {
+        currentUser.balance = clean;
+        writeJson(SESSION_KEY, currentUser);
+      }
+      return clean;
+    }
+
     function setAuthMsg(text, isErr = false) {
       const el = document.getElementById("authMsg");
       el.textContent = text;
       el.className = isErr ? "msg err" : "msg";
     }
 
-    function toggleAuthPanel(force) {
-      const card = document.getElementById("authCard");
-      const show = typeof force === "boolean" ? force : card.style.display === "none";
-      card.style.display = show ? "block" : "none";
-      setAuthMsg("");
+    function setTopupMsg(text, isErr = false) {
+      const el = document.getElementById("topupMsg");
+      el.textContent = text;
+      el.className = isErr ? "msg err" : "msg";
+    }
+
+    function onHeaderAuthClick() {
+      if (currentUser) {
+        const box = document.getElementById("walletBalanceText");
+        if (box) box.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else {
+        document.getElementById("authGateCard").scrollIntoView({ behavior: "smooth", block: "start" });
+      }
     }
 
     function switchAuthTab(tab) {
@@ -635,24 +737,26 @@
 
     function syncAuthUI() {
       const btn = document.getElementById("headerAuthBtn");
-      const outView = document.getElementById("loggedOutView");
-      const inView = document.getElementById("loggedInView");
-      const buyerEl = document.getElementById("sBuyer");
+      const gateCard = document.getElementById("authGateCard");
+      const mainApp = document.getElementById("mainAppContent");
 
       if (currentUser) {
-        btn.textContent = `@${currentUser.username}`;
+        const bal = getUserBalance(currentUser.username);
+        btn.textContent = `@${currentUser.username} • ${rp(bal)}`;
         btn.classList.add("logged");
-        outView.style.display = "none";
-        inView.style.display = "block";
-        document.getElementById("profileName").textContent = `${currentUser.name} (@${currentUser.username})`;
-        document.getElementById("profileMeta").textContent = `Kontak: ${currentUser.contact} • Akun Terproteksi`;
-        buyerEl.textContent = `@${currentUser.username}`;
+        gateCard.style.display = "none";
+        mainApp.style.display = "block";
+
+        document.getElementById("walletBalanceText").textContent = rp(bal);
+        document.getElementById("profileSummary").textContent = `${currentUser.name} (@${currentUser.username}) • ${currentUser.contact}`;
+        document.getElementById("sBuyer").textContent = `@${currentUser.username}`;
+        document.getElementById("sWallet").textContent = rp(bal);
+        document.getElementById("paySaldoSub").textContent = rp(bal);
       } else {
         btn.textContent = "Masuk / Daftar";
         btn.classList.remove("logged");
-        outView.style.display = "block";
-        inView.style.display = "none";
-        buyerEl.textContent = "Tamu";
+        gateCard.style.display = "block";
+        mainApp.style.display = "none";
       }
       renderHistory();
     }
@@ -676,14 +780,15 @@
         return setAuthMsg("Username atau kontak sudah terdaftar.", true);
       }
 
-      const newUser = { name, username, contact, passHash: hashPass(pass) };
+      const startBalance = 25000;
+      const newUser = { name, username, contact, passHash: hashPass(pass), balance: startBalance };
       users.push(newUser);
       writeJson(USERS_KEY, users);
-      currentUser = { name, username, contact };
+      currentUser = { name, username, contact, balance: startBalance };
       writeJson(SESSION_KEY, currentUser);
       document.getElementById("regForm").reset();
       syncAuthUI();
-      setMsg(`Selamat datang, ${name}! Akun Nexus aktif.`);
+      setMsg(`Selamat datang, ${name}! Bonus saldo awal ${rp(startBalance)} aktif.`);
     }
 
     function handleLogin(e) {
@@ -711,7 +816,8 @@
       }
 
       failedAttempts = 0;
-      currentUser = { name: found.name, username: found.username, contact: found.contact };
+      const bal = Math.max(0, Number(found.balance) || 0);
+      currentUser = { name: found.name, username: found.username, contact: found.contact, balance: bal };
       writeJson(SESSION_KEY, currentUser);
       document.getElementById("loginForm").reset();
       syncAuthUI();
@@ -719,10 +825,59 @@
     }
 
     function handleLogout() {
+      closeCheckout();
       currentUser = null;
       localStorage.removeItem(SESSION_KEY);
       syncAuthUI();
-      setMsg("Anda telah keluar dari akun Nexus.");
+      setAuthMsg("Anda telah keluar. Silakan masuk atau daftar akun untuk melanjutkan.");
+    }
+
+    function toggleTopupPanel() {
+      const panel = document.getElementById("topupPanel");
+      panel.classList.toggle("show");
+      setTopupMsg("");
+    }
+
+    function pickTopupAmt(btn) {
+      document.querySelectorAll("#quickTopupGrid .q-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("topupCustomInput").value = btn.dataset.amt;
+      setTopupMsg("");
+    }
+
+    function syncCustomTopup() {
+      const val = Number(document.getElementById("topupCustomInput").value) || 0;
+      document.querySelectorAll("#quickTopupGrid .q-btn").forEach((el) => {
+        el.classList.toggle("active", Number(el.dataset.amt) === val);
+      });
+    }
+
+    function pickTopupPay(btn) {
+      document.querySelectorAll("#topupPayGrid .chip-btn").forEach((el) => el.classList.remove("active"));
+      btn.classList.add("active");
+      topupMethod = btn.dataset.tpay;
+    }
+
+    function processTopup() {
+      if (!currentUser) return;
+      const amt = Math.round(Number(document.getElementById("topupCustomInput").value) || 0);
+      if (amt < 5000) {
+        return setTopupMsg("Minimal top up saldo adalah Rp 5.000.", true);
+      }
+
+      const nextBal = setUserBalance(currentUser.username, getUserBalance(currentUser.username) + amt);
+      const allLogs = readJson(LOGS_KEY, []);
+      allLogs.unshift({
+        owner: currentUser.username,
+        name: `Top Up Saldo (${rp(amt)})`,
+        tujuan: `@${currentUser.username}`,
+        payMethod: topupMethod,
+        total: amt
+      });
+      writeJson(LOGS_KEY, allLogs.slice(0, 30));
+
+      syncAuthUI();
+      setTopupMsg(`Top up ${rp(amt)} via ${topupMethod} berhasil. Saldo kini ${rp(nextBal)}.`);
     }
 
     function setMsg(text, isErr = false) {
@@ -964,6 +1119,7 @@
       document.querySelectorAll("#payGrid .opt").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
       payMethod = btn.dataset.pay;
+      setMsg("");
     }
 
     function applyPromo() {
@@ -1014,6 +1170,11 @@
     }
 
     function openCheckout() {
+      if (!currentUser) {
+        syncAuthUI();
+        return;
+      }
+
       const rawUid = document.getElementById("uidInput").value.trim();
       const zone = document.getElementById("zoneInput").value.trim();
       const checked = document.getElementById("confirmCheck").checked;
@@ -1049,10 +1210,16 @@
       const gross = sellPrice(pkg);
       const validDisc = Math.min(disc, gross);
       const total = Math.max(0, gross - validDisc);
+      const curBal = getUserBalance(currentUser.username);
+
+      if (payMethod === "SALDO" && curBal < total) {
+        return setMsg(`Saldo tidak cukup (${rp(curBal)} < ${rp(total)}). Silakan Top Up Saldo atau pilih QRIS/DANA/GoPay.`, true);
+      }
+
       const invId = "NX-" + Date.now().toString().slice(-6);
       pendingOrder = {
         invId,
-        owner: currentUser ? currentUser.username : "tamu",
+        owner: currentUser.username,
         name: pkg.name,
         tujuan,
         payMethod,
@@ -1065,7 +1232,7 @@
       document.getElementById("invCode").textContent = `No. Tagihan: ${invId}`;
       document.getElementById("cItem").textContent = pkg.name;
       document.getElementById("cTarget").textContent = tujuan;
-      document.getElementById("cMethod").textContent = payMethod;
+      document.getElementById("cMethod").textContent = payMethod === "SALDO" ? "Saldo Akun Nexus" : payMethod;
       document.getElementById("cBase").textContent = rp(pkg.base);
       document.getElementById("cAdmin").textContent = rp(pkg.admin);
       document.getElementById("cDisc").textContent = "-" + rp(validDisc);
@@ -1073,7 +1240,22 @@
       document.getElementById("cBannerTotal").textContent = rp(total);
 
       const body = document.getElementById("checkoutMethodBody");
-      if (payMethod === "QRIS") {
+      const confirmBtn = document.getElementById("confirmPayBtn");
+
+      if (payMethod === "SALDO") {
+        confirmBtn.textContent = "Bayar Pakai Saldo Sekarang";
+        body.innerHTML = `
+          <div class="ew-pay-panel">
+            <strong style="font-size:0.84rem;color:#86efac;display:block;margin-bottom:6px;">Pembayaran Langsung Saldo Akun</strong>
+            <div class="qr-amt-row">
+              <span>Saldo Saat Ini: <strong>${rp(curBal)}</strong></span>
+              <span>Sisa Setelah Bayar: <strong style="color:#7dd3fc;">${rp(curBal - total)}</strong></span>
+            </div>
+            <p style="font-size:0.72rem;color:var(--muted);">Saldo akun <b>@${escapeHtml(currentUser.username)}</b> akan terpotong otomatis sebesar <b>${rp(total)}</b>.</p>
+          </div>
+        `;
+      } else if (payMethod === "QRIS") {
+        confirmBtn.textContent = "Saya Sudah Bayar";
         body.innerHTML = `
           <div class="qr-panel">
             <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:4px;">Scan Kode QRIS — Bayar Pas ${rp(total)}</strong>
@@ -1082,10 +1264,11 @@
               <span>Nominal Wajib Dibayar: <strong style="color:#7dd3fc;">${rp(total)}</strong></span>
               <span style="font-size:0.7rem;color:var(--muted);">(${escapeHtml(pkg.name)})</span>
             </div>
-            <p style="font-size:0.7rem;color:var(--muted);text-align:left;">QRIS statis tidak mengisi nominal otomatis—ketik manual <b>${rp(total)}</b> di aplikasi pembayaran saat scan, atau klik <b>Batal / Ubah Pesanan</b> jika ingin mengganti nominal.</p>
+            <p style="font-size:0.7rem;color:var(--muted);text-align:left;">QRIS statis tidak mengisi nominal otomatis—ketik manual <b>${rp(total)}</b> di aplikasi pembayaran saat scan, lalu tekan <b>Saya Sudah Bayar</b>.</p>
           </div>
         `;
       } else {
+        confirmBtn.textContent = "Saya Sudah Bayar";
         body.innerHTML = `
           <div class="ew-pay-panel">
             <strong style="font-size:0.84rem;color:#7dd3fc;display:block;margin-bottom:6px;">Pembayaran via ${escapeHtml(payMethod)} — ${rp(total)}</strong>
@@ -1109,34 +1292,48 @@
     }
 
     function confirmPaid() {
-      if (!pendingOrder) return;
+      if (!pendingOrder || !currentUser) return;
+      const curBal = getUserBalance(currentUser.username);
+      if (pendingOrder.payMethod === "SALDO") {
+        if (curBal < pendingOrder.total) {
+          setMsg("Saldo tidak cukup untuk menyelesaikan pembayaran.", true);
+          closeCheckout();
+          return;
+        }
+        setUserBalance(currentUser.username, curBal - pendingOrder.total);
+      }
+
       const allLogs = readJson(LOGS_KEY, []);
       allLogs.unshift({
         owner: pendingOrder.owner,
         name: pendingOrder.name,
         tujuan: pendingOrder.tujuan,
-        payMethod: pendingOrder.payMethod,
+        payMethod: pendingOrder.payMethod === "SALDO" ? "Saldo Akun" : pendingOrder.payMethod,
         total: pendingOrder.total
       });
       writeJson(LOGS_KEY, allLogs.slice(0, 30));
 
       document.getElementById("confirmCheck").checked = false;
-      setMsg(`Pembayaran ${pendingOrder.invId} (${pendingOrder.name} • ${rp(pendingOrder.total)}) via ${pendingOrder.payMethod} berhasil dicatat.`);
+      const labelPay = pendingOrder.payMethod === "SALDO" ? "Saldo Akun" : pendingOrder.payMethod;
+      setMsg(`Pembayaran ${pendingOrder.invId} (${pendingOrder.name} • ${rp(pendingOrder.total)}) via ${labelPay} berhasil dicatat.`);
       closeCheckout();
-      renderHistory();
+      syncAuthUI();
     }
 
     function renderHistory() {
-      const allLogs = readJson(LOGS_KEY, []);
-      const owner = currentUser ? currentUser.username : "tamu";
-      const filtered = allLogs.filter((x) => x.owner === owner);
       const histEl = document.getElementById("histList");
+      if (!currentUser) {
+        histEl.className = "hist-empty";
+        histEl.textContent = "Masuk akun terlebih dahulu untuk melihat riwayat transaksi.";
+        return;
+      }
+
+      const allLogs = readJson(LOGS_KEY, []);
+      const filtered = allLogs.filter((x) => x.owner === currentUser.username);
 
       if (!filtered.length) {
         histEl.className = "hist-empty";
-        histEl.textContent = currentUser
-          ? `Belum ada transaksi untuk akun @${currentUser.username}.`
-          : "Belum ada transaksi.";
+        histEl.textContent = `Belum ada transaksi untuk akun @${currentUser.username}.`;
         return;
       }
 
