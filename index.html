@@ -1,5 +1,6 @@
-cd ~/nexus-html-js
-cat << 'EOF' > index.html
+rm -f /sdcard/Download/"index (1).html" ~/storage/downloads/"index (1).html"
+mkdir -p ~/nexus-html-js
+cat << 'EOF' > ~/nexus-html-js/index.html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -39,12 +40,12 @@ cat << 'EOF' > index.html
     }
     .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .logo {
-      width: 36px; height: 36px; border-radius: 10px; flex-shrink: 0;
+      width: 38px; height: 38px; border-radius: 11px; flex-shrink: 0;
       background: linear-gradient(135deg, var(--brand), var(--brand-2));
-      color: #061021; font-weight: 900; display: grid; place-items: center; font-size: 0.88rem;
+      color: #061021; font-weight: 900; display: grid; place-items: center; font-size: 0.9rem;
     }
     .auth-pill {
-      font-size: 0.72rem; font-weight: 800; padding: 6px 11px; border-radius: 999px;
+      font-size: 0.74rem; font-weight: 800; padding: 8px 12px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.14); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35);
       cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
@@ -56,19 +57,19 @@ cat << 'EOF' > index.html
       width: 100%; background: var(--card); border: 1px solid var(--border); border-radius: 18px;
       padding: 15px 13px; margin-bottom: 12px;
     }
-    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; font-weight: 800; font-size: 0.9rem; }
+    .step-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; font-weight: 800; font-size: 0.92rem; }
     .step-left { display: flex; align-items: center; gap: 8px; }
     .step-num {
-      width: 22px; height: 22px; border-radius: 999px; background: var(--brand); color: #05101d;
-      font-size: 0.75rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
+      width: 24px; height: 24px; border-radius: 999px; background: var(--brand); color: #05101d;
+      font-size: 0.76rem; font-weight: 900; display: grid; place-items: center; flex-shrink: 0;
     }
 
-    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    .auth-tabs, .sub-mode-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
     .tab-btn {
-      padding: 9px; border-radius: 10px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--muted); font-weight: 800; font-size: 0.8rem; cursor: pointer;
+      padding: 11px 10px; border-radius: 11px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--muted); font-weight: 800; font-size: 0.82rem; cursor: pointer;
     }
-    .tab-btn.active { border-color: var(--brand); color: #7dd3fc; background: rgba(56, 189, 248, 0.14); }
+    .tab-btn.active { border-color: var(--brand); color: #7dd3fc; background: rgba(56, 189, 248, 0.16); }
     .user-bar {
       display: flex; justify-content: space-between; align-items: center; gap: 8px;
       padding: 10px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
@@ -77,13 +78,12 @@ cat << 'EOF' > index.html
 
     .badge {
       display: inline-flex; align-items: center; justify-content: center;
-      padding: 2px 7px; border-radius: 6px; font-size: 0.64rem; font-weight: 900;
+      padding: 3px 8px; border-radius: 6px; font-size: 0.66rem; font-weight: 900;
       color: #fff; letter-spacing: 0.3px; flex-shrink: 0;
     }
     .b-game { background: #6366f1; }
     .b-gp { background: #16a34a; }
-    .b-pulsa { background: #0284c7; }
-    .b-data { background: #0d9488; }
+    .b-telco { background: #0284c7; }
     .b-ew { background: #2563eb; }
     .b-qris { background: #0f766e; }
     .b-dana { background: #118eea; }
@@ -98,54 +98,62 @@ cat << 'EOF' > index.html
     .b-tsel { background: #dc2626; }
     .b-byu { background: #0891b2; }
 
-    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .grid-nom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    .grid-nom { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 10px; }
 
     .opt {
-      min-width: 0; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
+      min-width: 0; min-height: 82px;
+      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 14px;
+      padding: 12px 11px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center;
+      transition: transform 0.08s ease, border-color 0.12s ease;
     }
-    .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.14); }
-    .opt-top { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
-    .opt strong { display: block; font-size: 0.81rem; }
-    .opt span.sub { display: block; font-size: 0.71rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
-    .opt small { display: block; font-size: 0.65rem; color: var(--muted); margin-top: 2px; }
+    .opt:active { transform: scale(0.98); }
+    .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.15); }
+    .opt-top { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .opt strong { display: block; font-size: 0.85rem; line-height: 1.25; }
+    .opt span.sub { display: block; font-size: 0.72rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+    .opt small { display: block; font-size: 0.67rem; color: var(--muted); margin-top: 2px; }
 
     .sub-picker {
-      margin-top: 12px; padding: 11px; border-radius: 12px;
+      margin-top: 12px; padding: 12px; border-radius: 14px;
       background: var(--bg); border: 1px solid var(--border);
     }
-    .sub-title { font-size: 0.74rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px; }
+    .sub-title { font-size: 0.76rem; color: #cbd5e1; font-weight: 700; margin-bottom: 8px; }
 
     .chip-btn {
-      min-width: 0; background: var(--card-2); border: 1px solid var(--border); border-radius: 10px;
-      padding: 8px 6px; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-      font-size: 0.73rem; font-weight: 700;
+      min-width: 0; min-height: 58px;
+      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 12px;
+      padding: 10px 6px; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
+      font-size: 0.76rem; font-weight: 800;
+      transition: transform 0.08s ease, border-color 0.12s ease;
     }
-    .chip-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.16); color: #7dd3fc; }
+    .chip-btn:active { transform: scale(0.97); }
+    .chip-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
 
     .nom-btn {
-      min-width: 0; background: var(--card-2); border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px; text-align: left; color: var(--text); cursor: pointer;
-      display: flex; flex-direction: column; gap: 3px;
+      min-width: 0; min-height: 68px;
+      background: var(--card-2); border: 1.5px solid var(--border); border-radius: 13px;
+      padding: 11px; text-align: left; color: var(--text); cursor: pointer;
+      display: flex; flex-direction: column; justify-content: center; gap: 3px;
     }
     .nom-btn.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.16); }
-    .nom-title { font-size: 0.79rem; font-weight: 700; color: var(--text); }
-    .nom-price { font-size: 0.77rem; font-weight: 800; color: #7dd3fc; }
-    .nom-adm { font-size: 0.66rem; color: var(--muted); }
+    .nom-title { font-size: 0.81rem; font-weight: 700; color: var(--text); }
+    .nom-price { font-size: 0.79rem; font-weight: 800; color: #7dd3fc; }
+    .nom-adm { font-size: 0.67rem; color: var(--muted); }
 
-    label { display: block; font-size: 0.76rem; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
+    label { display: block; font-size: 0.78rem; color: #cbd5e1; margin: 11px 0 5px; font-weight: 600; }
     input, select {
-      width: 100%; max-width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--bg); color: var(--text); font-size: 0.86rem; outline: none;
+      width: 100%; max-width: 100%; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--bg); color: var(--text); font-size: 0.88rem; outline: none;
     }
     .row-inline { display: flex; gap: 8px; width: 100%; }
     .row-inline input { flex: 1; min-width: 0; }
     .btn-sec {
-      padding: 0 13px; border-radius: 11px; border: 1px solid var(--border);
-      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.8rem; cursor: pointer;
+      padding: 0 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-2); color: var(--text); font-weight: 700; font-size: 0.82rem; cursor: pointer;
       white-space: nowrap; flex-shrink: 0;
     }
 
@@ -167,9 +175,9 @@ cat << 'EOF' > index.html
     .acc-meta { color: var(--muted); font-size: 0.72rem; }
 
     .sec-check {
-      display: flex; align-items: flex-start; gap: 8px; margin-top: 12px;
-      padding: 10px 11px; border-radius: 11px; background: var(--bg); border: 1px solid var(--border);
-      font-size: 0.75rem; color: #cbd5e1; cursor: pointer;
+      display: flex; align-items: flex-start; gap: 9px; margin-top: 12px;
+      padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--border);
+      font-size: 0.77rem; color: #cbd5e1; cursor: pointer;
     }
     .sec-check input { width: auto; margin-top: 2px; flex-shrink: 0; }
 
@@ -180,22 +188,21 @@ cat << 'EOF' > index.html
     .sum .tot span:last-child { color: var(--brand); }
 
     .btn-main {
-      width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 12px;
+      width: 100%; margin-top: 12px; padding: 13px; border: none; border-radius: 13px;
       background: linear-gradient(90deg, var(--brand), var(--brand-2));
-      color: #061021; font-weight: 900; font-size: 0.9rem; cursor: pointer;
+      color: #061021; font-weight: 900; font-size: 0.92rem; cursor: pointer;
     }
     .btn-ok {
-      width: 100%; margin-top: 10px; padding: 12px; border: none; border-radius: 12px;
-      background: var(--ok); color: #052e16; font-weight: 900; font-size: 0.9rem; cursor: pointer;
+      width: 100%; margin-top: 10px; padding: 13px; border: none; border-radius: 13px;
+      background: var(--ok); color: #052e16; font-weight: 900; font-size: 0.92rem; cursor: pointer;
     }
     .btn-ghost {
-      width: 100%; margin-top: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 12px;
+      width: 100%; margin-top: 8px; padding: 11px; border: 1px solid var(--border); border-radius: 12px;
       background: var(--card-2); color: var(--muted); font-weight: 700; font-size: 0.82rem; cursor: pointer;
     }
-    .msg { margin-top: 8px; font-size: 0.78rem; color: #7dd3fc; min-height: 18px; }
+    .msg { margin-top: 8px; font-size: 0.79rem; color: #7dd3fc; min-height: 18px; }
     .msg.err { color: var(--danger); }
 
-    /* Modal / Layar Checkout Pembayaran (Baru Muncul Saat Klik Beli) */
     .checkout-overlay {
       display: none; position: fixed; inset: 0; z-index: 50;
       background: rgba(3, 7, 18, 0.86); padding: 14px 12px;
@@ -247,18 +254,17 @@ cat << 'EOF' > index.html
       <div class="brand">
         <div class="logo">NT</div>
         <div>
-          <strong style="font-size:0.98rem;display:block;">NexusTopUp</strong>
-          <span style="font-size:0.71rem;color:var(--muted);">Game • Pulsa • Paket Data • E-Wallet</span>
+          <strong style="font-size:1rem;display:block;">NexusTopUp</strong>
+          <span style="font-size:0.72rem;color:var(--muted);">Game • Pulsa &amp; Paket Data • E-Wallet</span>
         </div>
       </div>
       <button type="button" class="auth-pill" id="headerAuthBtn" onclick="toggleAuthPanel()">Masuk / Daftar</button>
     </header>
 
-    <!-- Panel Akun Nexus -->
     <section class="card" id="authCard" style="display:none;">
       <div class="step-head">
         <div class="step-left"><span class="step-num">★</span><span>Akun Member NexusTopUp</span></div>
-        <button type="button" class="btn-sec" style="padding:4px 9px;font-size:0.72rem;" onclick="toggleAuthPanel(false)">Tutup</button>
+        <button type="button" class="btn-sec" style="padding:5px 10px;font-size:0.74rem;" onclick="toggleAuthPanel(false)">Tutup</button>
       </div>
 
       <div id="loggedOutView">
@@ -318,25 +324,24 @@ cat << 'EOF' > index.html
           <span class="sub">5.000 – 1.000.000</span>
           <small>Admin mulai Rp 1.000</small>
         </button>
-        <button type="button" class="opt" data-cat="PULSA" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-pulsa">PULSA</span><strong>Pulsa Operator</strong></div>
-          <span class="sub">5.000 – 1.000.000</span>
-          <small>Admin mulai Rp 1.000</small>
-        </button>
-        <button type="button" class="opt" data-cat="DATA" onclick="pickCat(this)">
-          <div class="opt-top"><span class="badge b-data">DATA</span><strong>Paket Data</strong></div>
+        <button type="button" class="opt" data-cat="TELCO" onclick="pickCat(this)">
+          <div class="opt-top"><span class="badge b-telco">PULSA &amp; DATA</span><strong>Pulsa &amp; Paket Data</strong></div>
           <span class="sub">All Operator</span>
-          <small>Kuota harian &amp; bulanan</small>
+          <small>Pulsa reguler &amp; kuota</small>
         </button>
-        <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)" style="grid-column: span 2;">
-          <div class="opt-top"><span class="badge b-ew">E-WALLET</span><strong>Top Up Saldo E-Wallet</strong></div>
-          <span class="sub">DANA • OVO • GoPay • ShopeePay • LinkAja</span>
-          <small>5.000 – 1.000.000 • Admin mulai Rp 500</small>
+        <button type="button" class="opt" data-cat="EWALLET" onclick="pickCat(this)">
+          <div class="opt-top"><span class="badge b-ew">E-WALLET</span><strong>Saldo E-Wallet</strong></div>
+          <span class="sub">DANA • OVO • GoPay • SPay • LinkAja</span>
+          <small>Admin mulai Rp 500</small>
         </button>
       </div>
 
-      <div class="sub-picker" id="operatorPicker" style="display:none;">
-        <div class="sub-title" id="opPickerTitle">Pilih Operator</div>
+      <div class="sub-picker" id="telcoPicker" style="display:none;">
+        <div class="sub-title">Pilih Jenis &amp; Operator</div>
+        <div class="sub-mode-tabs">
+          <button type="button" class="tab-btn active" id="modePulsaBtn" onclick="pickTelcoMode('PULSA')">Pulsa Reguler</button>
+          <button type="button" class="tab-btn" id="modeDataBtn" onclick="pickTelcoMode('DATA')">Paket Data / Kuota</button>
+        </div>
         <div class="grid-3" id="opChips">
           <button type="button" class="chip-btn active" data-op="Smartfren" onclick="pickOp(this)">
             <span class="badge b-sf">SF</span><span>Smartfren</span>
@@ -360,7 +365,7 @@ cat << 'EOF' > index.html
       </div>
 
       <div class="sub-picker" id="ewalletPicker" style="display:none;">
-        <div class="sub-title">Pilih E-Wallet</div>
+        <div class="sub-title">Pilih E-Wallet Tujuan</div>
         <div class="grid-3" id="ewalletChips">
           <button type="button" class="chip-btn active" data-ew="DANA" onclick="pickEw(this)">
             <span class="badge b-dana">DANA</span><span>DANA</span>
@@ -415,17 +420,17 @@ cat << 'EOF' > index.html
 
       <label>Pilih Pembayaran (QRIS / DANA / GoPay)</label>
       <div class="grid-3" id="payGrid">
-        <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)">
+        <button type="button" class="opt active" data-pay="QRIS" onclick="pickPay(this)" style="min-height:70px;">
           <div class="opt-top"><span class="badge b-qris">QRIS</span></div>
           <strong>QRIS</strong>
           <span class="sub">Scan QR</span>
         </button>
-        <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)">
+        <button type="button" class="opt" data-pay="DANA" onclick="pickPay(this)" style="min-height:70px;">
           <div class="opt-top"><span class="badge b-dana">DANA</span></div>
           <strong>DANA</strong>
           <span class="sub">E-Wallet</span>
         </button>
-        <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)">
+        <button type="button" class="opt" data-pay="GoPay" onclick="pickPay(this)" style="min-height:70px;">
           <div class="opt-top"><span class="badge b-gopay">GOPAY</span></div>
           <strong>GoPay</strong>
           <span class="sub">E-Wallet</span>
@@ -453,7 +458,6 @@ cat << 'EOF' > index.html
     </section>
   </div>
 
-  <!-- Layar Checkout / Pembayaran (Baru Tampil Saat Klik Beli) -->
   <div class="checkout-overlay" id="checkoutModal">
     <div class="checkout-box">
       <div class="inv-head">
@@ -541,6 +545,7 @@ cat << 'EOF' > index.html
     ];
 
     let curCat = "GAME";
+    let telcoMode = "PULSA";
     let curOp = "Smartfren";
     let curEw = "DANA";
     let curIdx = 0;
@@ -733,14 +738,14 @@ cat << 'EOF' > index.html
           admin: x.admin
         }));
       }
-      if (curCat === "PULSA") {
-        return pulsaAdminTable.map((x) => ({
-          name: `Pulsa ${curOp} ${x.nom.toLocaleString("id-ID")}`,
-          base: x.nom,
-          admin: x.admin
-        }));
-      }
-      if (curCat === "DATA") {
+      if (curCat === "TELCO") {
+        if (telcoMode === "PULSA") {
+          return pulsaAdminTable.map((x) => ({
+            name: `Pulsa ${curOp} ${x.nom.toLocaleString("id-ID")}`,
+            base: x.nom,
+            admin: x.admin
+          }));
+        }
         return dataPackages.map((x) => ({
           name: `Data ${curOp} ${x.label}`,
           base: x.base,
@@ -755,9 +760,8 @@ cat << 'EOF' > index.html
     }
 
     function updateSubAndInput() {
-      const opPicker = document.getElementById("operatorPicker");
+      const telcoPicker = document.getElementById("telcoPicker");
       const ewPicker = document.getElementById("ewalletPicker");
-      const opTitle = document.getElementById("opPickerTitle");
       const lbl = document.getElementById("uidLabel");
       const inp = document.getElementById("uidInput");
       const checkBtn = document.getElementById("checkAccBtn");
@@ -768,17 +772,16 @@ cat << 'EOF' > index.html
       accCard.className = "acc-card";
       accCard.innerHTML = "";
 
-      opPicker.style.display = curCat === "PULSA" || curCat === "DATA" ? "block" : "none";
+      telcoPicker.style.display = curCat === "TELCO" ? "block" : "none";
       ewPicker.style.display = curCat === "EWALLET" ? "block" : "none";
-      opTitle.textContent = curCat === "DATA" ? "Pilih Operator Paket Data" : "Pilih Operator Pulsa";
 
       if (curCat === "EWALLET") {
         lbl.textContent = `Nomor HP Akun ${curEw} (Wajib Verifikasi)`;
         inp.placeholder = "Contoh: 088123456789";
         checkBtn.style.display = "inline-block";
         zoneWrap.style.display = "none";
-      } else if (curCat === "PULSA" || curCat === "DATA") {
-        lbl.textContent = `Nomor HP ${curOp}`;
+      } else if (curCat === "TELCO") {
+        lbl.textContent = `Nomor HP ${curOp} (${telcoMode === "DATA" ? "Paket Data" : "Pulsa"})`;
         inp.placeholder = "Contoh: 088123456789";
         checkBtn.style.display = "none";
         zoneWrap.style.display = "none";
@@ -905,6 +908,16 @@ cat << 'EOF' > index.html
       renderSelect();
     }
 
+    function pickTelcoMode(mode) {
+      telcoMode = mode;
+      document.getElementById("modePulsaBtn").classList.toggle("active", mode === "PULSA");
+      document.getElementById("modeDataBtn").classList.toggle("active", mode === "DATA");
+      disc = 0;
+      setMsg("");
+      updateSubAndInput();
+      renderSelect();
+    }
+
     function pickOp(btn) {
       document.querySelectorAll("#opChips .chip-btn").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
@@ -998,7 +1011,7 @@ cat << 'EOF' > index.html
         const acc = checkAccount(false);
         if (!acc) return;
         tujuan = `${acc.phone} • ${acc.maskedName} (${acc.tierText})`;
-      } else if (curCat === "PULSA" || curCat === "DATA") {
+      } else if (curCat === "TELCO") {
         const phone = normalizePhone(rawUid);
         if (!isValidPhone(phone)) {
           return setMsg("Nomor HP harus diawali 08 (10–13 digit) dan bukan angka berulang.", true);
@@ -1126,5 +1139,7 @@ cat << 'EOF' > index.html
 </body>
 </html>
 EOF
+cp -f ~/nexus-html-js/index.html /sdcard/Download/index.html
 cp -f ~/nexus-html-js/index.html ~/storage/downloads/index.html
-
+head -n 2 ~/nexus-html-js/index.html
+ls -lh /sdcard/Download/index.html
