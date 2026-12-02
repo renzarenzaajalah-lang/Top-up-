@@ -1,6 +1,3 @@
-rm -f /sdcard/Download/"index (1).html" ~/storage/downloads/"index (1).html"
-mkdir -p ~/nexus-html-js
-cat << 'EOF' > ~/nexus-html-js/index.html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1138,8 +1135,4 @@ cat << 'EOF' > ~/nexus-html-js/index.html
   </script>
 </body>
 </html>
-EOF
-cp -f ~/nexus-html-js/index.html /sdcard/Download/index.html
-cp -f ~/nexus-html-js/index.html ~/storage/downloads/index.html
-head -n 2 ~/nexus-html-js/index.html
-ls -lh /sdcard/Download/index.html
+
