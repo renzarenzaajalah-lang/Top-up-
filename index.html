@@ -3,54 +3,303 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusTopUp</title>
+  <title>NexusTopUp • Digital Top Up &amp; Saldo</title>
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 14px; background: #0b111a; color: #e6edf3; }
-    .container { max-width: 520px; margin: 0 auto; }
-    .card { background: #121b27; border: 1px solid #223247; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
-    .header-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-logo { width: 38px; height: 38px; border-radius: 10px; background: #1d4ed8; display: flex; align-items: center; justify-content: center; font-weight: 700; color: #fff; }
-    .brand-title { font-weight: 700; font-size: 16px; }
-    .brand-sub { font-size: 12px; color: #9fb3c8; }
-    .saldo-pill { background: #0f291e; border: 1px solid #1f6f4a; color: #4ade80; padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; }
-    .section-title { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; font-weight: 700; font-size: 15px; }
-    .btn-outline { background: #182434; color: #d9e6f2; border: 1px solid #2c3f57; padding: 6px 10px; border-radius: 8px; font-size: 12px; cursor: pointer; }
-    .btn-topup-saldo { background: #1d4ed8; color: #fff; border: none; padding: 8px 12px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .saldo-box { background: #0d1520; border: 1px solid #223247; border-radius: 10px; padding: 12px; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .saldo-amount { font-size: 20px; font-weight: 800; color: #e6edf3; margin: 4px 0; }
-    .saldo-meta { font-size: 12px; color: #9fb3c8; }
-    .sub-label { font-size: 12px; color: #b7c9dc; margin: 12px 0 6px; display: block; font-weight: 600; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    body {
+      margin: 0;
+      padding: 16px 14px 32px;
+      background:
+        radial-gradient(circle at 12% 0%, rgba(37, 99, 235, 0.22), transparent 42%),
+        radial-gradient(circle at 92% 8%, rgba(16, 185, 129, 0.14), transparent 38%),
+        #070c14;
+      color: #e6edf3;
+      min-height: 100vh;
+    }
+    .container { max-width: 540px; margin: 0 auto; }
+
+    /* Top Navbar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 16px;
+      background: rgba(15, 23, 36, 0.85);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      margin-bottom: 14px;
+    }
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #2563eb, #10b981);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
+    .brand-sub { font-size: 11.5px; color: #94a3b8; margin-top: 1px; }
+    .saldo-pill {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.35);
+      color: #6ee7b7;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    /* Hero Beranda */
+    .hero-card {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, rgba(23, 37, 61, 0.95), rgba(13, 21, 34, 0.96));
+      border: 1px solid rgba(96, 165, 250, 0.24);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.35);
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #93c5fd;
+      background: rgba(37, 99, 235, 0.18);
+      border: 1px solid rgba(96, 165, 250, 0.3);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    .hero-desc {
+      margin: 0 0 14px;
+      font-size: 12.5px;
+      color: #cbd5e1;
+      line-height: 1.55;
+    }
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: rgba(8, 14, 24, 0.72);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .stat-label { font-size: 10.5px; color: #94a3b8; display: block; }
+    .stat-val { font-size: 12.5px; font-weight: 700; color: #f1f5f9; margin-top: 2px; display: block; }
+
+    /* Cards & Controls */
+    .card {
+      background: rgba(15, 23, 36, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+    }
+    .section-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      color: #f8fafc;
+    }
+    .btn-outline {
+      background: #142032;
+      color: #cbd5e1;
+      border: 1px solid #2b3f5c;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-topup-saldo {
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.3);
+    }
+    .saldo-box {
+      background: linear-gradient(145deg, #0c1420, #111c2d);
+      border: 1px solid rgba(96, 165, 250, 0.18);
+      border-radius: 12px;
+      padding: 13px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .saldo-amount { font-size: 21px; font-weight: 800; color: #f8fafc; margin: 3px 0; }
+    .saldo-meta { font-size: 11.5px; color: #94a3b8; }
+    .sub-label { font-size: 12px; color: #cbd5e1; margin: 12px 0 6px; display: block; font-weight: 600; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
     .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .choice-btn { background: #172231; border: 1px solid #293c54; color: #e6edf3; padding: 10px 8px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; text-align: left; }
+    .choice-btn {
+      background: #121d2d;
+      border: 1px solid #263852;
+      color: #e2e8f0;
+      padding: 11px 10px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
     .choice-btn.center { text-align: center; }
-    .choice-btn.active { background: #172e4d; border-color: #3b82f6; color: #93c5fd; }
-    .choice-sub { display: block; font-size: 11px; color: #9fb3c8; margin-top: 3px; font-weight: 400; }
-    select, input[type="text"], input[type="number"] { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #293c54; background: #0d1520; color: #fff; font-size: 13px; }
-    .btn-primary { width: 100%; margin-top: 12px; padding: 12px; border: none; border-radius: 10px; background: #22c55e; color: #07130c; font-weight: 700; font-size: 14px; cursor: pointer; }
+    .choice-btn.active {
+      background: linear-gradient(145deg, rgba(37, 99, 235, 0.26), rgba(29, 78, 216, 0.14));
+      border-color: #60a5fa;
+      color: #bfdbfe;
+    }
+    .choice-sub { display: block; font-size: 11px; color: #94a3b8; margin-top: 3px; font-weight: 400; }
+    select, input[type="text"], input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #263852;
+      background: #0b121c;
+      color: #f8fafc;
+      font-size: 13px;
+    }
+    .btn-primary {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #06120a;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
+    }
     .status-note { margin-top: 10px; font-size: 12px; color: #facc15; }
-    .topup-panel { display: none; margin-top: 12px; padding: 14px; border: 1px solid #2c4360; border-radius: 12px; background: #0d1520; }
-    .payment-box { display: none; margin-top: 12px; padding: 14px; border: 1px solid #2c4360; border-radius: 10px; background: #0b121c; }
+    .topup-panel {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid rgba(96, 165, 250, 0.26);
+      border-radius: 12px;
+      background: #0b121c;
+    }
+    .payment-box {
+      display: none;
+      margin-top: 12px;
+      padding: 14px;
+      border: 1px solid #2c4360;
+      border-radius: 11px;
+      background: #090f18;
+    }
     .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .nominal-highlight { margin: 10px 0; padding: 10px 12px; border-radius: 8px; background: #132235; border: 1px solid #294566; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .btn-copy { background: #1e3a5f; color: #93c5fd; border: 1px solid #3b82f6; padding: 5px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; }
-    .btn-link-pg { display: inline-block; margin-top: 8px; padding: 8px 12px; border-radius: 8px; background: #2563eb; color: #fff; text-decoration: none; font-size: 12px; font-weight: 700; }
-    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 12px; color: #d9e6f2; }
+    .nominal-highlight {
+      margin: 10px 0;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #112034;
+      border: 1px solid #294566;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-copy {
+      background: #1b3456;
+      color: #93c5fd;
+      border: 1px solid #3b82f6;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-link-pg {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: #2563eb;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 12px; color: #cbd5e1; }
     .check-row input[type="checkbox"] { width: auto; margin-top: 2px; }
-    .btn-confirm { background: #16a34a; color: #fff; border: none; padding: 10px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-    .tagihan-item { padding: 10px 12px; border: 1px solid #233449; border-radius: 8px; background: #0b121c; margin-top: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
-    .btn-bayar { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .qris-img { max-width: 210px; width: 100%; border-radius: 8px; background: #fff; padding: 6px; margin-top: 8px; display: block; }
+    .btn-confirm {
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 9px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    .tagihan-item {
+      padding: 10px 12px;
+      border: 1px solid #223349;
+      border-radius: 10px;
+      background: #090f18;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+    .btn-bayar { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; }
+    .qris-img { max-width: 210px; width: 100%; border-radius: 10px; background: #fff; padding: 6px; margin-top: 8px; display: block; }
     .promo-row { display: flex; gap: 8px; }
-    .summary-row { display: flex; justify-content: space-between; font-size: 12px; color: #9fb3c8; margin-top: 10px; padding-top: 10px; border-top: 1px solid #223247; }
-    .summary-val { color: #e6edf3; font-weight: 700; }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .summary-val { color: #f8fafc; font-weight: 700; }
   </style>
 </head>
 <body>
   <div class="container">
-    <div class="card header-bar">
+    <div class="topbar">
       <div class="brand">
         <div class="brand-logo">NT</div>
         <div>
@@ -59,6 +308,26 @@
         </div>
       </div>
       <div class="saldo-pill" id="header-saldo-pill">@adul • Rp 0</div>
+    </div>
+
+    <div class="hero-card">
+      <div class="hero-badge">✦ Layanan Top Up &amp; Saldo Terpadu</div>
+      <h1 class="hero-title">Top Up Game, Pulsa &amp; E-Wallet Lebih Cepat dan Teratur</h1>
+      <p class="hero-desc">Kelola saldo akun, buat tagihan top up dari Rp 1.000 hingga Rp 1.000.000 via QRIS, DANA, atau GoPay, dan pilih beragam paket produk dalam satu halaman.</p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <span class="stat-label">Deposit</span>
+          <span class="stat-val">1 rb – 1 jt</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Metode</span>
+          <span class="stat-val">QRIS • E-Wallet</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Kategori</span>
+          <span class="stat-val">4 Layanan</span>
+        </div>
+      </div>
     </div>
 
     <div class="card">
@@ -129,7 +398,7 @@
       <div class="grid-2">
         <button type="button" class="choice-btn layanan-btn active" data-layanan="GAME">
           Game Populer
-          <span class="choice-sub">FF • ML • Diamonds instan</span>
+          <span class="choice-sub">FF • ML • GI • PUBG</span>
         </button>
         <button type="button" class="choice-btn layanan-btn" data-layanan="GPLAY">
           Google Play
@@ -137,11 +406,11 @@
         </button>
         <button type="button" class="choice-btn layanan-btn" data-layanan="PULSA">
           Pulsa &amp; Paket Data
-          <span class="choice-sub">All Operator • Pulsa &amp; kuota</span>
+          <span class="choice-sub">Smartfren • Tri • XL • Tsel</span>
         </button>
         <button type="button" class="choice-btn layanan-btn" data-layanan="EWALLET">
           Saldo E-Wallet
-          <span class="choice-sub">DANA • OVO • GoPay • SPay • LinkAja</span>
+          <span class="choice-sub">DANA • GoPay • OVO • SPay • LinkAja</span>
         </button>
       </div>
 
@@ -164,8 +433,6 @@
         <button type="button" class="btn-outline" id="btn-pakai-promo">Pakai</button>
       </div>
 
-      <div class="status-note" id="status-order-info">Saldo masuk otomatis setelah konfirmasi pembayaran top up saldo.</div>
-
       <div class="summary-row">
         <span>Akun Pemesan: <span class="summary-val">@adul</span></span>
         <span>Saldo Tersedia: <span class="summary-val" id="summary-saldo-tersedia">Rp 0</span></span>
@@ -187,20 +454,37 @@
       GAME: [
         { label: "70 Diamonds FF • Rp 11.000 (Admin Rp 1.000)", harga: 12000 },
         { label: "140 Diamonds FF • Rp 21.500 (Admin Rp 1.500)", harga: 23000 },
+        { label: "355 Diamonds FF • Rp 52.000 (Admin Rp 2.000)", harga: 54000 },
+        { label: "720 Diamonds FF • Rp 104.000 (Admin Rp 3.000)", harga: 107000 },
         { label: "86 Diamonds ML • Rp 23.500 (Admin Rp 1.500)", harga: 25000 },
-        { label: "172 Diamonds ML • Rp 46.500 (Admin Rp 2.500)", harga: 49000 }
+        { label: "172 Diamonds ML • Rp 46.500 (Admin Rp 2.500)", harga: 49000 },
+        { label: "257 Diamonds ML • Rp 69.000 (Admin Rp 2.500)", harga: 71500 },
+        { label: "60 Genesis Crystal GI • Rp 16.000 (Admin Rp 1.500)", harga: 17500 },
+        { label: "60 UC PUBG Mobile • Rp 15.000 (Admin Rp 1.500)", harga: 16500 }
       ],
       GPLAY: [
+        { label: "Voucher Google Play Rp 5.000 (Admin Rp 1.000)", harga: 6000 },
         { label: "Voucher Google Play Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
-        { label: "Voucher Google Play Rp 50.000 (Admin Rp 1.500)", harga: 51500 }
+        { label: "Voucher Google Play Rp 20.000 (Admin Rp 1.500)", harga: 21500 },
+        { label: "Voucher Google Play Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
+        { label: "Voucher Google Play Rp 100.000 (Admin Rp 2.500)", harga: 102500 },
+        { label: "Voucher Google Play Rp 500.000 (Admin Rp 5.000)", harga: 505000 }
       ],
       PULSA: [
+        { label: "Pulsa Reguler Rp 5.000 (Admin Rp 1.000)", harga: 6000 },
         { label: "Pulsa Reguler Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
-        { label: "Pulsa Reguler Rp 25.000 (Admin Rp 1.000)", harga: 26000 }
+        { label: "Pulsa Reguler Rp 25.000 (Admin Rp 1.000)", harga: 26000 },
+        { label: "Pulsa Reguler Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
+        { label: "Pulsa Reguler Rp 100.000 (Admin Rp 2.000)", harga: 102000 },
+        { label: "Paket Data Harian 3GB • Rp 12.000 (Admin Rp 1.000)", harga: 13000 },
+        { label: "Paket Data Bulanan 15GB • Rp 38.000 (Admin Rp 1.500)", harga: 39500 }
       ],
       EWALLET: [
+        { label: "Saldo E-Wallet Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
         { label: "Saldo E-Wallet Rp 20.000 (Admin Rp 1.000)", harga: 21000 },
-        { label: "Saldo E-Wallet Rp 50.000 (Admin Rp 1.500)", harga: 51500 }
+        { label: "Saldo E-Wallet Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
+        { label: "Saldo E-Wallet Rp 100.000 (Admin Rp 2.000)", harga: 102000 },
+        { label: "Saldo E-Wallet Rp 250.000 (Admin Rp 3.000)", harga: 253000 }
       ]
     };
 
@@ -326,7 +610,7 @@
       const blokNominal = `
         <div class="nominal-highlight">
           <div>
-            <div style="font-size:11px;color:#9fb3c8;">Nominal Top Up Saldo Tertera</div>
+            <div style="font-size:11px;color:#94a3b8;">Nominal Top Up Saldo Tertera</div>
             <strong style="font-size:15px;color:#4ade80;">${rupiah(order.nominal)}</strong>
           </div>
           <button type="button" class="btn-copy" onclick="salinTeks('${order.nominal}', this)">Salin Angka (${order.nominal})</button>
@@ -361,10 +645,13 @@
         `;
       }
 
+      const catatanSaldoKuning = `<div style="color:#facc15;font-size:12px;margin-top:6px;">Saldo masuk otomatis setelah konfirmasi pembayaran top up saldo.</div>`;
+
       content.innerHTML = `
         <div>ID Tagihan: <strong>${order.id}</strong></div>
         <div>Metode: <strong>${order.metode}</strong></div>
         <div>Status: <strong style="color:${order.status === "LUNAS" ? "#4ade80" : "#facc15"};">${order.status === "LUNAS" ? "LUNAS" : "MENUNGGU PEMBAYARAN"}</strong></div>
+        ${catatanSaldoKuning}
         <hr style="border:0;border-top:1px solid #223247;margin:8px 0;" />
         ${panduan}
       `;
@@ -435,7 +722,7 @@
       simpanData();
       renderTagihan();
       tutupInstruksi();
-      document.getElementById("status-topup-info").style.color = "#9fb3c8";
+      document.getElementById("status-topup-info").style.color = "#94a3b8";
       document.getElementById("status-topup-info").textContent = "Data saldo dan riwayat tagihan telah direset.";
     });
 
@@ -466,15 +753,12 @@
 
     document.getElementById("btn-pakai-promo").addEventListener("click", () => {
       const kode = document.getElementById("input-kode-promo").value.trim().toUpperCase();
-      const orderInfo = document.getElementById("status-order-info");
       if (kode === "HEMAT5RB") {
         potonganPromo = 5000;
-        orderInfo.style.color = "#4ade80";
-        orderInfo.textContent = "Kode promo HEMAT5RB aktif: potongan Rp 5.000.";
+        document.getElementById("input-kode-promo").style.borderColor = "#4ade80";
       } else {
         potonganPromo = 0;
-        orderInfo.style.color = "#f87171";
-        orderInfo.textContent = "Kode promo tidak ditemukan (coba HEMAT5RB).";
+        document.getElementById("input-kode-promo").style.borderColor = "#f87171";
       }
     });
 
