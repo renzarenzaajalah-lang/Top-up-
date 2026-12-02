@@ -15,7 +15,6 @@ cat << 'EOF' > index.html
       --muted: #94a3b8;
       --brand: #38bdf8;
       --brand-2: #818cf8;
-      --ok: #22c55e;
       --border: rgba(148, 163, 184, 0.16);
     }
 
@@ -58,9 +57,10 @@ cat << 'EOF' > index.html
     .opt.active { border-color: var(--brand); background: rgba(56, 189, 248, 0.14); }
     .opt strong { display: block; font-size: 0.84rem; }
     .opt span { display: block; font-size: 0.75rem; color: #7dd3fc; font-weight: 700; margin-top: 2px; }
+    .opt small { display: block; font-size: 0.68rem; color: var(--muted); margin-top: 2px; }
 
     label { display: block; font-size: 0.76rem; color: #cbd5e1; margin: 10px 0 5px; font-weight: 600; }
-    input {
+    input, select {
       width: 100%; padding: 10px 12px; border-radius: 11px; border: 1px solid var(--border);
       background: var(--bg); color: var(--text); font-size: 0.86rem; outline: none;
     }
@@ -106,28 +106,40 @@ cat << 'EOF' > index.html
 
     <section class="card">
       <div class="step-head"><span class="step-num">1</span><span>Pilih Layanan &amp; Nominal</span></div>
-      <div class="grid-2" id="pkgGrid">
-        <button type="button" class="opt active" data-name="70 Diamonds FF" data-price="10000" onclick="pickPkg(this)">
-          <strong>70 Diamonds FF</strong>
-          <span>Rp 10.000</span>
+      <div class="grid-2" id="svcGrid">
+        <button type="button" class="opt active" data-svc="GAME" onclick="pickSvc(this)">
+          <strong>Game Populer</strong>
+          <span>FF • ML</span>
+          <small>Diamonds instan</small>
         </button>
-        <button type="button" class="opt" data-name="140 Diamonds FF" data-price="20000" onclick="pickPkg(this)">
-          <strong>140 Diamonds FF</strong>
-          <span>Rp 20.000</span>
+        <button type="button" class="opt" data-svc="PULSA_SMARTFREN" onclick="pickSvc(this)">
+          <strong>Pulsa Smartfren</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>All nominal reguler</small>
         </button>
-        <button type="button" class="opt" data-name="86 Diamonds ML" data-price="22000" onclick="pickPkg(this)">
-          <strong>86 Diamonds ML</strong>
-          <span>Rp 22.000</span>
+        <button type="button" class="opt" data-svc="PULSA_TRI" onclick="pickSvc(this)">
+          <strong>Pulsa Tri</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>All nominal reguler</small>
         </button>
-        <button type="button" class="opt" data-name="Pulsa 20.000" data-price="21000" onclick="pickPkg(this)">
-          <strong>Pulsa 20.000</strong>
-          <span>Rp 21.000</span>
+        <button type="button" class="opt" data-svc="PULSA_XL" onclick="pickSvc(this)">
+          <strong>Pulsa XL</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>All nominal reguler</small>
+        </button>
+        <button type="button" class="opt" data-svc="PULSA_TELKOMSEL" onclick="pickSvc(this)">
+          <strong>Pulsa Telkomsel</strong>
+          <span>5.000 – 1.000.000</span>
+          <small>Simpati &amp; By.U</small>
         </button>
       </div>
 
+      <label for="pkgSelect">Pilih Nominal / Paket</label>
+      <select id="pkgSelect" onchange="pickPkgBySelect()"></select>
+
       <div class="step-head" style="margin-top:16px;"><span class="step-num">2</span><span>Lengkapi Tujuan</span></div>
       <label for="uidInput">User ID / Nomor Tujuan</label>
-      <input type="text" id="uidInput" placeholder="Contoh: 12345678 atau 081234567890" />
+      <input type="text" id="uidInput" placeholder="Contoh: 12345678 atau 088123456789" />
 
       <label for="zoneInput">Server / Zona (Opsional)</label>
       <input type="text" id="zoneInput" placeholder="Contoh: 2458 atau Indonesia" />
@@ -152,10 +164,11 @@ cat << 'EOF' > index.html
       </div>
 
       <div class="sum">
-        <div><span>Item</span><span id="sItem">70 Diamonds FF</span></div>
-        <div><span>Harga Normal</span><span id="sPrice">Rp 10.000</span></div>
+        <div><span>Item</span><span id="sItem">-</span></div>
+        <div><span>Harga Pokok</span><span id="sBase">Rp 0</span></div>
+        <div><span>Biaya Admin</span><span id="sAdmin">Rp 0</span></div>
         <div><span>Diskon Promo</span><span id="sDisc">-Rp 0</span></div>
-        <div class="tot"><span>Total Bayar</span><span id="sTotal">Rp 10.000</span></div>
+        <div class="tot"><span>Total Bayar</span><span id="sTotal">Rp 0</span></div>
       </div>
 
       <button type="button" class="btn-main" onclick="submitOrder()">Lanjutkan Pembayaran</button>
@@ -169,25 +182,88 @@ cat << 'EOF' > index.html
   </div>
 
   <script>
-    let pkg = { name: "70 Diamonds FF", price: 10000 };
+    const pulsaNominals = [
+      { nom: 5000, admin: 2000 },
+      { nom: 10000, admin: 2500 },
+      { nom: 15000, admin: 3000 },
+      { nom: 20000, admin: 3500 },
+      { nom: 25000, admin: 4000 },
+      { nom: 50000, admin: 6500 },
+      { nom: 100000, admin: 11000 },
+      { nom: 150000, admin: 15000 },
+      { nom: 200000, admin: 19000 },
+      { nom: 300000, admin: 27000 },
+      { nom: 500000, admin: 42000 },
+      { nom: 1000000, admin: 75000 }
+    ];
+
+    function makePulsaList(opName) {
+      return pulsaNominals.map((x) => ({
+        name: `Pulsa ${opName} ${x.nom.toLocaleString("id-ID")}`,
+        base: x.nom,
+        admin: x.admin
+      }));
+    }
+
+    const catalogs = {
+      GAME: [
+        { name: "70 Diamonds FF", base: 10000, admin: 1500 },
+        { name: "140 Diamonds FF", base: 20000, admin: 2500 },
+        { name: "86 Diamonds ML", base: 22000, admin: 2500 },
+        { name: "172 Diamonds ML", base: 44000, admin: 4500 }
+      ],
+      PULSA_SMARTFREN: makePulsaList("Smartfren"),
+      PULSA_TRI: makePulsaList("Tri"),
+      PULSA_XL: makePulsaList("XL"),
+      PULSA_TELKOMSEL: makePulsaList("Telkomsel")
+    };
+
+    let curSvc = "GAME";
+    let pkg = catalogs.GAME[0];
     let disc = 0;
     let payMethod = "QRIS Instan";
     const logs = [];
 
     const rp = (n) => "Rp " + Math.max(0, Math.round(n)).toLocaleString("id-ID");
+    const sellPrice = (p) => p.base + p.admin;
 
-    function renderSummary() {
-      const validDisc = Math.min(disc, pkg.price);
-      document.getElementById("sItem").textContent = pkg.name;
-      document.getElementById("sPrice").textContent = rp(pkg.price);
-      document.getElementById("sDisc").textContent = "-" + rp(validDisc);
-      document.getElementById("sTotal").textContent = rp(pkg.price - validDisc);
+    function renderSelect() {
+      const sel = document.getElementById("pkgSelect");
+      sel.innerHTML = "";
+      catalogs[curSvc].forEach((item, idx) => {
+        const opt = document.createElement("option");
+        opt.value = idx;
+        opt.textContent = `${item.name} — ${rp(sellPrice(item))} (Admin ${rp(item.admin)})`;
+        sel.appendChild(opt);
+      });
+      pkg = catalogs[curSvc][0];
+      sel.value = "0";
+      renderSummary();
     }
 
-    function pickPkg(btn) {
-      document.querySelectorAll("#pkgGrid .opt").forEach((el) => el.classList.remove("active"));
+    function renderSummary() {
+      const gross = sellPrice(pkg);
+      const validDisc = Math.min(disc, gross);
+      document.getElementById("sItem").textContent = pkg.name;
+      document.getElementById("sBase").textContent = rp(pkg.base);
+      document.getElementById("sAdmin").textContent = rp(pkg.admin);
+      document.getElementById("sDisc").textContent = "-" + rp(validDisc);
+      document.getElementById("sTotal").textContent = rp(gross - validDisc);
+    }
+
+    function pickSvc(btn) {
+      document.querySelectorAll("#svcGrid .opt").forEach((el) => el.classList.remove("active"));
       btn.classList.add("active");
-      pkg = { name: btn.dataset.name, price: Number(btn.dataset.price) };
+      curSvc = btn.dataset.svc;
+      disc = 0;
+      document.getElementById("promoInput").value = "";
+      document.getElementById("msgBox").textContent = "";
+      renderSelect();
+    }
+
+    function pickPkgBySelect() {
+      const idx = Number(document.getElementById("pkgSelect").value) || 0;
+      pkg = catalogs[curSvc][idx] || catalogs[curSvc][0];
       renderSummary();
     }
 
@@ -200,8 +276,9 @@ cat << 'EOF' > index.html
     function applyPromo() {
       const code = document.getElementById("promoInput").value.trim().toUpperCase();
       const msg = document.getElementById("msgBox");
+      const gross = sellPrice(pkg);
       if (code === "NEXUS10") {
-        disc = Math.round(pkg.price * 0.1);
+        disc = Math.round(gross * 0.1);
         msg.textContent = "Promo NEXUS10 aktif (diskon 10%).";
       } else if (code === "HEMAT5RB") {
         disc = 5000;
@@ -221,7 +298,8 @@ cat << 'EOF' > index.html
         msg.textContent = "Isi User ID atau nomor tujuan terlebih dahulu.";
         return;
       }
-      const total = Math.max(0, pkg.price - Math.min(disc, pkg.price));
+      const gross = sellPrice(pkg);
+      const total = Math.max(0, gross - Math.min(disc, gross));
       const tujuan = zone ? `${uid} (${zone})` : uid;
       logs.unshift({ name: pkg.name, tujuan, payMethod, total });
 
@@ -232,7 +310,7 @@ cat << 'EOF' > index.html
       msg.textContent = `Pesanan ${pkg.name} untuk ${tujuan} siap dibayar via ${payMethod}.`;
     }
 
-    renderSummary();
+    renderSelect();
   </script>
 </body>
 </html>
