@@ -3,1653 +3,698 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusTopUp • Anime Cyber Store Top Up</title>
+  <title>NexusTopUp — Anime Cyber Top Up</title>
   <style>
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    :root {
+      --bg: #070b16;
+      --card: #0f172a;
+      --card-2: #162038;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --border: rgba(148, 163, 184, 0.2);
+      --ok: #22c55e;
+      --warn: #f59e0b;
+    }
+
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
-      padding: 16px 14px 44px;
-      background: #060913;
-      color: #e6edf3;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at top, #132142 0%, var(--bg) 55%);
+      color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
-      position: relative;
+      padding: 14px;
     }
 
-    /* Latar belakang anime bergerak */
-    .anime-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      pointer-events: none;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 18% 12%, rgba(99, 102, 241, 0.28), transparent 44%),
-        radial-gradient(circle at 85% 18%, rgba(236, 72, 153, 0.22), transparent 42%),
-        radial-gradient(circle at 50% 90%, rgba(16, 185, 129, 0.18), transparent 46%),
-        #060913;
+    .wrap {
+      max-width: 960px;
+      margin: 0 auto;
     }
-
-    .cyber-grid {
-      position: absolute;
-      inset: -50%;
-      background-image:
-        linear-gradient(rgba(96, 165, 250, 0.09) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(244, 114, 182, 0.09) 1px, transparent 1px);
-      background-size: 38px 38px;
-      transform: perspective(500px) rotateX(55deg);
-      animation: gridScroll 10s linear infinite;
-    }
-
-    @keyframes gridScroll {
-      0% { transform: perspective(500px) rotateX(55deg) translateY(0); }
-      100% { transform: perspective(500px) rotateX(55deg) translateY(38px); }
-    }
-
-    .orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(45px);
-      opacity: 0.45;
-      animation: orbFloat 9s ease-in-out infinite alternate;
-    }
-    .orb-1 { width: 220px; height: 220px; background: #3b82f6; top: -40px; left: -50px; }
-    .orb-2 { width: 240px; height: 240px; background: #ec4899; top: 18%; right: -70px; animation-delay: -3s; }
-    .orb-3 { width: 200px; height: 200px; background: #10b981; bottom: 5%; left: 15%; animation-delay: -5s; }
-
-    @keyframes orbFloat {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(24px, 32px) scale(1.15); }
-    }
-
-    .petal {
-      position: absolute;
-      top: -20px;
-      border-radius: 70% 0 70% 0;
-      background: linear-gradient(135deg, #f9a8d4, #f472b6);
-      box-shadow: 0 0 10px rgba(244, 114, 182, 0.65);
-      opacity: 0.85;
-      animation: petalFall linear infinite;
-    }
-
-    @keyframes petalFall {
-      0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 0; }
-      15% { opacity: 0.9; }
-      85% { opacity: 0.8; }
-      100% { transform: translateY(108vh) translateX(65px) rotate(360deg); opacity: 0; }
-    }
-
-    .container { max-width: 560px; margin: 0 auto; position: relative; z-index: 2; }
 
     .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: rgba(13, 20, 35, 0.86);
-      backdrop-filter: blur(12px);
-      border: 1px solid rgba(147, 197, 253, 0.22);
-      margin-bottom: 14px;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
-    }
-    .brand { display: flex; align-items: center; gap: 11px; }
-    .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 13px;
-      background: linear-gradient(135deg, #3b82f6, #ec4899, #10b981);
-      background-size: 200% 200%;
-      animation: gradShift 4s ease infinite;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 15px;
-      color: #fff;
-      box-shadow: 0 0 18px rgba(236, 72, 153, 0.45);
-    }
-    @keyframes gradShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
-    }
-    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: -0.2px; }
-    .brand-sub { font-size: 11.5px; color: #a5b4fc; margin-top: 1px; }
-    .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-    .saldo-pill {
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.4);
-      color: #6ee7b7;
-      padding: 7px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
-    }
-
-    /* Hero Beranda Anime Bergerak */
-    .hero-card {
-      position: relative;
-      overflow: hidden;
-      background: linear-gradient(145deg, rgba(24, 33, 62, 0.92), rgba(14, 19, 36, 0.95));
-      border: 1px solid rgba(244, 114, 182, 0.34);
-      border-radius: 20px;
-      padding: 18px;
-      margin-bottom: 14px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45), 0 0 24px rgba(99, 102, 241, 0.18);
-    }
-
-    .hero-scanline {
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(180deg, transparent 0%, rgba(147, 197, 253, 0.08) 50%, transparent 100%);
-      height: 45%;
-      animation: scanMove 4.5s linear infinite;
-      pointer-events: none;
-    }
-    @keyframes scanMove {
-      0% { transform: translateY(-100%); }
-      100% { transform: translateY(260%); }
-    }
-
-    .hero-top-flex {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-    }
-    .hero-text-col { flex: 1; min-width: 0; }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: #f9a8d4;
-      background: rgba(236, 72, 153, 0.18);
-      border: 1px solid rgba(244, 114, 182, 0.38);
-      padding: 4px 10px;
-      border-radius: 999px;
-      margin-bottom: 9px;
-      animation: badgePulse 2.4s ease-in-out infinite;
-    }
-    @keyframes badgePulse {
-      0%, 100% { box-shadow: 0 0 0 rgba(236, 72, 153, 0); }
-      50% { box-shadow: 0 0 14px rgba(236, 72, 153, 0.45); }
-    }
-
-    .hero-title {
-      margin: 0 0 6px;
-      font-size: 19px;
-      font-weight: 800;
-      letter-spacing: -0.3px;
-      line-height: 1.25;
-      background: linear-gradient(90deg, #ffffff, #93c5fd, #f9a8d4, #ffffff);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: textShimmer 5s linear infinite;
-    }
-    @keyframes textShimmer {
-      0% { background-position: 0% center; }
-      100% { background-position: 220% center; }
-    }
-
-    .hero-desc {
-      margin: 0 0 12px;
-      font-size: 12.2px;
-      color: #cbd5e1;
-      line-height: 1.5;
-    }
-
-    .anime-mascot-wrap {
-      width: 116px;
-      flex-shrink: 0;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      animation: mascotHover 3.2s ease-in-out infinite;
-    }
-    @keyframes mascotHover {
-      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-      50% { transform: translateY(-8px) rotate(1.5deg); }
-    }
-    .aura-ring { transform-origin: 60px 62px; animation: spinSlow 10s linear infinite; }
-    .crystal-gem { transform-origin: 96px 26px; animation: gemBounce 2s ease-in-out infinite; }
-    .scarf-wave { transform-origin: 60px 88px; animation: scarfSway 2.4s ease-in-out infinite alternate; }
-    .eye-blink { transform-origin: center; animation: blinkAnim 4.5s infinite; }
-    @keyframes spinSlow { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-    @keyframes gemBounce { 0%, 100% { transform: translateY(0) scale(1); } 50% { transform: translateY(-5px) scale(1.1); } }
-    @keyframes scarfSway { 0% { transform: skewX(-4deg); } 100% { transform: skewX(5deg); } }
-    @keyframes blinkAnim { 0%, 46%, 50%, 100% { transform: scaleY(1); } 48% { transform: scaleY(0.15); } }
-
-    .ticker-wrap {
-      overflow: hidden;
-      border-radius: 10px;
-      background: rgba(8, 13, 24, 0.78);
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      padding: 6px 0;
-      margin-bottom: 12px;
-      white-space: nowrap;
-    }
-    .ticker-move {
-      display: inline-block;
-      padding-left: 100%;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: #93c5fd;
-      animation: marqueeRun 16s linear infinite;
-    }
-    @keyframes marqueeRun {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
-
-    .hero-stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-    .stat-box {
-      background: rgba(8, 14, 24, 0.76);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 12px;
-      padding: 9px 10px;
-    }
-    .stat-label { font-size: 10.5px; color: #94a3b8; display: block; }
-    .stat-val { font-size: 12px; font-weight: 700; color: #f1f5f9; margin-top: 2px; display: block; }
-
-    /* Grid Button Layanan Gaya Ikon + Label Seperti Gambar */
-    .service-group-label {
-      font-size: 12px;
-      font-weight: 700;
-      color: #93c5fd;
-      margin: 12px 0 8px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .service-group-label:first-of-type { margin-top: 2px; }
-
-    .icon-grid-4 {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-    }
-
-    .tile-btn {
-      position: relative;
-      background: rgba(12, 20, 33, 0.9);
-      border: 1px solid rgba(148, 163, 184, 0.16);
-      border-radius: 13px;
-      padding: 11px 6px 9px;
-      color: #e2e8f0;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 7px;
-      text-align: center;
-      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-    .tile-btn:active { transform: scale(0.96); }
-    .tile-btn.active {
-      background: linear-gradient(155deg, rgba(37, 99, 235, 0.28), rgba(236, 72, 153, 0.14));
-      border-color: #60a5fa;
-      box-shadow: 0 0 14px rgba(59, 130, 246, 0.25);
-    }
-
-    .tile-badge {
-      position: absolute;
-      top: -6px;
-      right: 4px;
-      font-size: 8.5px;
-      font-weight: 800;
-      padding: 2px 5px;
-      border-radius: 6px;
-      letter-spacing: 0.3px;
-      color: #fff;
-      background: linear-gradient(135deg, #f59e0b, #ec4899);
-    }
-    .tile-badge.new {
-      background: linear-gradient(135deg, #ef4444, #f97316);
-    }
-
-    .tile-icon {
-      width: 36px;
-      height: 36px;
-      border-radius: 11px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 16px;
-      font-weight: 800;
-      color: #fff;
-      background: linear-gradient(135deg, #2563eb, #38bdf8);
-      box-shadow: 0 5px 12px rgba(37, 99, 235, 0.28);
-    }
-    .tile-icon.pink { background: linear-gradient(135deg, #ec4899, #f43f5e); box-shadow: 0 5px 12px rgba(236, 72, 153, 0.28); }
-    .tile-icon.green { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 5px 12px rgba(16, 185, 129, 0.28); }
-    .tile-icon.purple { background: linear-gradient(135deg, #6366f1, #8b5cf6); box-shadow: 0 5px 12px rgba(99, 102, 241, 0.28); }
-    .tile-icon.amber { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 5px 12px rgba(245, 158, 11, 0.28); }
-
-    .tile-label {
-      font-size: 10.8px;
-      font-weight: 600;
-      line-height: 1.25;
-      color: #e2e8f0;
-      word-break: break-word;
-    }
-
-    .card {
-      background: rgba(15, 23, 36, 0.9);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(148, 163, 184, 0.15);
+      background: var(--card);
+      border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 14px;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
+      padding: 12px 16px;
     }
-    .section-title {
+
+    .brand {
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 12px;
-      font-weight: 700;
-      font-size: 15px;
-      color: #f8fafc;
-    }
-    .btn-group-inline { display: flex; gap: 6px; flex-wrap: wrap; }
-    .btn-outline {
-      background: #142032;
-      color: #cbd5e1;
-      border: 1px solid #2b3f5c;
-      padding: 6px 11px;
-      border-radius: 9px;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-topup-saldo {
-      background: linear-gradient(135deg, #3b82f6, #ec4899);
-      color: #fff;
-      border: none;
-      padding: 9px 13px;
-      border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
-      box-shadow: 0 6px 16px rgba(236, 72, 153, 0.3);
-    }
-    .saldo-box {
-      background: linear-gradient(145deg, #0c1420, #111c2d);
-      border: 1px solid rgba(96, 165, 250, 0.22);
-      border-radius: 12px;
-      padding: 13px;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .saldo-amount { font-size: 21px; font-weight: 800; color: #f8fafc; margin: 3px 0; }
-    .saldo-meta { font-size: 11.5px; color: #94a3b8; line-height: 1.45; }
-    .sub-label { font-size: 12px; color: #cbd5e1; margin: 12px 0 6px; display: block; font-weight: 600; }
-    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-    .choice-btn {
-      background: #121d2d;
-      border: 1px solid #263852;
-      color: #e2e8f0;
-      padding: 11px 10px;
+
+    .logo {
+      width: 38px;
+      height: 38px;
       border-radius: 10px;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: left;
-    }
-    .choice-btn.center { text-align: center; }
-    .choice-btn.active {
-      background: linear-gradient(145deg, rgba(59, 130, 246, 0.28), rgba(236, 72, 153, 0.16));
-      border-color: #60a5fa;
-      color: #bfdbfe;
-    }
-    .choice-sub { display: block; font-size: 11px; color: #94a3b8; margin-top: 3px; font-weight: 400; }
-    select, input[type="text"], input[type="number"], input[type="password"] {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 10px;
-      border: 1px solid #263852;
-      background: #0b121c;
-      color: #f8fafc;
-      font-size: 13px;
-    }
-    .btn-primary {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px;
-      border: none;
-      border-radius: 11px;
-      background: linear-gradient(135deg, #22c55e, #10b981);
-      color: #04130a;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
       font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(16, 185, 129, 0.28);
+      color: #041024;
     }
-    .status-note { margin-top: 10px; font-size: 12px; color: #facc15; line-height: 1.5; }
-    .topup-panel, .account-panel, .pricelist-panel {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border: 1px solid rgba(96, 165, 250, 0.26);
-      border-radius: 12px;
-      background: #0b121c;
-    }
-    .payment-box {
-      display: none;
-      margin-top: 12px;
-      padding: 14px;
-      border: 1px solid #2c4360;
-      border-radius: 11px;
-      background: #090f18;
-    }
-    .payment-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 8px; }
-    .nominal-highlight {
-      margin: 10px 0;
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: #112034;
-      border: 1px solid #294566;
+
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--muted); }
+
+    .top-right {
       display: flex;
-      justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
-    .btn-copy {
-      background: #1b3456;
-      color: #93c5fd;
-      border: 1px solid #3b82f6;
-      padding: 6px 10px;
-      border-radius: 7px;
+
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    #nx-user-bar {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+    }
+
+    .nx-badge-id {
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #7dd3fc;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-weight: 700;
+    }
+
+    .btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 7px 12px;
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
     }
-    .btn-link-pg {
-      display: inline-block;
-      margin-top: 8px;
-      padding: 8px 12px;
-      border-radius: 8px;
-      background: #2563eb;
-      color: #fff;
-      text-decoration: none;
-      font-size: 12px;
-      font-weight: 700;
-    }
-    .check-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 10px; font-size: 12px; color: #cbd5e1; }
-    .check-row input[type="checkbox"] { width: auto; margin-top: 2px; }
-    .btn-confirm {
-      background: #16a34a;
-      color: #fff;
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #051024;
       border: none;
-      padding: 10px 14px;
-      border-radius: 9px;
-      font-weight: 700;
-      cursor: pointer;
-      margin-top: 10px;
-      margin-right: 6px;
     }
-    .tagihan-item {
-      padding: 10px 12px;
-      border: 1px solid #223349;
-      border-radius: 10px;
-      background: #090f18;
-      margin-top: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      font-size: 12px;
-    }
-    .btn-bayar { background: #2563eb; color: #fff; border: none; padding: 6px 10px; border-radius: 7px; cursor: pointer; font-size: 12px; font-weight: 600; }
-    .qris-img { max-width: 210px; width: 100%; border-radius: 10px; background: #fff; padding: 6px; margin-top: 8px; display: block; }
-    .promo-row { display: flex; gap: 8px; }
 
-    .checkout-summary {
+    .hero {
       margin-top: 12px;
-      padding: 12px;
-      border-radius: 11px;
-      background: #0b121c;
-      border: 1px solid #223349;
-      font-size: 12.5px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.14));
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
     }
-    .price-line {
-      display: flex;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      color: #94a3b8;
-    }
-    .price-line.total {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed #293c54;
-      color: #f8fafc;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      color: #94a3b8;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid rgba(148, 163, 184, 0.14);
-    }
-    .summary-val { color: #f8fafc; font-weight: 700; }
 
-    .price-table-wrap { overflow-x: auto; margin-top: 8px; }
-    table.price-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-    table.price-table th, table.price-table td {
-      padding: 8px 6px;
-      border-bottom: 1px solid #1e2d42;
-      text-align: left;
-    }
-    table.price-table th { color: #93c5fd; font-weight: 700; }
-    .badge-info {
+    .hero-tag {
       display: inline-block;
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: #94a3b8;
+      font-size: 11px;
+      font-weight: 700;
+      color: #7dd3fc;
+      background: rgba(14, 165, 233, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
 
-    .back-top-btn {
-      display: block;
-      margin: 14px auto 0;
-      background: rgba(37, 99, 235, 0.22);
-      border: 1px solid rgba(96, 165, 250, 0.35);
-      color: #93c5fd;
-      padding: 8px 16px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 700;
+    .hero h1 { margin: 0 0 6px 0; font-size: 21px; }
+    .hero p { margin: 0; color: var(--muted); font-size: 13px; }
+
+    .card {
+      margin-top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .card-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .service-btn {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      color: var(--text);
       cursor: pointer;
+    }
+
+    .service-btn.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+
+    .service-code {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 7px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #7dd3fc;
+      margin-bottom: 6px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #070d1b;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      margin-bottom: 10px;
+    }
+
+    .balance-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .balance-val { font-size: 18px; font-weight: 800; color: #4ade80; }
+
+    .status-box {
+      margin-top: 12px;
+      background: #070d1b;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+    }
+
+    #nx-admin-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.85);
+      z-index: 9999;
+      padding: 14px;
+      overflow-y: auto;
+    }
+
+    #nx-admin-card {
+      max-width: 760px;
+      margin: 24px auto;
+      background: var(--card);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .nx-user-row {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 10px;
     }
   </style>
 </head>
 <body>
-  <div class="anime-bg" aria-hidden="true">
-    <div class="cyber-grid"></div>
-    <div class="orb orb-1"></div>
-    <div class="orb orb-2"></div>
-    <div class="orb orb-3"></div>
-    <div id="sakura-layer"></div>
-  </div>
-
-  <div class="container" id="top-page">
-    <div class="topbar">
+  <div class="wrap">
+    <header class="topbar">
       <div class="brand">
-        <div class="brand-logo">NT</div>
+        <div class="logo">NT</div>
         <div>
           <div class="brand-title">NexusTopUp</div>
           <div class="brand-sub">Anime Cyber Top Up • Game • Pulsa • E-Wallet</div>
         </div>
       </div>
-      <div class="topbar-right">
-        <button type="button" class="btn-outline" id="btn-buka-akun">Akun</button>
-        <div class="saldo-pill" id="header-saldo-pill">Saldo • Rp 0</div>
+      <div class="top-right">
+        <span class="pill" id="header-user-pill">Pembeli Umum</span>
+        <span class="pill" id="header-balance-pill">Rp 0</span>
       </div>
-    </div>
+    </header>
 
-    <div class="hero-card">
-      <div class="hero-scanline"></div>
-      <div class="hero-top-flex">
-        <div class="hero-text-col">
-          <div class="hero-badge">✦ ANIME CYBER STORE • LIVE 24 JAM</div>
-          <h1 class="hero-title">Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
-          <p class="hero-desc">Ketuk ikon layanan di bawah untuk memilih paket, lalu bayar via Saldo Akun, QRIS, DANA, atau GoPay.</p>
-        </div>
+    <div id="nx-user-bar"></div>
 
-        <div class="anime-mascot-wrap" aria-hidden="true">
-          <svg width="114" height="118" viewBox="0 0 120 124" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="auraGrad" x1="15" y1="15" x2="105" y2="110" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#60A5FA"/>
-                <stop offset="0.5" stop-color="#F472B6"/>
-                <stop offset="1" stop-color="#34D399"/>
-              </linearGradient>
-              <linearGradient id="hairGrad" x1="35" y1="22" x2="85" y2="75" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#38BDF8"/>
-                <stop offset="1" stop-color="#6366F1"/>
-              </linearGradient>
-              <linearGradient id="coatGrad" x1="30" y1="78" x2="90" y2="118" gradientUnits="userSpaceOnUse">
-                <stop stop-color="#1E293B"/>
-                <stop offset="1" stop-color="#0F172A"/>
-              </linearGradient>
-            </defs>
-            <g class="aura-ring">
-              <circle cx="60" cy="62" r="46" stroke="url(#auraGrad)" stroke-width="2" stroke-dasharray="10 6" opacity="0.85"/>
-              <circle cx="60" cy="62" r="39" stroke="#F472B6" stroke-width="1" stroke-dasharray="4 8" opacity="0.55"/>
-            </g>
-            <g class="crystal-gem">
-              <polygon points="96,14 104,24 96,36 88,24" fill="#38BDF8" stroke="#BAE6FD" stroke-width="1.2"/>
-              <polygon points="96,14 104,24 96,24" fill="#E0F2FE" opacity="0.75"/>
-            </g>
-            <path class="scarf-wave" d="M36 82 C20 86, 16 98, 26 103 C34 106, 44 95, 48 88 Z" fill="#EC4899"/>
-            <path d="M33 114 C35 90, 44 82, 60 82 C76 82, 85 90, 87 114 Z" fill="url(#coatGrad)" stroke="#60A5FA" stroke-width="1.5"/>
-            <path d="M51 82 L60 98 L69 82" stroke="#F472B6" stroke-width="2" fill="none"/>
-            <path d="M32 54 C28 74, 34 86, 40 88 C38 72, 40 60, 44 54 Z" fill="#312E81"/>
-            <path d="M88 54 C92 74, 86 86, 80 88 C82 72, 80 60, 76 54 Z" fill="#312E81"/>
-            <path d="M40 46 C40 34, 80 34, 80 46 C80 63, 71 74, 60 74 C49 74, 40 63, 40 46 Z" fill="#FDE6D8"/>
-            <ellipse cx="47" cy="59" rx="3.5" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
-            <ellipse cx="73" cy="59" rx="3.5" ry="1.8" fill="#FDA4AF" opacity="0.75"/>
-            <g class="eye-blink">
-              <ellipse cx="50" cy="53" rx="3.6" ry="4.5" fill="#1E1B4B"/>
-              <circle cx="49" cy="51.5" r="1.4" fill="#FFFFFF"/>
-              <ellipse cx="70" cy="53" rx="3.6" ry="4.5" fill="#1E1B4B"/>
-              <circle cx="69" cy="51.5" r="1.4" fill="#FFFFFF"/>
-            </g>
-            <path d="M56 64 Q60 68 64 64" stroke="#BE185D" stroke-width="1.8" stroke-linecap="round" fill="none"/>
-            <path d="M34 49 C33 27, 47 19, 60 19 C73 19, 87 27, 86 49 C82 40, 77 36, 72 44 C68 35, 63 35, 60 45 C56 35, 51 35, 47 44 C43 36, 38 40, 34 49 Z" fill="url(#hairGrad)"/>
-            <path d="M34 48 C34 28, 86 28, 86 48" stroke="#F472B6" stroke-width="3" fill="none"/>
-            <rect x="29" y="44" width="7" height="14" rx="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
-            <rect x="84" y="44" width="7" height="14" rx="3.5" fill="#38BDF8" stroke="#0F172A" stroke-width="1.2"/>
-          </svg>
-        </div>
+    <section class="hero">
+      <div class="hero-tag">ANIME CYBER STORE • LIVE 24 JAM</div>
+      <h1>Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
+      <p>Pilih layanan di bawah untuk memilih paket, lalu lanjutkan pembayaran sesuai metode yang tersedia.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Semua Layanan</h2>
+        <span class="muted">Pilih layanan untuk mengisi paket</span>
       </div>
-
-      <div class="ticker-wrap">
-        <div class="ticker-move">
-          ⚡ PROMO AKTIF: HEMAT5RB (Potongan Rp 5.000) • NEXUS10 (Diskon 10%) • TOPUP2K (Potongan Rp 2.000) • Ketuk tombol layanan di bawah untuk langsung pilih paket ⚡
-        </div>
-      </div>
-
-      <div class="hero-stats">
-        <div class="stat-box">
-          <span class="stat-label">Deposit</span>
-          <span class="stat-val">1 rb – 1 jt</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Pembayaran</span>
-          <span class="stat-val">QRIS • E-Wallet</span>
-        </div>
-        <div class="stat-box">
-          <span class="stat-label">Layanan</span>
-          <span class="stat-val">12+ Item</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Menu Grid Tombol Layanan Gaya Ikon + Label -->
-    <div class="card">
-      <div class="section-title">
-        <span>Semua Layanan</span>
-        <span style="font-size:11.5px;color:#94a3b8;font-weight:500;">Ketuk ikon untuk pilih paket</span>
-      </div>
-
-      <div class="service-group-label">
-        <span>Voucher Games &amp; Google Play</span>
-      </div>
-      <div class="icon-grid-4">
-        <button type="button" class="tile-btn active" data-layanan="GAME" data-keyword="FF">
-          <span class="tile-badge new">HOT</span>
-          <span class="tile-icon pink">FF</span>
-          <span class="tile-label">Voucher Free Fire</span>
+      <div class="grid-4" id="service-list">
+        <button type="button" class="service-btn active" data-service="Voucher Free Fire" data-cat="Game Populer">
+          <div class="service-code">FF</div>
+          <div><strong>Voucher Free Fire</strong></div>
+          <div class="muted">Diamond &amp; Membership</div>
         </button>
-        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="ML">
-          <span class="tile-icon">ML</span>
-          <span class="tile-label">Voucher MLBB</span>
+        <button type="button" class="service-btn" data-service="Voucher MLBB" data-cat="Game Populer">
+          <div class="service-code">ML</div>
+          <div><strong>Voucher MLBB</strong></div>
+          <div class="muted">Diamonds &amp; WDP</div>
         </button>
-        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="PUBG">
-          <span class="tile-icon amber">UC</span>
-          <span class="tile-label">Voucher PUBGM</span>
+        <button type="button" class="service-btn" data-service="Pulsa All Op" data-cat="Pulsa &amp; Paket Data">
+          <div class="service-code">PULSA</div>
+          <div><strong>Pulsa All Op</strong></div>
+          <div class="muted">Telkomsel, XL, Tri, Smartfren</div>
         </button>
-        <button type="button" class="tile-btn" data-layanan="GAME" data-keyword="GI">
-          <span class="tile-icon purple">GI</span>
-          <span class="tile-label">Genshin Impact</span>
-        </button>
-        <button type="button" class="tile-btn" data-layanan="GPLAY" data-keyword="">
-          <span class="tile-badge">PROMO</span>
-          <span class="tile-icon green">▶</span>
-          <span class="tile-label">Google Play</span>
+        <button type="button" class="service-btn" data-service="Saldo E-Wallet" data-cat="Saldo E-Wallet">
+          <div class="service-code">EWALLET</div>
+          <div><strong>Saldo E-Wallet</strong></div>
+          <div class="muted">DANA, GoPay, OVO, ShopeePay</div>
         </button>
       </div>
+    </section>
 
-      <div class="service-group-label">
-        <span>Pulsa, Data &amp; Saldo E-Wallet</span>
-      </div>
-      <div class="icon-grid-4">
-        <button type="button" class="tile-btn" data-layanan="PULSA" data-keyword="Pulsa">
-          <span class="tile-icon">☎</span>
-          <span class="tile-label">Pulsa All Op</span>
-        </button>
-        <button type="button" class="tile-btn" data-layanan="PULSA" data-keyword="Paket Data">
-          <span class="tile-badge">PROMO</span>
-          <span class="tile-icon purple">📶</span>
-          <span class="tile-label">Paket Data</span>
-        </button>
-        <button type="button" class="tile-btn" data-layanan="EWALLET" data-keyword="">
-          <span class="tile-icon green">👛</span>
-          <span class="tile-label">Saldo E-Wallet</span>
-        </button>
-        <button type="button" class="tile-btn" id="btn-tile-topup-saldo">
-          <span class="tile-badge new">BARU</span>
-          <span class="tile-icon pink">+</span>
-          <span class="tile-label">Top Up Saldo</span>
-        </button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">
-        <span>Data Pembeli &amp; Saldo</span>
-        <div class="btn-group-inline">
-          <button type="button" class="btn-outline" id="btn-toggle-pricelist">Daftar Harga</button>
-          <button type="button" class="btn-outline" id="btn-reset-data">Reset</button>
-        </div>
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Data Pembeli &amp; Saldo</h2>
+        <span class="muted" id="web-id-sublabel">ID: -</span>
       </div>
 
-      <span class="sub-label" style="margin-top:0;">Nama / Kontak Pembeli</span>
-      <input type="text" id="input-nama-pembeli" placeholder="Contoh: Raka / 0812xxxxxx" />
+      <label for="buyer-name">Nama / Kontak Pembeli</label>
+      <input id="buyer-name" type="text" placeholder="Contoh: Raka / 0812xxxxxxxx" />
 
-      <div class="account-panel" id="panel-akun">
-        <div class="payment-header">
-          <strong>Akun Pembeli NexusTopUp</strong>
-          <button type="button" class="btn-outline" id="btn-tutup-akun">Tutup</button>
-        </div>
-        <div id="info-status-akun" class="saldo-meta" style="margin-bottom:8px;">Belum login akun. Data saldo dan riwayat tetap tersimpan di perangkat ini.</div>
-        <span class="sub-label" style="margin-top:4px;">Username / No. HP Akun</span>
-        <input type="text" id="input-akun-user" placeholder="Contoh: renza_user atau 0881xxxxxx" />
-        <span class="sub-label">PIN / Sandi Singkat (Opsional)</span>
-        <input type="password" id="input-akun-pin" placeholder="Masukkan PIN / sandi" />
-        <div class="btn-group-inline" style="margin-top:10px;">
-          <button type="button" class="btn-copy" id="btn-simpan-akun">Masuk / Simpan Akun</button>
-          <button type="button" class="btn-outline" id="btn-keluar-akun">Keluar Akun</button>
-        </div>
-      </div>
-
-      <div class="pricelist-panel" id="panel-pricelist">
-        <div class="payment-header">
-          <strong>Daftar Harga Kategori Aktif</strong>
-          <button type="button" class="btn-outline" id="btn-tutup-pricelist">Tutup</button>
-        </div>
-        <div class="price-table-wrap">
-          <table class="price-table">
-            <thead>
-              <tr>
-                <th>Paket</th>
-                <th>Total Harga</th>
-              </tr>
-            </thead>
-            <tbody id="tbody-pricelist"></tbody>
-          </table>
-        </div>
-        <div class="badge-info">Harga sudah termasuk biaya admin paket. Kode promo: <strong>HEMAT5RB</strong> (min. Rp 15.000), <strong>NEXUS10</strong> (diskon 10%, maks. Rp 10.000), atau <strong>TOPUP2K</strong> (potongan Rp 2.000).</div>
-      </div>
-
-      <div style="height:10px;"></div>
-
-      <div class="saldo-box">
+      <div class="balance-box">
         <div>
-          <div class="saldo-meta">Saldo Akun Pembeli</div>
-          <div class="saldo-amount" id="tampilan-saldo-utama">Rp 0</div>
-          <div class="saldo-meta" id="label-info-pembeli">Pembeli Umum • Bayar ke: 0881012557765 (Adul)</div>
+          <div class="muted">Saldo Akun Web</div>
+          <div class="balance-val" id="card-balance-val">Rp 0</div>
         </div>
-        <button type="button" class="btn-topup-saldo" id="btn-buka-topup-saldo">+ Top Up Saldo</button>
+        <button type="button" class="btn btn-primary" id="topup-saldo-btn">+ Top Up Saldo</button>
       </div>
+    </section>
 
-      <div class="topup-panel" id="panel-topup-saldo">
-        <div class="payment-header">
-          <strong>Top Up Saldo Pembeli</strong>
-          <button type="button" class="btn-outline" id="btn-tutup-topup-saldo">Tutup</button>
-        </div>
+    <section class="card">
+      <h2 class="card-title" style="margin-bottom:12px;">1. Pilih Layanan &amp; Nominal</h2>
 
-        <span class="sub-label">Pilih Nominal Top Up Saldo</span>
-        <div class="grid-3">
-          <button type="button" class="choice-btn center nominal-preset active" data-nominal="1000">Rp 1.000</button>
-          <button type="button" class="choice-btn center nominal-preset" data-nominal="100000">Rp 100.000</button>
-          <button type="button" class="choice-btn center nominal-preset" data-nominal="1000000">Rp 1.000.000</button>
-        </div>
+      <label for="selected-service-input">Layanan Terpilih</label>
+      <input id="selected-service-input" type="text" value="Voucher Free Fire" readonly />
 
-        <span class="sub-label">Atau Ketik Nominal (Min. Rp 1.000 - Maks. Rp 1.000.000)</span>
-        <input type="number" id="input-nominal-topup" min="1000" max="1000000" step="500" value="1000" />
+      <label for="package-select">Pilih Nominal / Paket</label>
+      <select id="package-select">
+        <option value="70 Diamonds FF|10000">70 Diamonds FF — Rp 10.000</option>
+        <option value="140 Diamonds FF|20000">140 Diamonds FF — Rp 20.000</option>
+        <option value="Saldo E-Wallet Rp 10.000|11000">Saldo E-Wallet Rp 10.000 — Rp 11.000</option>
+        <option value="Saldo E-Wallet Rp 25.000|26000">Saldo E-Wallet Rp 25.000 — Rp 26.000</option>
+      </select>
 
-        <span class="sub-label">Metode Top Up Saldo</span>
-        <div class="grid-3">
-          <button type="button" class="choice-btn center metode-btn active" data-metode="QRIS">QRIS</button>
-          <button type="button" class="choice-btn center metode-btn" data-metode="DANA">DANA</button>
-          <button type="button" class="choice-btn center metode-btn" data-metode="GoPay">GoPay</button>
-        </div>
+      <label for="target-input">2. Masukkan User ID Game atau Nomor HP Tujuan</label>
+      <input id="target-input" type="text" placeholder="Masukkan User ID Game atau Nomor HP tujuan" />
 
-        <button type="button" class="btn-primary" id="btn-buat-tagihan">Buat Tagihan Top Up Saldo</button>
-        <div class="status-note" id="status-topup-info">Buat tagihan dulu, bayar sesuai harga tertera, lalu centang &amp; konfirmasi agar saldo bertambah.</div>
+      <label for="zone-input">Server / Zona (Opsional)</label>
+      <input id="zone-input" type="text" placeholder="Contoh: 2458" />
 
-        <div class="payment-box" id="payment-instruction-box">
-          <div class="payment-header">
-            <strong>Instruksi Pembayaran Saldo</strong>
-            <button type="button" class="btn-outline" onclick="tutupInstruksi()">Tutup</button>
-          </div>
-          <div id="payment-instruction-content" style="font-size: 13px; line-height: 1.6;"></div>
+      <label for="method-select">3. Metode Pembayaran</label>
+      <select id="method-select">
+        <option value="QRIS">QRIS</option>
+        <option value="GOPAY">GoPay</option>
+        <option value="DANA">DANA</option>
+        <option value="SALDO_AKUN">Saldo Akun Web</option>
+      </select>
 
-          <label class="check-row" id="row-cek-sesuai">
-            <input type="checkbox" id="cek-nominal-sesuai" />
-            <span id="teks-cek-sesuai">Saya sudah membayar sesuai nominal yang tertera.</span>
-          </label>
+      <button type="button" class="btn btn-primary" id="checkout-btn" style="width:100%;padding:11px;font-size:13px;">
+        Buat Pesanan Sekarang
+      </button>
 
-          <button type="button" class="btn-confirm" id="btn-konfirmasi-bayar">Saya Sudah Bayar (Konfirmasi)</button>
-        </div>
+      <div class="status-box" id="order-status-box">Menunggu pesanan dibuat...</div>
+    </section>
+  </div>
 
-        <div id="daftar-tagihan-box"></div>
+  <!-- MODAL PANEL PENYEDIA WEB -->
+  <div id="nx-admin-modal">
+    <div id="nx-admin-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <strong style="font-size:16px;">Panel Penyedia Web — Kelola Akun Pengguna</strong>
+        <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
-    </div>
-
-    <div class="card" id="card-checkout">
-      <div class="section-title">
-        <span>1. Pilih Layanan &amp; Nominal</span>
+      <p class="muted" style="margin:8px 0;">
+        Masukkan PIN Penyedia Web (sesuai <code>ADMIN_PIN</code> di <code>.env</code> backend, default <code>123456</code>) untuk mengatur saldo, nama, dan status akun pengguna.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+        <input id="nx-admin-pin-input" type="password" placeholder="Masukkan PIN Penyedia Web" style="flex:1;min-width:170px;margin-bottom:0;" />
+        <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
       </div>
-
-      <div class="grid-2">
-        <button type="button" class="choice-btn layanan-btn active" data-layanan="GAME">
-          Game Populer
-          <span class="choice-sub">FF • ML • GI • PUBG</span>
-        </button>
-        <button type="button" class="choice-btn layanan-btn" data-layanan="GPLAY">
-          Google Play
-          <span class="choice-sub">5.000 - 1.000.000</span>
-        </button>
-        <button type="button" class="choice-btn layanan-btn" data-layanan="PULSA">
-          Pulsa &amp; Paket Data
-          <span class="choice-sub">Smartfren • Tri • AXIS • XL • Tsel</span>
-        </button>
-        <button type="button" class="choice-btn layanan-btn" data-layanan="EWALLET">
-          Saldo E-Wallet
-          <span class="choice-sub">DANA • GoPay • OVO • SPay • LinkAja</span>
-        </button>
-      </div>
-
-      <span class="sub-label">Pilih Nominal / Paket</span>
-      <select id="select-paket"></select>
-
-      <span class="sub-label">2. Lengkapi Tujuan &amp; Keamanan</span>
-      <input type="text" id="input-user-id" placeholder="Masukkan User ID Game atau Nomor HP tujuan" />
-      <div style="height: 8px;"></div>
-      <input type="text" id="input-server-id" placeholder="Server / Zona (Opsional) - Contoh: 2458" />
-
-      <label class="check-row">
-        <input type="checkbox" id="cek-tujuan" />
-        <span>Saya sudah memeriksa nomor/ID tujuan dan status akun agar tidak salah kirim.</span>
-      </label>
-
-      <span class="sub-label">3. Promo &amp; Metode Pembayaran Pesanan</span>
-      <div class="promo-row">
-        <input type="text" id="input-kode-promo" placeholder="Kode promo (HEMAT5RB, NEXUS10, TOPUP2K)" />
-        <button type="button" class="btn-outline" id="btn-pakai-promo">Pakai</button>
-      </div>
-
-      <span class="sub-label">Pilih Pembayaran Pesanan</span>
-      <div class="grid-2">
-        <button type="button" class="choice-btn bayar-order-btn active" data-bayar="SALDO">
-          Saldo Akun
-          <span class="choice-sub" id="sub-saldo-bayar">Saldo: Rp 0</span>
-        </button>
-        <button type="button" class="choice-btn bayar-order-btn" data-bayar="QRIS">
-          QRIS
-          <span class="choice-sub">Scan QR • Bayar sesuai total</span>
-        </button>
-        <button type="button" class="choice-btn bayar-order-btn" data-bayar="DANA">
-          DANA
-          <span class="choice-sub">0881012557765 • a.n Adul</span>
-        </button>
-        <button type="button" class="choice-btn bayar-order-btn" data-bayar="GoPay">
-          GoPay
-          <span class="choice-sub">0881012557765 • a.n Adul</span>
-        </button>
-      </div>
-
-      <div class="checkout-summary">
-        <div class="price-line">
-          <span>Produk Dipilih</span>
-          <span id="ringkas-nama-produk">-</span>
-        </div>
-        <div class="price-line">
-          <span>Harga Produk + Admin</span>
-          <span id="ringkas-harga-awal">Rp 0</span>
-        </div>
-        <div class="price-line">
-          <span>Diskon Promo</span>
-          <span style="color:#4ade80;" id="ringkas-diskon">- Rp 0</span>
-        </div>
-        <div class="price-line total">
-          <span>Total Pembayaran</span>
-          <span style="color:#4ade80;" id="ringkas-total-bayar">Rp 0</span>
-        </div>
-      </div>
-
-      <button type="button" class="btn-primary" id="btn-beli-sekarang">Beli Sekarang</button>
-      <div class="status-note" id="status-order-info">Isi nama pembeli &amp; tujuan, pilih paket, lalu klik Beli Sekarang.</div>
-
-      <div class="payment-box" id="order-invoice-box">
-        <div class="payment-header">
-          <strong>Invoice &amp; Status Pesanan</strong>
-          <button type="button" class="btn-outline" onclick="tutupInvoice()">Tutup</button>
-        </div>
-        <div id="order-invoice-content" style="font-size: 13px; line-height: 1.6;"></div>
-        <div style="margin-top:10px;">
-          <button type="button" class="btn-confirm" id="btn-konfirmasi-order">Konfirmasi Pembayaran Pesanan</button>
-          <button type="button" class="btn-copy" id="btn-salin-invoice">Salin Detail Pesanan</button>
-        </div>
-      </div>
-
-      <div class="summary-row">
-        <span>Pembeli: <span class="summary-val" id="summary-nama-pembeli">Pembeli Umum</span></span>
-        <span>Saldo: <span class="summary-val" id="summary-saldo-tersedia">Rp 0</span></span>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="section-title">
-        <span>Riwayat Pembelian</span>
-      </div>
-      <div id="daftar-pesanan-box" style="font-size:12px;color:#94a3b8;">Belum ada transaksi pembelian.</div>
-      <button type="button" class="back-top-btn" onclick="document.getElementById('top-page').scrollIntoView({ behavior: 'smooth' })">↑ KEMBALI KE ATAS</button>
+      <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
+      <div id="nx-admin-users-list"></div>
     </div>
   </div>
 
   <script>
-    (function buatPartikelAnime() {
-      const layer = document.getElementById("sakura-layer");
-      if (!layer) return;
-      const total = 16;
-      for (let i = 0; i < total; i++) {
-        const el = document.createElement("span");
-        el.className = "petal";
-        const size = 7 + (i % 6) * 2;
-        el.style.width = size + "px";
-        el.style.height = (size * 0.72) + "px";
-        el.style.left = ((i * 6.4) % 98) + "%";
-        el.style.animationDuration = (7 + (i % 5) * 1.6) + "s";
-        el.style.animationDelay = -(i * 0.85) + "s";
-        if (i % 3 === 0) {
-          el.style.background = "linear-gradient(135deg, #93c5fd, #38bdf8)";
-          el.style.boxShadow = "0 0 10px rgba(56, 189, 248, 0.7)";
-        }
-        layer.appendChild(el);
+    // Isi URL tunnel backend aktif kamu di bawah jika ingin sinkronisasi ke server.js
+    window.NEXUS_API_BASE = window.NEXUS_API_BASE || "";
+
+    (function () {
+      const STORAGE_KEY = "nexus_web_account_v1";
+
+      function makeLocalWebId() {
+        const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+        let out = "NXU-";
+        for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
+        return out;
       }
-    })();
 
-    const API_BASE_URL = "http://127.0.0.1:3000";
-
-    const DATA_PEMBAYARAN = {
-      qrisImage: "qris-renzza.jpg",
-      danaNumber: "0881012557765",
-      gopayNumber: "0881012557765",
-      atasNama: "Adul"
-    };
-
-    const PAKET_LAYANAN = {
-      GAME: [
-        { nama: "70 Diamonds FF", label: "70 Diamonds FF • Rp 11.000 (Admin Rp 1.000)", harga: 12000 },
-        { nama: "140 Diamonds FF", label: "140 Diamonds FF • Rp 21.500 (Admin Rp 1.500)", harga: 23000 },
-        { nama: "355 Diamonds FF", label: "355 Diamonds FF • Rp 52.000 (Admin Rp 2.000)", harga: 54000 },
-        { nama: "720 Diamonds FF", label: "720 Diamonds FF • Rp 104.000 (Admin Rp 3.000)", harga: 107000 },
-        { nama: "86 Diamonds ML", label: "86 Diamonds ML • Rp 23.500 (Admin Rp 1.500)", harga: 25000 },
-        { nama: "172 Diamonds ML", label: "172 Diamonds ML • Rp 46.500 (Admin Rp 2.500)", harga: 49000 },
-        { nama: "257 Diamonds ML", label: "257 Diamonds ML • Rp 69.000 (Admin Rp 2.500)", harga: 71500 },
-        { nama: "60 Genesis Crystal GI", label: "60 Genesis Crystal GI • Rp 16.000 (Admin Rp 1.500)", harga: 17500 },
-        { nama: "60 UC PUBG Mobile", label: "60 UC PUBG Mobile • Rp 15.000 (Admin Rp 1.500)", harga: 16500 }
-      ],
-      GPLAY: [
-        { nama: "Google Play Rp 5.000", label: "Voucher Google Play Rp 5.000 (Admin Rp 1.000)", harga: 6000 },
-        { nama: "Google Play Rp 10.000", label: "Voucher Google Play Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
-        { nama: "Google Play Rp 20.000", label: "Voucher Google Play Rp 20.000 (Admin Rp 1.500)", harga: 21500 },
-        { nama: "Google Play Rp 50.000", label: "Voucher Google Play Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
-        { nama: "Google Play Rp 100.000", label: "Voucher Google Play Rp 100.000 (Admin Rp 2.500)", harga: 102500 },
-        { nama: "Google Play Rp 500.000", label: "Voucher Google Play Rp 500.000 (Admin Rp 5.000)", harga: 505000 }
-      ],
-      PULSA: [
-        { nama: "Pulsa Rp 5.000", label: "Pulsa Reguler Rp 5.000 (Admin Rp 1.000)", harga: 6000 },
-        { nama: "Pulsa Rp 10.000", label: "Pulsa Reguler Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
-        { nama: "Pulsa Rp 25.000", label: "Pulsa Reguler Rp 25.000 (Admin Rp 1.000)", harga: 26000 },
-        { nama: "Pulsa Rp 50.000", label: "Pulsa Reguler Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
-        { nama: "Pulsa Rp 100.000", label: "Pulsa Reguler Rp 100.000 (Admin Rp 2.000)", harga: 102000 },
-        { nama: "Paket Data 3GB", label: "Paket Data Harian 3GB • Rp 12.000 (Admin Rp 1.000)", harga: 13000 },
-        { nama: "Paket Data 15GB", label: "Paket Data Bulanan 15GB • Rp 38.000 (Admin Rp 1.500)", harga: 39500 }
-      ],
-      EWALLET: [
-        { nama: "Saldo E-Wallet Rp 10.000", label: "Saldo E-Wallet Rp 10.000 (Admin Rp 1.000)", harga: 11000 },
-        { nama: "Saldo E-Wallet Rp 20.000", label: "Saldo E-Wallet Rp 20.000 (Admin Rp 1.000)", harga: 21000 },
-        { nama: "Saldo E-Wallet Rp 50.000", label: "Saldo E-Wallet Rp 50.000 (Admin Rp 1.500)", harga: 51500 },
-        { nama: "Saldo E-Wallet Rp 100.000", label: "Saldo E-Wallet Rp 100.000 (Admin Rp 2.000)", harga: 102000 },
-        { nama: "Saldo E-Wallet Rp 250.000", label: "Saldo E-Wallet Rp 250.000 (Admin Rp 3.000)", harga: 253000 }
-      ]
-    };
-
-    const MIN_DEPOSIT = 1000;
-    const MAX_DEPOSIT = 1000000;
-
-    const SALDO_KEY = "nexus_saldo_v1";
-    const TAGIHAN_KEY = "nexus_tagihan_v1";
-    const PESANAN_KEY = "nexus_pesanan_v1";
-    const PEMBELI_KEY = "nexus_pembeli_v1";
-    const AKUN_KEY = "nexus_akun_v1";
-    const RESET_FLAG_KEY = "nexus_riwayat_reset_v1";
-
-    let saldo = 0;
-    let tagihanList = [];
-    let pesananList = [];
-    let namaPembeli = "";
-    let akunLogin = null;
-    let metodeTerpilih = "QRIS";
-    let layananTerpilih = "GAME";
-    let metodeBayarOrder = "SALDO";
-    let kodePromoAktif = "";
-    let invoiceAktifId = "";
-
-    function rupiah(n) { return "Rp " + Number(n || 0).toLocaleString("id-ID"); }
-
-    function getNamaPembeliTampil() {
-      if (akunLogin && akunLogin.username) {
-        return namaPembeli.trim() || akunLogin.username;
-      }
-      return namaPembeli.trim() || "Pembeli Umum";
-    }
-
-    function updateInfoPembeli() {
-      const tampil = getNamaPembeliTampil();
-      document.getElementById("header-saldo-pill").textContent = `${tampil} • ${rupiah(saldo)}`;
-      document.getElementById("tampilan-saldo-utama").textContent = rupiah(saldo);
-      document.getElementById("summary-saldo-tersedia").textContent = rupiah(saldo);
-      document.getElementById("summary-nama-pembeli").textContent = tampil;
-      document.getElementById("sub-saldo-bayar").textContent = `Saldo: ${rupiah(saldo)}`;
-      document.getElementById("label-info-pembeli").textContent = `${tampil} • Bayar ke: ${DATA_PEMBAYARAN.danaNumber} (${DATA_PEMBAYARAN.atasNama})`;
-
-      const statusAkunEl = document.getElementById("info-status-akun");
-      if (akunLogin && akunLogin.username) {
-        statusAkunEl.style.color = "#4ade80";
-        statusAkunEl.textContent = `Login sebagai: ${akunLogin.username}`;
-      } else {
-        statusAkunEl.style.color = "#94a3b8";
-        statusAkunEl.textContent = "Belum login akun. Data saldo dan riwayat tetap tersimpan di perangkat ini.";
-      }
-    }
-
-    function initData() {
-      if (!localStorage.getItem(RESET_FLAG_KEY)) {
-        saldo = 0;
-        tagihanList = [];
-        pesananList = [];
-        namaPembeli = "";
-        akunLogin = null;
-        localStorage.setItem(SALDO_KEY, "0");
-        localStorage.setItem(TAGIHAN_KEY, "[]");
-        localStorage.setItem(PESANAN_KEY, "[]");
-        localStorage.setItem(PEMBELI_KEY, "");
-        localStorage.removeItem(AKUN_KEY);
-        localStorage.setItem(RESET_FLAG_KEY, "1");
-      } else {
-        saldo = Number(localStorage.getItem(SALDO_KEY) || 0);
-        tagihanList = JSON.parse(localStorage.getItem(TAGIHAN_KEY) || "[]");
-        pesananList = JSON.parse(localStorage.getItem(PESANAN_KEY) || "[]");
-        namaPembeli = localStorage.getItem(PEMBELI_KEY) || "";
+      function getAccount() {
         try {
-          akunLogin = JSON.parse(localStorage.getItem(AKUN_KEY) || "null");
-        } catch (_) {
-          akunLogin = null;
-        }
-      }
-      document.getElementById("input-nama-pembeli").value = namaPembeli;
-      if (akunLogin && akunLogin.username) {
-        document.getElementById("input-akun-user").value = akunLogin.username;
-      }
-      updateInfoPembeli();
-    }
-
-    function simpanData() {
-      localStorage.setItem(SALDO_KEY, String(saldo));
-      localStorage.setItem(TAGIHAN_KEY, JSON.stringify(tagihanList));
-      localStorage.setItem(PESANAN_KEY, JSON.stringify(pesananList));
-      localStorage.setItem(PEMBELI_KEY, namaPembeli);
-      if (akunLogin) {
-        localStorage.setItem(AKUN_KEY, JSON.stringify(akunLogin));
-      } else {
-        localStorage.removeItem(AKUN_KEY);
-      }
-      updateInfoPembeli();
-    }
-
-    function getPaketAktif() {
-      const daftar = PAKET_LAYANAN[layananTerpilih] || PAKET_LAYANAN.GAME;
-      const idx = Number(document.getElementById("select-paket").value || 0);
-      return daftar[idx] || daftar[0];
-    }
-
-    function hitungTotalOrder() {
-      const paket = getPaketAktif();
-      let diskon = 0;
-      if (kodePromoAktif === "HEMAT5RB" && paket.harga >= 15000) {
-        diskon = 5000;
-      } else if (kodePromoAktif === "NEXUS10") {
-        diskon = Math.min(10000, Math.round(paket.harga * 0.1));
-      } else if (kodePromoAktif === "TOPUP2K") {
-        diskon = 2000;
-      }
-      const total = Math.max(1000, paket.harga - diskon);
-      return { paket, diskon, total };
-    }
-
-    function updateRingkasanCheckout() {
-      const { paket, diskon, total } = hitungTotalOrder();
-      document.getElementById("ringkas-nama-produk").textContent = paket.nama;
-      document.getElementById("ringkas-harga-awal").textContent = rupiah(paket.harga);
-      document.getElementById("ringkas-diskon").textContent = `- ${rupiah(diskon)}`;
-      document.getElementById("ringkas-total-bayar").textContent = rupiah(total);
-    }
-
-    function renderPricelist() {
-      const tbody = document.getElementById("tbody-pricelist");
-      const daftar = PAKET_LAYANAN[layananTerpilih] || PAKET_LAYANAN.GAME;
-      tbody.innerHTML = daftar.map((p) => `
-        <tr>
-          <td>${p.nama}</td>
-          <td style="color:#4ade80;font-weight:700;">${rupiah(p.harga)}</td>
-        </tr>
-      `).join("");
-    }
-
-    function sinkronLayanan(layanan, keyword = "") {
-      layananTerpilih = layanan;
-      document.querySelectorAll(".layanan-btn").forEach((b) => {
-        b.classList.toggle("active", b.dataset.layanan === layanan);
-      });
-
-      const selectEl = document.getElementById("select-paket");
-      const daftar = PAKET_LAYANAN[layanan] || PAKET_LAYANAN.GAME;
-      selectEl.innerHTML = daftar.map((p, idx) => `<option value="${idx}">${p.label}</option>`).join("");
-
-      if (keyword) {
-        const matchIdx = daftar.findIndex((p) => p.nama.toLowerCase().includes(keyword.toLowerCase()));
-        if (matchIdx >= 0) {
-          selectEl.value = String(matchIdx);
-        }
+          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+          if (raw && raw.webId) return raw;
+        } catch (_) {}
+        const acc = {
+          webId: makeLocalWebId(),
+          username: "Pembeli Umum",
+          balance: 0,
+          status: "ACTIVE"
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(acc));
+        return acc;
       }
 
-      renderPricelist();
-      updateRingkasanCheckout();
-    }
-
-    function salinTeks(teks, tombolEl) {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(teks).catch(() => {});
-      }
-      const labelAsli = tombolEl.textContent;
-      tombolEl.textContent = "Tersalin!";
-      setTimeout(() => { tombolEl.textContent = labelAsli; }, 1200);
-    }
-
-    async function buatTagihanTopUp() {
-      const nominal = Number(document.getElementById("input-nominal-topup").value);
-      const infoEl = document.getElementById("status-topup-info");
-      if (!nominal || nominal < MIN_DEPOSIT) {
-        infoEl.style.color = "#f87171";
-        infoEl.textContent = "Minimal top up saldo adalah Rp 1.000.";
-        return;
-      }
-      if (nominal > MAX_DEPOSIT) {
-        infoEl.style.color = "#f87171";
-        infoEl.textContent = "Maksimal top up saldo adalah Rp 1.000.000.";
-        return;
+      function saveAccount(acc) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(acc));
       }
 
-      let idTagihan = "TU-" + Math.floor(100000 + Math.random() * 900000);
-      let redirectUrl = "";
+      function formatRp(n) {
+        return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
+      }
 
-      try {
-        const res = await fetch(`${API_BASE_URL}/api/payment/create`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ nominal, metode: metodeTerpilih, nomorAkun: DATA_PEMBAYARAN.danaNumber })
-        });
-        const data = await res.json();
-        if (res.ok && data?.ok) {
-          idTagihan = data.orderId || idTagihan;
-          redirectUrl = data.redirectUrl || "";
-        }
-      } catch (_) {}
+      function renderAccountUI() {
+        const acc = getAccount();
+        const bar = document.getElementById("nx-user-bar");
+        const statusText = acc.status === "SUSPENDED"
+          ? '<span style="color:#f87171;font-weight:700;">(NONAKTIF)</span>'
+          : '<span style="color:#4ade80;font-weight:600;">(AKTIF)</span>';
 
-      tagihanList.unshift({ id: idTagihan, nominal, metode: metodeTerpilih, status: "MENUNGGU_PEMBAYARAN", redirectUrl });
-      simpanData();
-      renderTagihan();
-      tampilkanInstruksi(idTagihan);
-      infoEl.style.color = "#facc15";
-      infoEl.textContent = `Tagihan saldo ${idTagihan} (${rupiah(nominal)}) dibuat. Bayar sesuai harga tertera lalu konfirmasi.`;
-    }
-
-    function tampilkanInstruksi(idTagihan) {
-      const order = tagihanList.find((item) => item.id === idTagihan);
-      if (!order) return;
-      const box = document.getElementById("payment-instruction-box");
-      const content = document.getElementById("payment-instruction-content");
-      const btnKonfirm = document.getElementById("btn-konfirmasi-bayar");
-      const rowCek = document.getElementById("row-cek-sesuai");
-      const checkboxCek = document.getElementById("cek-nominal-sesuai");
-      const teksCek = document.getElementById("teks-cek-sesuai");
-
-      const blokNominal = `
-        <div class="nominal-highlight">
-          <div>
-            <div style="font-size:11px;color:#94a3b8;">Nominal Top Up Saldo Tertera</div>
-            <strong style="font-size:15px;color:#4ade80;">${rupiah(order.nominal)}</strong>
+        bar.innerHTML = `
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span>ID Akun Web:</span>
+            <span class="nx-badge-id" id="nx-web-id-code">${acc.webId}</span>
+            <button type="button" class="btn" id="nx-copy-id-btn">Salin ID</button>
+            ${statusText}
           </div>
-          <button type="button" class="btn-copy" onclick="salinTeks('${order.nominal}', this)">Salin Angka (${order.nominal})</button>
-        </div>
-      `;
-
-      const tombolGateway = order.redirectUrl
-        ? `<div><a href="${order.redirectUrl}" target="_blank" rel="noopener noreferrer" class="btn-link-pg">Buka Halaman Pembayaran Terkunci</a></div>`
-        : "";
-
-      let panduan = "";
-      if (order.metode === "QRIS") {
-        panduan = `
-          <div>Scan kode QRIS lalu bayar sesuai nominal tagihan <strong>${rupiah(order.nominal)}</strong>:</div>
-          ${blokNominal}
-          ${tombolGateway}
-          <img src="${DATA_PEMBAYARAN.qrisImage}" alt="QRIS NexusTopUp" class="qris-img" onerror="this.outerHTML='<div style=\\'color:#f87171;margin-top:6px;\\'>File gambar QRIS (${DATA_PEMBAYARAN.qrisImage}) belum ditemukan.</div>'" />
-        `;
-      } else if (order.metode === "DANA") {
-        panduan = `
-          <div>Transfer ke DANA: <strong>${DATA_PEMBAYARAN.danaNumber}</strong> (${DATA_PEMBAYARAN.atasNama}) <button type="button" class="btn-copy" onclick="salinTeks('${DATA_PEMBAYARAN.danaNumber}', this)">Salin Nomor</button></div>
-          <div>Catatan/ID: <strong>${order.id}</strong></div>
-          ${blokNominal}
-          ${tombolGateway}
-        `;
-      } else {
-        panduan = `
-          <div>Transfer ke GoPay: <strong>${DATA_PEMBAYARAN.gopayNumber}</strong> (${DATA_PEMBAYARAN.atasNama}) <button type="button" class="btn-copy" onclick="salinTeks('${DATA_PEMBAYARAN.gopayNumber}', this)">Salin Nomor</button></div>
-          <div>Catatan/ID: <strong>${order.id}</strong></div>
-          ${blokNominal}
-          ${tombolGateway}
-        `;
-      }
-
-      content.innerHTML = `
-        <div>ID Tagihan: <strong>${order.id}</strong></div>
-        <div>Pembeli: <strong>${getNamaPembeliTampil()}</strong></div>
-        <div>Metode: <strong>${order.metode}</strong></div>
-        <div>Status: <strong style="color:${order.status === "LUNAS" ? "#4ade80" : "#facc15"};">${order.status === "LUNAS" ? "LUNAS" : "MENUNGGU PEMBAYARAN"}</strong></div>
-        <div style="color:#facc15;font-size:12px;margin-top:6px;">Saldo masuk otomatis setelah konfirmasi pembayaran top up saldo.</div>
-        <hr style="border:0;border-top:1px solid #223247;margin:8px 0;" />
-        ${panduan}
-      `;
-
-      teksCek.textContent = `Saya sudah membayar sesuai nominal yang tertera (${rupiah(order.nominal)}).`;
-      checkboxCek.checked = false;
-      rowCek.style.display = order.status === "LUNAS" ? "none" : "flex";
-
-      btnKonfirm.disabled = order.status === "LUNAS";
-      btnKonfirm.textContent = order.status === "LUNAS" ? "Sudah Dikonfirmasi" : "Saya Sudah Bayar (Konfirmasi)";
-      btnKonfirm.onclick = () => konfirmasiPembayaran(order.id);
-      box.style.display = "block";
-    }
-
-    function tutupInstruksi() { document.getElementById("payment-instruction-box").style.display = "none"; }
-
-    function konfirmasiPembayaran(idTagihan) {
-      const order = tagihanList.find((item) => item.id === idTagihan);
-      const checkboxCek = document.getElementById("cek-nominal-sesuai");
-      const infoEl = document.getElementById("status-topup-info");
-      if (!order || order.status === "LUNAS") return;
-
-      if (checkboxCek && !checkboxCek.checked) {
-        infoEl.style.color = "#f87171";
-        infoEl.textContent = `Centang dulu bahwa pembayaran sudah sesuai nominal ${rupiah(order.nominal)}.`;
-        return;
-      }
-
-      order.status = "LUNAS";
-      saldo += Number(order.nominal);
-      simpanData();
-      renderTagihan();
-      tampilkanInstruksi(idTagihan);
-      infoEl.style.color = "#4ade80";
-      infoEl.textContent = `Top up saldo ${order.id} (${rupiah(order.nominal)}) berhasil dikonfirmasi. Saldo bertambah!`;
-    }
-
-    function renderTagihan() {
-      const listEl = document.getElementById("daftar-tagihan-box");
-      if (!tagihanList.length) { listEl.innerHTML = ""; return; }
-      listEl.innerHTML = tagihanList.slice(0, 5).map((t) => {
-        const pending = t.status === "MENUNGGU_PEMBAYARAN";
-        return `
-          <div class="tagihan-item">
-            <div>
-              <div><strong>${t.id}</strong> • ${t.metode} • <strong>${rupiah(t.nominal)}</strong></div>
-              <div style="color:${pending ? "#facc15" : "#4ade80"};">${pending ? "Menunggu Pembayaran" : "Lunas"}</div>
-            </div>
-            ${pending ? `<button type="button" class="btn-bayar" onclick="tampilkanInstruksi('${t.id}')">Bayar / Konfirmasi</button>` : `<span style="color:#4ade80;font-weight:600;">Lunas</span>`}
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn" id="nx-edit-acc-btn">Ganti Nama / ID</button>
+            <button type="button" class="btn btn-primary" id="nx-open-admin-btn">Penyedia Web</button>
           </div>
         `;
-      }).join("");
-    }
 
-    function beliProdukSekarang() {
-      const pembeliInput = document.getElementById("input-nama-pembeli").value.trim();
-      if (pembeliInput) {
-        namaPembeli = pembeliInput;
-      }
-      const pembeliFinal = getNamaPembeliTampil();
-      const userId = document.getElementById("input-user-id").value.trim();
-      const serverId = document.getElementById("input-server-id").value.trim();
-      const cekTujuan = document.getElementById("cek-tujuan").checked;
-      const orderInfo = document.getElementById("status-order-info");
+        document.getElementById("header-user-pill").textContent = acc.username;
+        document.getElementById("header-balance-pill").textContent = formatRp(acc.balance);
+        document.getElementById("card-balance-val").textContent = formatRp(acc.balance);
+        document.getElementById("web-id-sublabel").textContent = "ID Akun: " + acc.webId;
 
-      if (!userId) {
-        orderInfo.style.color = "#f87171";
-        orderInfo.textContent = "Masukkan User ID Game atau nomor HP tujuan terlebih dahulu.";
-        return;
-      }
-      if (!cekTujuan) {
-        orderInfo.style.color = "#f87171";
-        orderInfo.textContent = "Centang dulu konfirmasi pemeriksaan nomor/ID tujuan.";
-        return;
-      }
-
-      const { paket, total } = hitungTotalOrder();
-
-      if (metodeBayarOrder === "SALDO") {
-        if (saldo < total) {
-          orderInfo.style.color = "#f87171";
-          orderInfo.textContent = `Saldo Akun (${rupiah(saldo)}) tidak cukup untuk total ${rupiah(total)}. Klik + Top Up Saldo atau pilih QRIS/DANA/GoPay.`;
-          return;
+        const buyerInput = document.getElementById("buyer-name");
+        if (buyerInput && !buyerInput.value && acc.username !== "Pembeli Umum") {
+          buyerInput.value = acc.username;
         }
-        saldo -= total;
-      }
 
-      const orderId = "ORD-" + Math.floor(100000 + Math.random() * 900000);
-      const statusAwal = metodeBayarOrder === "SALDO" ? "SUKSES" : "MENUNGGU_PEMBAYARAN";
+        document.getElementById("nx-copy-id-btn").onclick = function () {
+          navigator.clipboard?.writeText(acc.webId);
+          this.textContent = "Tersalin!";
+          setTimeout(() => (this.textContent = "Salin ID"), 1500);
+        };
 
-      pesananList.unshift({
-        id: orderId,
-        pembeli: pembeliFinal,
-        produk: paket.nama,
-        tujuan: serverId ? `${userId} (${serverId})` : userId,
-        metode: metodeBayarOrder,
-        total,
-        status: statusAwal
-      });
+        document.getElementById("nx-edit-acc-btn").onclick = async function () {
+          const nextName = prompt("Masukkan Nama Akun Web:", acc.username);
+          if (nextName === null) return;
+          const nextId = prompt("ID Akun Web (biarkan tetap atau isi ID akun lama):", acc.webId);
+          acc.username = nextName.trim() || acc.username;
+          if (nextId && nextId.trim()) acc.webId = nextId.trim().toUpperCase();
+          saveAccount(acc);
+          renderAccountUI();
+          await syncAccountToBackend();
+        };
 
-      simpanData();
-      renderPesanan();
-      tampilkanInvoice(orderId);
-
-      if (statusAwal === "SUKSES") {
-        orderInfo.style.color = "#4ade80";
-        orderInfo.textContent = `Pesanan ${orderId} atas nama ${pembeliFinal} berhasil diproses dengan Saldo Akun.`;
-      } else {
-        orderInfo.style.color = "#facc15";
-        orderInfo.textContent = `Pesanan ${orderId} dibuat untuk ${pembeliFinal}. Bayar ${rupiah(total)} via ${metodeBayarOrder} lalu konfirmasi.`;
-      }
-    }
-
-    function formatTeksInvoice(ord) {
-      return [
-        `NEXUSTOPUP - INVOICE`,
-        `No. Order: ${ord.id}`,
-        `Pembeli: ${ord.pembeli}`,
-        `Produk: ${ord.produk}`,
-        `Tujuan: ${ord.tujuan}`,
-        `Metode: ${ord.metode}`,
-        `Total: ${rupiah(ord.total)}`,
-        `Status: ${ord.status}`
-      ].join("\n");
-    }
-
-    function tampilkanInvoice(orderId) {
-      const ord = pesananList.find((item) => item.id === orderId);
-      if (!ord) return;
-      invoiceAktifId = orderId;
-      const box = document.getElementById("order-invoice-box");
-      const content = document.getElementById("order-invoice-content");
-      const btnKonfirm = document.getElementById("btn-konfirmasi-order");
-
-      let instruksiBayar = "";
-      if (ord.status !== "SUKSES") {
-        if (ord.metode === "QRIS") {
-          instruksiBayar = `
-            <div class="nominal-highlight">
-              <div><div style="font-size:11px;color:#94a3b8;">Total Bayar QRIS</div><strong style="color:#4ade80;">${rupiah(ord.total)}</strong></div>
-              <button type="button" class="btn-copy" onclick="salinTeks('${ord.total}', this)">Salin Angka (${ord.total})</button>
-            </div>
-            <img src="${DATA_PEMBAYARAN.qrisImage}" alt="QRIS Pembayaran" class="qris-img" />
-          `;
-        } else {
-          const nomor = ord.metode === "DANA" ? DATA_PEMBAYARAN.danaNumber : DATA_PEMBAYARAN.gopayNumber;
-          instruksiBayar = `
-            <div>Transfer ke ${ord.metode}: <strong>${nomor}</strong> (${DATA_PEMBAYARAN.atasNama}) <button type="button" class="btn-copy" onclick="salinTeks('${nomor}', this)">Salin Nomor</button></div>
-            <div class="nominal-highlight">
-              <div><div style="font-size:11px;color:#94a3b8;">Total Bayar</div><strong style="color:#4ade80;">${rupiah(ord.total)}</strong></div>
-              <button type="button" class="btn-copy" onclick="salinTeks('${ord.total}', this)">Salin Angka (${ord.total})</button>
-            </div>
-          `;
-        }
-      }
-
-      content.innerHTML = `
-        <div>No. Invoice: <strong>${ord.id}</strong></div>
-        <div>Pembeli: <strong>${ord.pembeli}</strong></div>
-        <div>Produk: <strong>${ord.produk}</strong></div>
-        <div>Tujuan: <strong>${ord.tujuan}</strong></div>
-        <div>Metode: <strong>${ord.metode}</strong> • Total: <strong>${rupiah(ord.total)}</strong></div>
-        <div>Status: <strong style="color:${ord.status === "SUKSES" ? "#4ade80" : "#facc15"};">${ord.status === "SUKSES" ? "SUKSES / TERKIRIM" : "MENUNGGU PEMBAYARAN"}</strong></div>
-        ${instruksiBayar}
-      `;
-
-      if (ord.status === "SUKSES") {
-        btnKonfirm.style.display = "none";
-      } else {
-        btnKonfirm.style.display = "inline-block";
-        btnKonfirm.onclick = () => {
-          ord.status = "SUKSES";
-          simpanData();
-          renderPesanan();
-          tampilkanInvoice(ord.id);
-          const orderInfo = document.getElementById("status-order-info");
-          orderInfo.style.color = "#4ade80";
-          orderInfo.textContent = `Pembayaran ${ord.id} dikonfirmasi. Pesanan ${ord.produk} sukses diproses!`;
+        document.getElementById("nx-open-admin-btn").onclick = function () {
+          document.getElementById("nx-admin-modal").style.display = "block";
         };
       }
-      box.style.display = "block";
-    }
 
-    function tutupInvoice() { document.getElementById("order-invoice-box").style.display = "none"; }
-
-    function renderPesanan() {
-      const listEl = document.getElementById("daftar-pesanan-box");
-      if (!pesananList.length) {
-        listEl.innerHTML = "Belum ada transaksi pembelian.";
-        return;
+      async function syncAccountToBackend() {
+        const acc = getAccount();
+        const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+        if (!base) return acc;
+        try {
+          const r = await fetch(base + "/api/users/sync", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              webId: acc.webId,
+              username: acc.username,
+              balance: acc.balance
+            })
+          });
+          const d = await r.json();
+          if (d && d.ok && d.user) {
+            saveAccount(d.user);
+            renderAccountUI();
+            return d.user;
+          }
+        } catch (_) {}
+        return acc;
       }
-      listEl.innerHTML = pesananList.slice(0, 8).map((o) => {
-        const sukses = o.status === "SUKSES";
-        return `
-          <div class="tagihan-item">
-            <div>
-              <div><strong>${o.id}</strong> • ${o.pembeli} • ${o.produk}</div>
-              <div style="color:#94a3b8;">Tujuan: ${o.tujuan} • ${o.metode} • <strong>${rupiah(o.total)}</strong></div>
-              <div style="color:${sukses ? "#4ade80" : "#facc15"};">${sukses ? "Sukses / Terkirim" : "Menunggu Pembayaran"}</div>
-            </div>
-            <button type="button" class="btn-bayar" onclick="tampilkanInvoice('${o.id}')">${sukses ? "Lihat Struk" : "Bayar / Cek"}</button>
-          </div>
-        `;
-      }).join("");
-    }
 
-    document.querySelectorAll(".tile-btn[data-layanan]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tile-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        sinkronLayanan(btn.dataset.layanan, btn.dataset.keyword || "");
-        document.getElementById("card-checkout").scrollIntoView({ behavior: "smooth", block: "start" });
+      window.NexusAccountAdmin = {
+        async loadUsers() {
+          const pin = document.getElementById("nx-admin-pin-input").value.trim();
+          const statusEl = document.getElementById("nx-admin-status");
+          const listEl = document.getElementById("nx-admin-users-list");
+          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+          if (!base) {
+            statusEl.textContent = "Atur dulu window.NEXUS_API_BASE ke URL backend aktif kamu.";
+            return;
+          }
+          statusEl.textContent = "Memuat daftar akun pengguna...";
+          try {
+            const r = await fetch(base + "/api/admin/users", {
+              headers: { "x-admin-pin": pin }
+            });
+            const d = await r.json();
+            if (!r.ok || !d.ok) {
+              statusEl.textContent = d.message || "Gagal memuat pengguna.";
+              return;
+            }
+            statusEl.textContent = "Total akun pengguna: " + d.users.length;
+            if (!d.users.length) {
+              listEl.innerHTML = '<div class="muted">Belum ada akun pengguna tercatat di backend.</div>';
+              return;
+            }
+            listEl.innerHTML = d.users.map(u => `
+              <div class="nx-user-row">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                  <div>
+                    <span class="nx-badge-id">${u.webId}</span>
+                    <strong style="margin-left:6px;">${u.username}</strong>
+                    <span style="margin-left:6px;font-size:12px;color:${u.status === "SUSPENDED" ? "#f87171" : "#4ade80"};">[${u.status}]</span>
+                  </div>
+                  <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
+                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
+                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${u.status === "SUSPENDED" ? "Aktifkan" : "Nonaktifkan"}</button>
+                  <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus</button>
+                </div>
+              </div>
+            `).join("");
+          } catch (err) {
+            statusEl.textContent = "Koneksi gagal: " + err.message;
+          }
+        },
+        async editField(webId, field) {
+          const pin = document.getElementById("nx-admin-pin-input").value.trim();
+          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+          const payload = {};
+          if (field === "balance") {
+            const v = prompt("Saldo baru (Rp) untuk " + webId + ":");
+            if (v === null || v.trim() === "") return;
+            payload.balance = Number(v);
+          } else {
+            const v = prompt("Nama baru untuk " + webId + ":");
+            if (v === null || !v.trim()) return;
+            payload.username = v.trim();
+          }
+          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-admin-pin": pin },
+            body: JSON.stringify(payload)
+          });
+          await this.loadUsers();
+          await syncAccountToBackend();
+        },
+        async toggleStatus(webId, cur) {
+          const pin = document.getElementById("nx-admin-pin-input").value.trim();
+          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+          const next = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "x-admin-pin": pin },
+            body: JSON.stringify({ status: next })
+          });
+          await this.loadUsers();
+          await syncAccountToBackend();
+        },
+        async removeUser(webId) {
+          if (!confirm("Hapus akun " + webId + "?")) return;
+          const pin = document.getElementById("nx-admin-pin-input").value.trim();
+          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
+            method: "DELETE",
+            headers: { "x-admin-pin": pin }
+          });
+          await this.loadUsers();
+        }
+      };
+
+      document.querySelectorAll(".service-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".service-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("selected-service-input").value = btn.dataset.service;
+        });
       });
-    });
 
-    document.getElementById("btn-tile-topup-saldo").addEventListener("click", () => {
-      const panel = document.getElementById("panel-topup-saldo");
-      panel.style.display = "block";
-      panel.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-
-    document.getElementById("btn-buka-akun").addEventListener("click", () => {
-      const panel = document.getElementById("panel-akun");
-      panel.style.display = panel.style.display === "block" ? "none" : "block";
-    });
-
-    document.getElementById("btn-tutup-akun").addEventListener("click", () => {
-      document.getElementById("panel-akun").style.display = "none";
-    });
-
-    document.getElementById("btn-simpan-akun").addEventListener("click", () => {
-      const userVal = document.getElementById("input-akun-user").value.trim();
-      const pinVal = document.getElementById("input-akun-pin").value.trim();
-      const statusAkunEl = document.getElementById("info-status-akun");
-      if (!userVal) {
-        statusAkunEl.style.color = "#f87171";
-        statusAkunEl.textContent = "Masukkan username atau nomor HP akun terlebih dahulu.";
-        return;
-      }
-      akunLogin = { username: userVal, hasPin: Boolean(pinVal) };
-      if (!namaPembeli.trim()) {
-        namaPembeli = userVal;
-        document.getElementById("input-nama-pembeli").value = namaPembeli;
-      }
-      document.getElementById("input-akun-pin").value = "";
-      simpanData();
-    });
-
-    document.getElementById("btn-keluar-akun").addEventListener("click", () => {
-      akunLogin = null;
-      document.getElementById("input-akun-user").value = "";
-      document.getElementById("input-akun-pin").value = "";
-      simpanData();
-    });
-
-    document.getElementById("btn-toggle-pricelist").addEventListener("click", () => {
-      const panel = document.getElementById("panel-pricelist");
-      panel.style.display = panel.style.display === "block" ? "none" : "block";
-      renderPricelist();
-    });
-
-    document.getElementById("btn-tutup-pricelist").addEventListener("click", () => {
-      document.getElementById("panel-pricelist").style.display = "none";
-    });
-
-    document.getElementById("input-nama-pembeli").addEventListener("input", (e) => {
-      namaPembeli = e.target.value;
-      localStorage.setItem(PEMBELI_KEY, namaPembeli);
-      updateInfoPembeli();
-    });
-
-    document.getElementById("btn-buka-topup-saldo").addEventListener("click", () => {
-      const panel = document.getElementById("panel-topup-saldo");
-      panel.style.display = panel.style.display === "block" ? "none" : "block";
-    });
-
-    document.getElementById("btn-tutup-topup-saldo").addEventListener("click", () => {
-      document.getElementById("panel-topup-saldo").style.display = "none";
-    });
-
-    document.getElementById("btn-reset-data").addEventListener("click", () => {
-      saldo = 0;
-      tagihanList = [];
-      pesananList = [];
-      namaPembeli = "";
-      akunLogin = null;
-      kodePromoAktif = "";
-      document.getElementById("input-nama-pembeli").value = "";
-      document.getElementById("input-akun-user").value = "";
-      document.getElementById("input-akun-pin").value = "";
-      simpanData();
-      renderTagihan();
-      renderPesanan();
-      updateRingkasanCheckout();
-      tutupInstruksi();
-      tutupInvoice();
-      document.getElementById("status-topup-info").style.color = "#94a3b8";
-      document.getElementById("status-topup-info").textContent = "Data akun, saldo, tagihan, dan riwayat pembelian telah direset.";
-    });
-
-    document.querySelectorAll(".nominal-preset").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".nominal-preset").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("input-nominal-topup").value = btn.dataset.nominal;
+      document.getElementById("topup-saldo-btn").addEventListener("click", async () => {
+        const acc = getAccount();
+        if (acc.status === "SUSPENDED") {
+          alert("Akun web kamu sedang dinonaktifkan oleh penyedia web.");
+          return;
+        }
+        const nominal = Number(prompt("Masukkan nominal top up saldo simulasi (Rp):", "20000") || "0");
+        if (!Number.isFinite(nominal) || nominal <= 0) return;
+        acc.balance = Number(acc.balance || 0) + nominal;
+        saveAccount(acc);
+        renderAccountUI();
+        await syncAccountToBackend();
       });
-    });
 
-    document.querySelectorAll(".metode-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".metode-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        metodeTerpilih = btn.dataset.metode;
+      document.getElementById("checkout-btn").addEventListener("click", async () => {
+        const acc = getAccount();
+        if (acc.status === "SUSPENDED") {
+          document.getElementById("order-status-box").textContent = "Akun web sedang dinonaktifkan oleh penyedia web.";
+          return;
+        }
+        const pkgRaw = document.getElementById("package-select").value;
+        const [productName, priceStr] = pkgRaw.split("|");
+        const total = Number(priceStr || 10000);
+        const target = document.getElementById("target-input").value.trim();
+        const zone = document.getElementById("zone-input").value.trim();
+        const method = document.getElementById("method-select").value;
+        const buyerName = document.getElementById("buyer-name").value.trim() || acc.username;
+
+        if (!target) {
+          document.getElementById("order-status-box").textContent = "Silakan isi User ID Game atau Nomor HP tujuan terlebih dahulu.";
+          return;
+        }
+
+        if (method === "SALDO_AKUN") {
+          if (Number(acc.balance || 0) < total) {
+            document.getElementById("order-status-box").textContent = "Saldo akun web tidak mencukupi untuk pesanan ini.";
+            return;
+          }
+          acc.balance = Number(acc.balance) - total;
+          saveAccount(acc);
+          renderAccountUI();
+        }
+
+        const invId = "NX-" + Date.now();
+        const sn = "SN" + Math.random().toString(36).slice(2, 10).toUpperCase();
+        const box = document.getElementById("order-status-box");
+
+        const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
+        if (base) {
+          try {
+            const r = await fetch(base + "/api/orders/create", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                invId,
+                webId: acc.webId,
+                customer: buyerName,
+                category: document.getElementById("selected-service-input").value,
+                product: productName,
+                target,
+                zone,
+                paymentMethod: method,
+                total
+              })
+            });
+            const d = await r.json();
+            if (r.ok && d.ok) {
+              box.textContent =
+                `Invoice: ${d.invId}\nID Akun Web: ${acc.webId}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: ${d.status}`;
+              return;
+            }
+          } catch (_) {}
+        }
+
+        box.textContent =
+          `Invoice: ${invId}\nID Akun Web: ${acc.webId}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
       });
-    });
 
-    document.querySelectorAll(".layanan-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        sinkronLayanan(btn.dataset.layanan, "");
+      document.addEventListener("DOMContentLoaded", function () {
+        renderAccountUI();
+        syncAccountToBackend();
       });
-    });
-
-    document.querySelectorAll(".bayar-order-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".bayar-order-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        metodeBayarOrder = btn.dataset.bayar;
-      });
-    });
-
-    document.getElementById("select-paket").addEventListener("change", updateRingkasanCheckout);
-
-    document.getElementById("btn-pakai-promo").addEventListener("click", () => {
-      const kode = document.getElementById("input-kode-promo").value.trim().toUpperCase();
-      const orderInfo = document.getElementById("status-order-info");
-      if (kode === "HEMAT5RB" || kode === "NEXUS10" || kode === "TOPUP2K") {
-        kodePromoAktif = kode;
-        document.getElementById("input-kode-promo").style.borderColor = "#4ade80";
-        orderInfo.style.color = "#4ade80";
-        orderInfo.textContent = `Kode promo ${kode} berhasil diterapkan!`;
-      } else {
-        kodePromoAktif = "";
-        document.getElementById("input-kode-promo").style.borderColor = "#f87171";
-        orderInfo.style.color = "#f87171";
-        orderInfo.textContent = "Kode promo tidak valid (gunakan HEMAT5RB, NEXUS10, atau TOPUP2K).";
-      }
-      updateRingkasanCheckout();
-    });
-
-    document.getElementById("btn-buat-tagihan").addEventListener("click", buatTagihanTopUp);
-    document.getElementById("btn-beli-sekarang").addEventListener("click", beliProdukSekarang);
-    document.getElementById("btn-salin-invoice").addEventListener("click", function () {
-      const ord = pesananList.find((item) => item.id === invoiceAktifId);
-      if (ord) {
-        salinTeks(formatTeksInvoice(ord), this);
-      }
-    });
-
-    initData();
-    sinkronLayanan("GAME", "");
-    renderTagihan();
-    renderPesanan();
+    })();
   </script>
 </body>
 </html>
