@@ -338,6 +338,18 @@
       box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
     }
 
+    .reg-fields-stack {
+      background: rgba(6, 11, 23, 0.65);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .reg-fields-stack input:last-child {
+      margin-bottom: 0;
+    }
+
     .hero {
       margin-top: 12px;
       background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.16), rgba(236, 72, 153, 0.12));
@@ -637,7 +649,20 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 12px;
-      line-height: 1.55;
+      line-height: 1.65;
+    }
+
+    .nx-meta-grid > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      padding: 2px 0;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.08);
+    }
+
+    .nx-meta-grid > div:last-child {
+      border-bottom: none;
     }
 
     .nx-history-box {
@@ -701,7 +726,7 @@
       <div class="hero-tag">GERBANG AKUN PEMBELI • DAFTAR &amp; MASUK</div>
       <h1 style="margin:0 0 6px 0;font-size:20px;">Pendaftaran Akun &amp; Masuk Beranda Pembayaran</h1>
       <p class="muted" style="margin:0 0 14px 0;">
-        Daftarkan nama akun dan password baru atau masuk memakai ID Akun / nama akun dan password yang terdaftar.
+        Daftarkan nama akun, nomor WhatsApp, email, dan password baru atau masuk memakai ID Akun / nama akun dan password yang terdaftar.
       </p>
 
       <div class="auth-tabs">
@@ -710,11 +735,19 @@
       </div>
 
       <div id="register-form-box" class="anim-enter">
-        <label for="reg-username-input">Nama Akun Pembeli</label>
-        <input id="reg-username-input" type="text" placeholder="Contoh: Raka Cyber" />
+        <div class="reg-fields-stack">
+          <label for="reg-username-input">Nama Akun</label>
+          <input id="reg-username-input" type="text" placeholder="Contoh: Raka Cyber" />
 
-        <label for="reg-password-input">Password Akun</label>
-        <input id="reg-password-input" type="password" placeholder="Buat password akun pembeli" />
+          <label for="reg-wa-input">Nomor WhatsApp</label>
+          <input id="reg-wa-input" type="tel" placeholder="Contoh: 081234567890" />
+
+          <label for="reg-email-input">Email</label>
+          <input id="reg-email-input" type="email" placeholder="Contoh: pembeli@gmail.com" />
+
+          <label for="reg-password-input">Password</label>
+          <input id="reg-password-input" type="password" placeholder="Buat password akun pembeli" />
+        </div>
 
         <button type="button" class="btn btn-primary" id="register-submit-btn" style="width:100%;padding:11px;">
           Daftar &amp; Masuk ke Beranda Pembayaran
@@ -1085,6 +1118,8 @@
           const history = Array.isArray(u.history) ? u.history : [];
           return {
             ...u,
+            wa: u.wa || "-",
+            email: u.email || "-",
             password: u.password || "-",
             lastTime: u.lastTime || u.createdAt || formatFullDateTime(new Date()),
             ipAddress: u.ipAddress || cachedClientIp,
@@ -1103,6 +1138,8 @@
           return {
             webId: sessionId,
             username: "Akun Terhapus",
+            wa: "-",
+            email: "-",
             password: "-",
             balance: 0,
             lastTime: formatFullDateTime(new Date()),
@@ -1121,6 +1158,8 @@
         const normalized = {
           webId: userObj.webId,
           username: userObj.username || "Pembeli",
+          wa: userObj.wa || "-",
+          email: userObj.email || "-",
           password: userObj.password || "-",
           balance: Math.max(0, Number(userObj.balance || 0)),
           createdAt: userObj.createdAt || formatFullDateTime(new Date()),
@@ -1388,17 +1427,27 @@
 
       document.getElementById("register-submit-btn").addEventListener("click", async () => {
         const username = document.getElementById("reg-username-input").value.trim();
+        const wa = document.getElementById("reg-wa-input").value.trim();
+        const email = document.getElementById("reg-email-input").value.trim();
         const password = document.getElementById("reg-password-input").value.trim();
         if (!username) {
-          document.getElementById("auth-status-box").textContent = "Silakan isi nama akun pembeli terlebih dahulu.";
+          document.getElementById("auth-status-box").textContent = "Silakan isi nama akun terlebih dahulu.";
+          return;
+        }
+        if (!wa) {
+          document.getElementById("auth-status-box").textContent = "Silakan isi nomor WhatsApp terlebih dahulu.";
+          return;
+        }
+        if (!email) {
+          document.getElementById("auth-status-box").textContent = "Silakan isi email terlebih dahulu.";
           return;
         }
         if (!password) {
-          document.getElementById("auth-status-box").textContent = "Silakan isi password akun terlebih dahulu.";
+          document.getElementById("auth-status-box").textContent = "Silakan isi password terlebih dahulu.";
           return;
         }
 
-        if (isAccountDeleted(username)) {
+        if (isAccountDeleted(username) || isAccountDeleted(email)) {
           showDeletedExitView(username.toUpperCase(), DELETED_MSG);
           return;
         }
@@ -1414,6 +1463,8 @@
         const newUser = {
           webId: newId,
           username,
+          wa,
+          email,
           password,
           balance: 0,
           createdAt: nowStr,
@@ -1423,14 +1474,14 @@
           history: [
             {
               time: nowStr,
-              detail: `Daftar akun baru — Nama: "${username}", Password: "${password}" • IP: ${currentIp}`
+              detail: `Daftar akun baru — Nama: "${username}", No. WA: "${wa}", Email: "${email}", Password: "${password}" • IP: ${currentIp}`
             }
           ]
         };
 
         playLoginTransition(
           "Mendaftarkan Akun...",
-          "Menyimpan nama akun, password & waktu aktivitas",
+          "Menyimpan nama akun, nomor WhatsApp, email & password",
           () => {
             saveUserRecord(newUser);
             localStorage.setItem(SESSION_KEY, newId);
@@ -1456,7 +1507,10 @@
 
         const allUsers = getAllUsersNormalized();
         const matched = allUsers.find(
-          u => u.webId.toUpperCase() === upperQuery || u.username.toLowerCase() === query.toLowerCase()
+          u =>
+            u.webId.toUpperCase() === upperQuery ||
+            u.username.toLowerCase() === query.toLowerCase() ||
+            String(u.email || "").toLowerCase() === query.toLowerCase()
         );
 
         if (!matched) {
@@ -1480,7 +1534,7 @@
           "Masuk ke Beranda...",
           `Selamat datang kembali, ${matched.username}`,
           () => {
-            appendUserHistory(matched.webId, `Login ke beranda pembayaran (Akun: ${matched.username}, Password: ${matched.password || "-"})`);
+            appendUserHistory(matched.webId, `Login ke beranda pembayaran (Akun: ${matched.username}, No. WA: ${matched.wa || "-"}, Email: ${matched.email || "-"}, Password: ${matched.password || "-"})`);
             localStorage.setItem(SESSION_KEY, matched.webId);
             document.getElementById("buyer-name").value = matched.username;
             renderUI();
@@ -1601,16 +1655,20 @@
                   </div>
 
                   <div class="nx-meta-grid">
-                    <div><strong>ID Akun:</strong> <code>${u.webId}</code></div>
-                    <div><strong>Nama Akun:</strong> ${u.username}</div>
-                    <div><strong>Password:</strong> <code>${u.password || "-"}</code></div>
-                    <div><strong>Waktu Nyata:</strong> <span class="nx-realtime-clock">${liveNow}</span></div>
-                    <div><strong>IP Address:</strong> <code>${u.ipAddress || cachedClientIp}</code></div>
+                    <div><strong>ID Akun</strong> <code>${u.webId}</code></div>
+                    <div><strong>Nama Akun</strong> <span>${u.username}</span></div>
+                    <div><strong>Nomor WhatsApp</strong> <code>${u.wa || "-"}</code></div>
+                    <div><strong>Email</strong> <code>${u.email || "-"}</code></div>
+                    <div><strong>Password</strong> <code>${u.password || "-"}</code></div>
+                    <div><strong>Waktu Nyata</strong> <span class="nx-realtime-clock">${liveNow}</span></div>
+                    <div><strong>IP Address</strong> <code>${u.ipAddress || cachedClientIp}</code></div>
                   </div>
 
                   <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                     <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
                     <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
+                    <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'wa')">Ubah No. WA</button>
+                    <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'email')">Ubah Email</button>
                     <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'password')">Ubah Password</button>
                     <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
                     <button type="button" class="btn" onclick="window.NexusAccountAdmin.hideCard('${u.webId}')">Sembunyikan Kartu</button>
@@ -1644,6 +1702,16 @@
             if (!Number.isFinite(num) || num < 0) return;
             users[idx].balance = num;
             users[idx].history = [{ time: nowStr, detail: `Penyedia mengatur saldo menjadi ${formatRp(num)} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
+          } else if (field === "wa") {
+            const v = prompt("Nomor WhatsApp baru untuk " + webId + ":", String(users[idx].wa || ""));
+            if (v === null || !v.trim()) return;
+            users[idx].wa = v.trim();
+            users[idx].history = [{ time: nowStr, detail: `Penyedia mengubah nomor WhatsApp menjadi "${v.trim()}" • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
+          } else if (field === "email") {
+            const v = prompt("Email baru untuk " + webId + ":", String(users[idx].email || ""));
+            if (v === null || !v.trim()) return;
+            users[idx].email = v.trim();
+            users[idx].history = [{ time: nowStr, detail: `Penyedia mengubah email akun menjadi "${v.trim()}" • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           } else if (field === "password") {
             const v = prompt("Password baru untuk " + webId + ":", String(users[idx].password || ""));
             if (v === null || !v.trim()) return;
@@ -1797,7 +1865,7 @@
 
         const box = document.getElementById("order-status-box");
         box.textContent =
-          `Invoice: ${invId}\nWaktu: ${nowStr}\nLayanan: ${serviceVal}\nID Akun Web: ${user.webId}\nNama Akun: ${user.username}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
+          `Invoice: ${invId}\nWaktu: ${nowStr}\nLayanan: ${serviceVal}\nID Akun Web: ${user.webId}\nNama Akun: ${user.username}\nNomor WhatsApp: ${user.wa || "-"}\nEmail: ${user.email || "-"}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
         flashEl(box);
       });
 
