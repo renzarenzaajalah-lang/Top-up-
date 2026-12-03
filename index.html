@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NexusTopUp — Anime Cyber Top Up</title>
+  <title>NexusTopUp — Anime Cyber Top Up &amp; PPOB</title>
   <style>
     :root {
       --bg: #040711;
@@ -21,7 +21,6 @@
 
     * { box-sizing: border-box; }
 
-    /* EFEK LUAR: Ambient Glow & Scanline Latar Belakang */
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -72,7 +71,6 @@
       z-index: 1;
     }
 
-    /* KEYFRAMES ANIMASI */
     @keyframes ambientFloat {
       0% { transform: translate3d(0, 0, 0) scale(1); }
       100% { transform: translate3d(-2%, 2%, 0) scale(1.06); }
@@ -108,6 +106,10 @@
       100% { transform: scale(1); filter: brightness(1); }
     }
 
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
+    }
+
     .anim-enter {
       animation: fadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
@@ -134,7 +136,6 @@
       animation: valuePop 0.32s ease;
     }
 
-    /* OVERLAY ANIMASI PROSES LOGIN */
     #nx-login-transition {
       display: none;
       position: fixed;
@@ -168,10 +169,6 @@
       border-top-color: var(--accent);
       border-right-color: var(--neon-pink);
       animation: spinLoader 0.8s linear infinite;
-    }
-
-    @keyframes spinLoader {
-      to { transform: rotate(360deg); }
     }
 
     .topbar {
@@ -261,7 +258,6 @@
       font-weight: 700;
     }
 
-    /* EFEK DALAM TOMBOL: Shimmer & Hover */
     .btn {
       position: relative;
       overflow: hidden;
@@ -560,7 +556,7 @@
     }
 
     #nx-admin-card {
-      max-width: 760px;
+      max-width: 820px;
       margin: 24px auto;
       background: var(--card);
       border: 1px solid rgba(56, 189, 248, 0.4);
@@ -570,22 +566,51 @@
       animation: fadeSlideIn 0.28s ease both;
     }
 
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin: 10px 0 12px;
+    }
+
     .nx-user-row {
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px;
       margin-top: 10px;
       transition: border-color 0.2s ease;
     }
 
     .nx-user-row:hover {
-      border-color: rgba(56, 189, 248, 0.4);
+      border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    .nx-meta-grid {
+      margin-top: 9px;
+      background: rgba(6, 11, 23, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .nx-history-box {
+      margin-top: 8px;
+      background: rgba(4, 7, 17, 0.88);
+      border: 1px dashed rgba(56, 189, 248, 0.3);
+      border-radius: 10px;
+      padding: 9px 11px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #cbd5e1;
+      max-height: 145px;
+      overflow-y: auto;
     }
   </style>
 </head>
 <body>
-  <!-- ANIMASI SAAT PROSES LOGIN / PENDAFTARAN -->
   <div id="nx-login-transition">
     <div class="login-loader-box">
       <div class="cyber-spinner"></div>
@@ -602,7 +627,7 @@
         <div class="logo">NT</div>
         <div>
           <div class="brand-title">NexusTopUp</div>
-          <div class="brand-sub">Anime Cyber Store • Game • Pulsa • E-Wallet</div>
+          <div class="brand-sub">Anime Cyber Store • Pulsa • Data • E-Wallet • Game</div>
         </div>
       </div>
       <div class="top-right">
@@ -613,7 +638,6 @@
 
     <div id="nx-user-bar"></div>
 
-    <!-- LAYAR KELUAR / DIBLOKIR SAAT AKUN DIHAPUS -->
     <div id="nx-deleted-exit-screen">
       <div class="exit-title">ANDA TELAH DIKELUARKAN DARI SISTEM PEMBELI</div>
       <div class="exit-msg" id="nx-deleted-message-text">
@@ -629,12 +653,11 @@
       </div>
     </div>
 
-    <!-- HALAMAN PENDAFTARAN & LOGIN AKUN PEMBELI -->
     <section class="auth-card anim-enter" id="nx-auth-screen">
       <div class="hero-tag">GERBANG AKUN PEMBELI • DAFTAR &amp; MASUK</div>
       <h1 style="margin:0 0 6px 0;font-size:20px;">Pendaftaran Akun &amp; Masuk Beranda Pembayaran</h1>
       <p class="muted" style="margin:0 0 14px 0;">
-        Daftarkan akun baru atau masuk memakai ID Akun Web / nama yang terdaftar untuk mengakses halaman pembayaran.
+        Daftarkan nama akun dan password baru atau masuk memakai ID Akun / nama akun dan password yang terdaftar.
       </p>
 
       <div class="auth-tabs">
@@ -643,8 +666,11 @@
       </div>
 
       <div id="register-form-box" class="anim-enter">
-        <label for="reg-username-input">Nama Pembeli / Nickname</label>
+        <label for="reg-username-input">Nama Akun Pembeli</label>
         <input id="reg-username-input" type="text" placeholder="Contoh: Raka Cyber" />
+
+        <label for="reg-password-input">Password Akun</label>
+        <input id="reg-password-input" type="password" placeholder="Buat password akun pembeli" />
 
         <label for="reg-contact-input">No. HP / Kontak (Opsional)</label>
         <input id="reg-contact-input" type="text" placeholder="Contoh: 0812xxxxxxxx" />
@@ -658,6 +684,9 @@
         <label for="login-id-input">ID Akun Web atau Nama Akun</label>
         <input id="login-id-input" type="text" placeholder="Contoh: NXU-8K4M2P atau Raka Cyber" />
 
+        <label for="login-password-input">Password Akun</label>
+        <input id="login-password-input" type="password" placeholder="Masukkan password akun" />
+
         <button type="button" class="btn btn-primary" id="login-submit-btn" style="width:100%;padding:11px;">
           Masuk ke Beranda Pembayaran
         </button>
@@ -666,13 +695,12 @@
       <div class="status-box" id="auth-status-box">Silakan daftar akun baru atau masuk dengan akun yang aktif.</div>
     </section>
 
-    <!-- BERANDA UTAMA PEMBELI & HALAMAN PEMBAYARAN -->
     <div id="nx-buyer-dashboard" style="display:none;">
       <section class="hero">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
           <div>
             <div class="hero-tag">BERANDA PEMBAYARAN AKTIF • PROSES OTOMATIS</div>
-            <h1>Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
+            <h1>Top Up Pulsa, Data, E-Wallet &amp; Game Kilat!</h1>
             <p>Pilih layanan, tentukan nominal dan tujuan, lalu selesaikan pembayaran secara instan.</p>
           </div>
           <button type="button" class="btn" id="nx-logout-btn">Keluar Akun</button>
@@ -681,29 +709,29 @@
 
       <section class="card">
         <div class="card-head">
-          <h2 class="card-title">Semua Layanan</h2>
+          <h2 class="card-title">Semua Layanan Top-Up &amp; PPOB</h2>
           <span class="muted">Pilih kategori layanan</span>
         </div>
         <div class="grid-4" id="service-list">
-          <button type="button" class="service-btn active" data-service="Voucher Free Fire" data-cat="Game Populer">
-            <div class="service-code">FF</div>
-            <div><strong>Voucher Free Fire</strong></div>
-            <div class="muted">Diamond &amp; Membership</div>
-          </button>
-          <button type="button" class="service-btn" data-service="Voucher MLBB" data-cat="Game Populer">
-            <div class="service-code">ML</div>
-            <div><strong>Voucher MLBB</strong></div>
-            <div class="muted">Diamonds &amp; WDP</div>
-          </button>
-          <button type="button" class="service-btn" data-service="Pulsa All Op" data-cat="Pulsa &amp; Paket Data">
+          <button type="button" class="service-btn active" data-service="Pulsa All Op" data-cat="Pulsa &amp; Paket Data">
             <div class="service-code">PULSA</div>
             <div><strong>Pulsa All Op</strong></div>
             <div class="muted">Telkomsel, XL, Tri, Smartfren</div>
+          </button>
+          <button type="button" class="service-btn" data-service="Paket Data" data-cat="Pulsa &amp; Paket Data">
+            <div class="service-code">DATA</div>
+            <div><strong>Paket Data</strong></div>
+            <div class="muted">Kuota Harian &amp; Bulanan</div>
           </button>
           <button type="button" class="service-btn" data-service="Saldo E-Wallet" data-cat="Saldo E-Wallet">
             <div class="service-code">EWALLET</div>
             <div><strong>Saldo E-Wallet</strong></div>
             <div class="muted">DANA, GoPay, OVO, ShopeePay</div>
+          </button>
+          <button type="button" class="service-btn" data-service="Voucher Game" data-cat="Game Populer">
+            <div class="service-code">GAME</div>
+            <div><strong>Voucher Game</strong></div>
+            <div class="muted">Free Fire, MLBB &amp; Lainnya</div>
           </button>
         </div>
       </section>
@@ -730,21 +758,16 @@
         <h2 class="card-title" style="margin-bottom:12px;">Halaman Pembayaran Pesanan</h2>
 
         <label for="selected-service-input">1. Layanan Terpilih</label>
-        <input id="selected-service-input" type="text" value="Voucher Free Fire" readonly />
+        <input id="selected-service-input" type="text" value="Pulsa All Op" readonly />
 
         <label for="package-select">2. Pilih Nominal / Paket</label>
-        <select id="package-select">
-          <option value="70 Diamonds FF|10000">70 Diamonds FF — Rp 10.000</option>
-          <option value="140 Diamonds FF|20000">140 Diamonds FF — Rp 20.000</option>
-          <option value="Saldo E-Wallet Rp 10.000|11000">Saldo E-Wallet Rp 10.000 — Rp 11.000</option>
-          <option value="Saldo E-Wallet Rp 25.000|26000">Saldo E-Wallet Rp 25.000 — Rp 26.000</option>
-        </select>
+        <select id="package-select"></select>
 
-        <label for="target-input">3. Masukkan User ID Game atau Nomor HP Tujuan</label>
-        <input id="target-input" type="text" placeholder="Masukkan User ID Game atau Nomor HP tujuan" />
+        <label for="target-input">3. Masukkan Nomor HP atau User ID Tujuan</label>
+        <input id="target-input" type="text" placeholder="Contoh: 081234567890 atau User ID" />
 
-        <label for="zone-input">Server / Zona (Opsional)</label>
-        <input id="zone-input" type="text" placeholder="Contoh: 2458" />
+        <label for="zone-input">Server / Zona / Catatan (Opsional)</label>
+        <input id="zone-input" type="text" placeholder="Contoh: 2458 atau Kode Promo" />
 
         <label for="method-select">4. Metode Pembayaran</label>
         <select id="method-select">
@@ -757,9 +780,9 @@
         <div class="summary-box">
           <div>
             <div class="muted">Ringkasan Tagihan</div>
-            <div id="order-summary-label" style="font-size:13px;font-weight:700;">70 Diamonds FF • QRIS</div>
+            <div id="order-summary-label" style="font-size:13px;font-weight:700;">Pulsa Rp 10.000 • QRIS</div>
           </div>
-          <div class="total-highlight" id="order-total-preview">Rp 10.000</div>
+          <div class="total-highlight" id="order-total-preview">Rp 11.500</div>
         </div>
 
         <button type="button" class="btn btn-primary" id="checkout-btn" style="width:100%;padding:12px;font-size:13px;">
@@ -771,22 +794,54 @@
     </div>
   </div>
 
-  <!-- MODAL PANEL PENYEDIA WEB (MODE LOKAL) -->
+  <!-- MODAL PANEL PENYEDIA TOP-UP & AKUN (MODE LOKAL) -->
   <div id="nx-admin-modal">
     <div id="nx-admin-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-        <strong style="font-size:16px;">Panel Penyedia Web — Kelola Akun Pengguna</strong>
+        <strong style="font-size:16px;">Panel Penyedia Web — Top-Up &amp; Kelola Akun</strong>
         <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
       <p class="muted" style="margin:8px 0;">
-        Mode Lokal aktif: menghapus akun akan mengeluarkan pembeli dan memblokir login sampai penyedia memulihkannya.
+        Mode Lokal aktif: kelola akun pembeli (nama, password, saldo, riwayat, hapus/pulihkan) serta daftar produk &amp; status gangguan layanan.
       </p>
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
-        <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
+
+      <div class="admin-tabs">
+        <button type="button" class="auth-tab active" id="admin-tab-users-btn">Kelola Akun &amp; Riwayat</button>
+        <button type="button" class="auth-tab" id="admin-tab-catalog-btn">Produk &amp; Gangguan Top-Up</button>
       </div>
-      <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
-      <div id="nx-admin-users-list"></div>
+
+      <div id="admin-users-panel">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
+          <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
+        </div>
+        <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
+        <div id="nx-admin-users-list"></div>
+      </div>
+
+      <div id="admin-catalog-panel" style="display:none;">
+        <div class="nx-user-row">
+          <div style="font-weight:700;margin-bottom:8px;">Tambah Paket / Produk Top-Up Baru</div>
+          <label for="new-prod-service">Kategori Layanan</label>
+          <select id="new-prod-service">
+            <option value="Pulsa All Op">Pulsa All Op</option>
+            <option value="Paket Data">Paket Data</option>
+            <option value="Saldo E-Wallet">Saldo E-Wallet</option>
+            <option value="Voucher Game">Voucher Game</option>
+          </select>
+
+          <label for="new-prod-name">Nama Paket / Nominal</label>
+          <input id="new-prod-name" type="text" placeholder="Contoh: Pulsa Telkomsel Rp 50.000" />
+
+          <label for="new-prod-price">Harga Jual (Rp)</label>
+          <input id="new-prod-price" type="number" placeholder="Contoh: 51500" />
+
+          <button type="button" class="btn btn-primary" id="add-product-btn" style="width:100%;">
+            Simpan Paket ke Katalog
+          </button>
+        </div>
+        <div id="nx-admin-catalog-list" style="margin-top:8px;"></div>
+      </div>
     </div>
   </div>
 
@@ -798,13 +853,54 @@
       const SESSION_KEY = "nexus_web_session_id_v1";
       const USERS_KEY = "nexus_web_users_v1";
       const DELETED_KEY = "nexus_web_deleted_v1";
+      const CATALOG_KEY = "nexus_web_catalog_v1";
       const DELETED_MSG = "akun anda sudah di hapus harap hubungin admin";
+
+      const DEFAULT_CATALOG = [
+        { id: "PLS-10", service: "Pulsa All Op", name: "Pulsa Rp 10.000", price: 11500, status: "ACTIVE" },
+        { id: "PLS-25", service: "Pulsa All Op", name: "Pulsa Rp 25.000", price: 26500, status: "ACTIVE" },
+        { id: "PLS-50", service: "Pulsa All Op", name: "Pulsa Rp 50.000", price: 51000, status: "ACTIVE" },
+        { id: "DAT-5GB", service: "Paket Data", name: "Kuota 5GB / 30 Hari", price: 28000, status: "ACTIVE" },
+        { id: "DAT-15GB", service: "Paket Data", name: "Kuota 15GB / 30 Hari", price: 52000, status: "ACTIVE" },
+        { id: "EWL-20", service: "Saldo E-Wallet", name: "Saldo E-Wallet Rp 20.000", price: 21500, status: "ACTIVE" },
+        { id: "EWL-50", service: "Saldo E-Wallet", name: "Saldo E-Wallet Rp 50.000", price: 51500, status: "ACTIVE" },
+        { id: "GM-70DM", service: "Voucher Game", name: "70 Diamonds FF", price: 10000, status: "ACTIVE" },
+        { id: "GM-86DM", service: "Voucher Game", name: "86 Diamonds MLBB", price: 22000, status: "ACTIVE" }
+      ];
 
       function makeLocalWebId() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
         let out = "NXU-";
         for (let i = 0; i < 6; i++) out += chars[Math.floor(Math.random() * chars.length)];
         return out;
+      }
+
+      function getCatalog() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(CATALOG_KEY) || "null");
+          if (Array.isArray(parsed) && parsed.length) return parsed;
+        } catch (_) {}
+        localStorage.setItem(CATALOG_KEY, JSON.stringify(DEFAULT_CATALOG));
+        return DEFAULT_CATALOG.slice();
+      }
+
+      function saveCatalog(list) {
+        localStorage.setItem(CATALOG_KEY, JSON.stringify(list));
+      }
+
+      function populatePackageSelect() {
+        const serviceName = document.getElementById("selected-service-input").value;
+        const selectEl = document.getElementById("package-select");
+        const catalog = getCatalog();
+        const filtered = catalog.filter(item => item.service === serviceName);
+        const items = filtered.length ? filtered : catalog;
+
+        selectEl.innerHTML = items.map(item => {
+          const gangguLabel = item.status === "GANGGUAN" ? " [GANGGUAN]" : "";
+          return `<option value="${item.id}|${item.name}|${item.price}|${item.status}">${item.name} — ${formatRp(item.price)}${gangguLabel}</option>`;
+        }).join("");
+
+        updateOrderSummaryPreview();
       }
 
       function getDeletedIds() {
@@ -842,10 +938,11 @@
         const deletedIds = getDeletedIds();
         return readUsersRaw().map(u => {
           if (!u || !u.webId) return null;
+          const history = Array.isArray(u.history) ? u.history : [];
           if (deletedIds.includes(u.webId)) {
-            return { ...u, status: "DELETED" };
+            return { ...u, password: u.password || "-", history, status: "DELETED" };
           }
-          return { ...u, status: u.status || "ACTIVE" };
+          return { ...u, password: u.password || "-", history, status: u.status || "ACTIVE" };
         }).filter(Boolean);
       }
 
@@ -856,7 +953,9 @@
         return users.find(u => u.webId === sessionId) || {
           webId: sessionId,
           username: "Akun Terdaftar",
+          password: "-",
           balance: 0,
+          history: [],
           status: isAccountDeleted(sessionId) ? "DELETED" : "ACTIVE"
         };
       }
@@ -867,8 +966,10 @@
         const normalized = {
           webId: userObj.webId,
           username: userObj.username || "Pembeli",
+          password: userObj.password || "-",
           contact: userObj.contact || "",
           balance: Math.max(0, Number(userObj.balance || 0)),
+          history: Array.isArray(userObj.history) ? userObj.history : [],
           status
         };
         const list = readUsersRaw();
@@ -879,6 +980,16 @@
           list.unshift(normalized);
         }
         saveLocalUsers(list);
+      }
+
+      function appendUserHistory(webId, entryText) {
+        const users = getAllUsersNormalized();
+        const idx = users.findIndex(u => u.webId === webId);
+        if (idx < 0) return;
+        const nowStr = new Date().toLocaleString("id-ID", { hour12: false });
+        const nextHistory = [{ time: nowStr, detail: entryText }, ...(users[idx].history || [])].slice(0, 30);
+        users[idx].history = nextHistory;
+        saveLocalUsers(users);
       }
 
       function formatRp(n) {
@@ -893,13 +1004,15 @@
       }
 
       function updateOrderSummaryPreview() {
-        const pkgRaw = document.getElementById("package-select").value;
-        const [productName, priceStr] = pkgRaw.split("|");
+        const pkgRaw = document.getElementById("package-select").value || "|Pulsa Rp 10.000|11500|ACTIVE";
+        const parts = pkgRaw.split("|");
+        const productName = parts[1] || "Paket";
+        const total = Number(parts[2] || 10000);
+        const status = parts[3] || "ACTIVE";
         const methodText = document.getElementById("method-select").selectedOptions[0]?.textContent || "QRIS";
-        const total = Number(priceStr || 10000);
         const labelEl = document.getElementById("order-summary-label");
         const priceEl = document.getElementById("order-total-preview");
-        labelEl.textContent = `${productName} • ${methodText}`;
+        labelEl.textContent = `${productName} • ${methodText}${status === "GANGGUAN" ? " (GANGGUAN)" : ""}`;
         priceEl.textContent = formatRp(total);
         flashEl(priceEl);
       }
@@ -1033,7 +1146,7 @@
           buyerInput.value = user.contact ? `${user.username} / ${user.contact}` : user.username;
         }
 
-        updateOrderSummaryPreview();
+        populatePackageSelect();
         bindBarEvents();
       }
 
@@ -1096,11 +1209,32 @@
         logBox.classList.add("anim-enter");
       });
 
+      document.getElementById("admin-tab-users-btn").addEventListener("click", () => {
+        document.getElementById("admin-tab-users-btn").classList.add("active");
+        document.getElementById("admin-tab-catalog-btn").classList.remove("active");
+        document.getElementById("admin-users-panel").style.display = "block";
+        document.getElementById("admin-catalog-panel").style.display = "none";
+        window.NexusAccountAdmin.loadUsers();
+      });
+
+      document.getElementById("admin-tab-catalog-btn").addEventListener("click", () => {
+        document.getElementById("admin-tab-catalog-btn").classList.add("active");
+        document.getElementById("admin-tab-users-btn").classList.remove("active");
+        document.getElementById("admin-catalog-panel").style.display = "block";
+        document.getElementById("admin-users-panel").style.display = "none";
+        window.NexusAccountAdmin.renderCatalog();
+      });
+
       document.getElementById("register-submit-btn").addEventListener("click", () => {
         const username = document.getElementById("reg-username-input").value.trim();
+        const password = document.getElementById("reg-password-input").value.trim();
         const contact = document.getElementById("reg-contact-input").value.trim();
         if (!username) {
-          document.getElementById("auth-status-box").textContent = "Silakan isi nama pembeli terlebih dahulu.";
+          document.getElementById("auth-status-box").textContent = "Silakan isi nama akun pembeli terlebih dahulu.";
+          return;
+        }
+        if (!password) {
+          document.getElementById("auth-status-box").textContent = "Silakan isi password akun terlebih dahulu.";
           return;
         }
 
@@ -1112,14 +1246,16 @@
         const newUser = {
           webId: newId,
           username,
+          password,
           contact,
           balance: 0,
-          status: "ACTIVE"
+          status: "ACTIVE",
+          history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Daftar akun baru" }]
         };
 
         playLoginTransition(
           "Mendaftarkan Akun...",
-          "Membuat ID Akun Web & membuka beranda pembayaran",
+          "Menyimpan nama akun, password & membuka beranda",
           () => {
             saveUserRecord(newUser);
             localStorage.setItem(SESSION_KEY, newId);
@@ -1131,6 +1267,7 @@
 
       document.getElementById("login-submit-btn").addEventListener("click", () => {
         const query = document.getElementById("login-id-input").value.trim();
+        const passInput = document.getElementById("login-password-input").value.trim();
         if (!query) {
           document.getElementById("auth-status-box").textContent = "Masukkan ID Akun Web atau Nama Akun untuk masuk.";
           return;
@@ -1157,10 +1294,16 @@
           return;
         }
 
+        if (matched.password && matched.password !== "-" && passInput !== matched.password) {
+          document.getElementById("auth-status-box").textContent = "Password akun salah. Silakan periksa kembali.";
+          return;
+        }
+
         playLoginTransition(
           "Masuk ke Beranda...",
           `Selamat datang kembali, ${matched.username}`,
           () => {
+            appendUserHistory(matched.webId, "Login ke beranda pembayaran");
             localStorage.setItem(SESSION_KEY, matched.webId);
             document.getElementById("buyer-name").value = matched.contact ? `${matched.username} / ${matched.contact}` : matched.username;
             renderUI();
@@ -1178,8 +1321,84 @@
         showAuthView(DELETED_MSG);
       });
 
+      document.getElementById("add-product-btn").addEventListener("click", () => {
+        const service = document.getElementById("new-prod-service").value;
+        const name = document.getElementById("new-prod-name").value.trim();
+        const price = Number(document.getElementById("new-prod-price").value);
+        if (!name || !Number.isFinite(price) || price <= 0) {
+          alert("Isi nama paket dan harga jual (Rp) yang valid.");
+          return;
+        }
+        const catalog = getCatalog();
+        catalog.unshift({
+          id: "PRD-" + Date.now().toString().slice(-6),
+          service,
+          name,
+          price,
+          status: "ACTIVE"
+        });
+        saveCatalog(catalog);
+        document.getElementById("new-prod-name").value = "";
+        document.getElementById("new-prod-price").value = "";
+        populatePackageSelect();
+        window.NexusAccountAdmin.renderCatalog();
+      });
+
       window.NexusAccountAdmin = {
         open: openAdminPanel,
+        renderCatalog() {
+          const listEl = document.getElementById("nx-admin-catalog-list");
+          const catalog = getCatalog();
+          listEl.innerHTML = catalog.map(item => {
+            const isGangguan = item.status === "GANGGUAN";
+            return `
+              <div class="nx-user-row">
+                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                  <div>
+                    <span class="nx-badge-id">${item.service}</span>
+                    <strong style="margin-left:6px;">${item.name}</strong>
+                    <span style="margin-left:6px;font-size:12px;color:${isGangguan ? "#f87171" : "#4ade80"};">[${item.status}]</span>
+                  </div>
+                  <div>Harga: <strong>${formatRp(item.price)}</strong></div>
+                </div>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.editProductPrice('${item.id}')">Ubah Harga</button>
+                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleProductStatus('${item.id}')">${isGangguan ? "Set Aktif" : "Set Gangguan"}</button>
+                  <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.deleteProduct('${item.id}')">Hapus Paket</button>
+                </div>
+              </div>
+            `;
+          }).join("");
+        },
+        editProductPrice(id) {
+          const catalog = getCatalog();
+          const idx = catalog.findIndex(x => x.id === id);
+          if (idx < 0) return;
+          const v = prompt("Harga baru (Rp) untuk " + catalog[idx].name + ":", String(catalog[idx].price));
+          if (v === null || v.trim() === "") return;
+          const num = Number(v);
+          if (!Number.isFinite(num) || num <= 0) return;
+          catalog[idx].price = num;
+          saveCatalog(catalog);
+          populatePackageSelect();
+          this.renderCatalog();
+        },
+        toggleProductStatus(id) {
+          const catalog = getCatalog();
+          const idx = catalog.findIndex(x => x.id === id);
+          if (idx < 0) return;
+          catalog[idx].status = catalog[idx].status === "GANGGUAN" ? "ACTIVE" : "GANGGUAN";
+          saveCatalog(catalog);
+          populatePackageSelect();
+          this.renderCatalog();
+        },
+        deleteProduct(id) {
+          if (!confirm("Hapus paket ini dari katalog?")) return;
+          const next = getCatalog().filter(x => x.id !== id);
+          saveCatalog(next);
+          populatePackageSelect();
+          this.renderCatalog();
+        },
         loadUsers() {
           const statusEl = document.getElementById("nx-admin-status");
           const listEl = document.getElementById("nx-admin-users-list");
@@ -1196,6 +1415,9 @@
             const isSuspended = u.status === "SUSPENDED";
             const badgeColor = isDeleted ? "#f87171" : (isSuspended ? "#fbbf24" : "#4ade80");
             const badgeLabel = isDeleted ? "DELETED (DIBLOKIR)" : (isSuspended ? "SUSPENDED" : "ACTIVE");
+            const historyItems = Array.isArray(u.history) && u.history.length
+              ? u.history.map(h => `<div>• [${h.time}] ${h.detail}</div>`).join("")
+              : '<div class="muted">Belum ada riwayat pembeli.</div>';
 
             return `
               <div class="nx-user-row">
@@ -1207,16 +1429,29 @@
                   </div>
                   <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
                 </div>
+
+                <div class="nx-meta-grid">
+                  <div><strong>Nama Akun:</strong> ${u.username}</div>
+                  <div><strong>Password:</strong> <code>${u.password || "-"}</code></div>
+                  ${u.contact ? `<div><strong>Kontak:</strong> ${u.contact}</div>` : ""}
+                </div>
+
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                   ${isDeleted
                     ? `<button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.restoreUser('${u.webId}')">Pulihkan &amp; Izinkan Masuk</button>`
                     : `
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
+                      <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'password')">Ubah Password</button>
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
                       <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Keluarkan</button>
                     `
                   }
+                </div>
+
+                <div class="nx-history-box">
+                  <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">Riwayat Pembeli (${(u.history || []).length})</div>
+                  ${historyItems}
                 </div>
               </div>
             `;
@@ -1237,10 +1472,17 @@
             const num = Number(v);
             if (!Number.isFinite(num) || num < 0) return;
             users[idx].balance = num;
+            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Penyedia mengatur saldo menjadi ${formatRp(num)}` }, ...(users[idx].history || [])];
+          } else if (field === "password") {
+            const v = prompt("Password baru untuk " + webId + ":", String(users[idx].password || ""));
+            if (v === null || !v.trim()) return;
+            users[idx].password = v.trim();
+            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Penyedia mengubah password akun" }, ...(users[idx].history || [])];
           } else {
-            const v = prompt("Nama baru untuk " + webId + ":", String(users[idx].username || ""));
+            const v = prompt("Nama akun baru untuk " + webId + ":", String(users[idx].username || ""));
             if (v === null || !v.trim()) return;
             users[idx].username = v.trim();
+            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Penyedia mengubah nama akun menjadi ${v.trim()}` }, ...(users[idx].history || [])];
           }
 
           saveLocalUsers(users);
@@ -1255,7 +1497,9 @@
           const users = getAllUsersNormalized();
           const idx = users.findIndex(u => u.webId === webId);
           if (idx < 0) return;
-          users[idx].status = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+          const nextStatus = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+          users[idx].status = nextStatus;
+          users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Status akun diubah menjadi ${nextStatus}` }, ...(users[idx].history || [])];
           saveLocalUsers(users);
           renderUI();
           this.loadUsers();
@@ -1268,9 +1512,22 @@
 
           const users = readUsersRaw();
           const idx = users.findIndex(u => u && u.webId === webId);
+          const existingHistory = idx >= 0 && Array.isArray(users[idx].history) ? users[idx].history : [];
           const deletedRec = idx >= 0
-            ? { ...users[idx], status: "DELETED" }
-            : { webId, username: "Akun Terhapus", contact: "", balance: 0, status: "DELETED" };
+            ? {
+                ...users[idx],
+                status: "DELETED",
+                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dihapus oleh penyedia (akses diblokir)" }, ...existingHistory]
+              }
+            : {
+                webId,
+                username: "Akun Terhapus",
+                password: "-",
+                contact: "",
+                balance: 0,
+                status: "DELETED",
+                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dihapus oleh penyedia (akses diblokir)" }]
+              };
 
           if (idx >= 0) {
             users[idx] = deletedRec;
@@ -1292,9 +1549,22 @@
 
           const users = readUsersRaw();
           const idx = users.findIndex(u => u && u.webId === webId);
+          const existingHistory = idx >= 0 && Array.isArray(users[idx].history) ? users[idx].history : [];
           const restoredRec = idx >= 0
-            ? { ...users[idx], status: "ACTIVE" }
-            : { webId, username: "Pembeli Umum", contact: "", balance: 0, status: "ACTIVE" };
+            ? {
+                ...users[idx],
+                status: "ACTIVE",
+                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dipulihkan & diaktifkan oleh penyedia" }, ...existingHistory]
+              }
+            : {
+                webId,
+                username: "Pembeli Umum",
+                password: "-",
+                contact: "",
+                balance: 0,
+                status: "ACTIVE",
+                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dipulihkan & diaktifkan oleh penyedia" }]
+              };
 
           if (idx >= 0) {
             users[idx] = restoredRec;
@@ -1314,7 +1584,7 @@
           const svcInput = document.getElementById("selected-service-input");
           svcInput.value = btn.dataset.service;
           flashEl(svcInput);
-          updateOrderSummaryPreview();
+          populatePackageSelect();
         });
       });
 
@@ -1338,6 +1608,7 @@
         const nominal = Number(prompt("Masukkan nominal top up saldo simulasi (Rp):", "20000") || "0");
         if (!Number.isFinite(nominal) || nominal <= 0) return;
         user.balance = Number(user.balance || 0) + nominal;
+        user.history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Top up saldo ${formatRp(nominal)}` }, ...(user.history || [])];
         saveUserRecord(user);
         renderUI();
       });
@@ -1356,16 +1627,23 @@
           document.getElementById("order-status-box").textContent = "Akun web sedang dinonaktifkan oleh penyedia web.";
           return;
         }
-        const pkgRaw = document.getElementById("package-select").value;
-        const [productName, priceStr] = pkgRaw.split("|");
-        const total = Number(priceStr || 10000);
+        const pkgRaw = document.getElementById("package-select").value || "|Pulsa Rp 10.000|11500|ACTIVE";
+        const parts = pkgRaw.split("|");
+        const productName = parts[1] || "Paket";
+        const total = Number(parts[2] || 10000);
+        const pkgStatus = parts[3] || "ACTIVE";
         const target = document.getElementById("target-input").value.trim();
         const zone = document.getElementById("zone-input").value.trim();
         const method = document.getElementById("method-select").value;
         const buyerName = document.getElementById("buyer-name").value.trim() || user.username;
 
+        if (pkgStatus === "GANGGUAN") {
+          document.getElementById("order-status-box").textContent = `Layanan ${productName} sedang GANGGUAN oleh penyedia. Silakan pilih paket lain.`;
+          return;
+        }
+
         if (!target) {
-          document.getElementById("order-status-box").textContent = "Silakan isi User ID Game atau Nomor HP tujuan terlebih dahulu.";
+          document.getElementById("order-status-box").textContent = "Silakan isi Nomor HP atau User ID tujuan terlebih dahulu.";
           return;
         }
 
@@ -1375,16 +1653,21 @@
             return;
           }
           user.balance = Number(user.balance) - total;
-          saveUserRecord(user);
-          renderUI();
         }
 
         const invId = "NX-" + Date.now();
         const sn = "SN" + Math.random().toString(36).slice(2, 10).toUpperCase();
-        const box = document.getElementById("order-status-box");
+        const serviceVal = document.getElementById("selected-service-input").value;
+        user.history = [
+          { time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `${serviceVal} • ${invId}: ${productName} ke ${target} (${formatRp(total)} via ${method})` },
+          ...(user.history || [])
+        ];
+        saveUserRecord(user);
+        renderUI();
 
+        const box = document.getElementById("order-status-box");
         box.textContent =
-          `Invoice: ${invId}\nID Akun Web: ${user.webId}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
+          `Invoice: ${invId}\nLayanan: ${serviceVal}\nID Akun Web: ${user.webId}\nNama Akun: ${user.username}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
         flashEl(box);
       });
 
