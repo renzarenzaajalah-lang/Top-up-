@@ -692,7 +692,30 @@
         checkHashTrigger();
         syncAccountToBackend();
       });
+    })();    })();
+  </script>
+  <script>
+    (function () {
+      const DEFAULT_API_BASE = "https://932b44a89d42c5.app.lhr.life";
+      const savedOverride = localStorage.getItem("NEXUS_API_BASE_OVERRIDE");
+      window.NEXUS_API_BASE = (savedOverride && savedOverride.trim()) || window.NEXUS_API_BASE || DEFAULT_API_BASE;
+
+      window.setNexusApiBase = function (url) {
+        const clean = String(url || "").trim().replace(/\/+$/, "");
+        if (!clean) {
+          localStorage.removeItem("NEXUS_API_BASE_OVERRIDE");
+          window.NEXUS_API_BASE = DEFAULT_API_BASE;
+          return window.NEXUS_API_BASE;
+        }
+        localStorage.setItem("NEXUS_API_BASE_OVERRIDE", clean);
+        window.NEXUS_API_BASE = clean;
+        return window.NEXUS_API_BASE;
+      };
     })();
+  </script>
+</body>
+</html>
+
   </script>
 </body>
 </html>
