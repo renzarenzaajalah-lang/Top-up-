@@ -14,8 +14,6 @@
       --accent: #38bdf8;
       --accent-2: #818cf8;
       --border: rgba(148, 163, 184, 0.2);
-      --ok: #22c55e;
-      --warn: #f59e0b;
     }
 
     * { box-sizing: border-box; }
@@ -167,12 +165,6 @@
     .grid-4 {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-      gap: 10px;
-    }
-
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 10px;
     }
 
@@ -380,7 +372,7 @@
     </section>
   </div>
 
-  <!-- MODAL PANEL PENYEDIA WEB -->
+  <!-- MODAL PANEL PENYEDIA WEB (TERSEMBUNYI DARI TAMPILAN PEMBELI) -->
   <div id="nx-admin-modal">
     <div id="nx-admin-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -388,7 +380,7 @@
         <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
       <p class="muted" style="margin:8px 0;">
-        Masukkan PIN Penyedia Web (sesuai <code>ADMIN_PIN</code> di <code>.env</code> backend, default <code>123456</code>) untuk mengatur saldo, nama, dan status akun pengguna.
+        Masukkan PIN Penyedia Web untuk mengatur saldo, nama, dan status akun pengguna.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <input id="nx-admin-pin-input" type="password" placeholder="Masukkan PIN Penyedia Web" style="flex:1;min-width:170px;margin-bottom:0;" />
@@ -400,7 +392,6 @@
   </div>
 
   <script>
-    // Isi URL tunnel backend aktif kamu di bawah jika ingin sinkronisasi ke server.js
     window.NEXUS_API_BASE = window.NEXUS_API_BASE || "";
 
     (function () {
@@ -436,6 +427,10 @@
         return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
       }
 
+      function openAdminPanel() {
+        document.getElementById("nx-admin-modal").style.display = "block";
+      }
+
       function renderAccountUI() {
         const acc = getAccount();
         const bar = document.getElementById("nx-user-bar");
@@ -445,14 +440,10 @@
 
         bar.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <span>ID Akun Web:</span>
+            <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
             <span class="nx-badge-id" id="nx-web-id-code">${acc.webId}</span>
             <button type="button" class="btn" id="nx-copy-id-btn">Salin ID</button>
             ${statusText}
-          </div>
-          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="btn" id="nx-edit-acc-btn">Ganti Nama / ID</button>
-            <button type="button" class="btn btn-primary" id="nx-open-admin-btn">Penyedia Web</button>
           </div>
         `;
 
@@ -472,21 +463,26 @@
           setTimeout(() => (this.textContent = "Salin ID"), 1500);
         };
 
-        document.getElementById("nx-edit-acc-btn").onclick = async function () {
-          const nextName = prompt("Masukkan Nama Akun Web:", acc.username);
-          if (nextName === null) return;
-          const nextId = prompt("ID Akun Web (biarkan tetap atau isi ID akun lama):", acc.webId);
-          acc.username = nextName.trim() || acc.username;
-          if (nextId && nextId.trim()) acc.webId = nextId.trim().toUpperCase();
-          saveAccount(acc);
-          renderAccountUI();
-          await syncAccountToBackend();
-        };
-
-        document.getElementById("nx-open-admin-btn").onclick = function () {
-          document.getElementById("nx-admin-modal").style.display = "block";
+        let taps = 0;
+        let lastTap = 0;
+        document.getElementById("nx-secret-trigger").onclick = function () {
+          const now = Date.now();
+          taps = now - lastTap < 1500 ? taps + 1 : 1;
+          lastTap = now;
+          if (taps >= 5) {
+            taps = 0;
+            openAdminPanel();
+          }
         };
       }
+
+      function checkHashTrigger() {
+        if (window.location.hash === "#penyedia") {
+          openAdminPanel();
+        }
+      }
+
+      window.addEventListener("hashchange", checkHashTrigger);
 
       async function syncAccountToBackend() {
         const acc = getAccount();
@@ -513,6 +509,7 @@
       }
 
       window.NexusAccountAdmin = {
+        open: openAdminPanel,
         async loadUsers() {
           const pin = document.getElementById("nx-admin-pin-input").value.trim();
           const statusEl = document.getElementById("nx-admin-status");
@@ -692,6 +689,7 @@
 
       document.addEventListener("DOMContentLoaded", function () {
         renderAccountUI();
+        checkHashTrigger();
         syncAccountToBackend();
       });
     })();
