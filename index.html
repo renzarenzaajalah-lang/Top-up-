@@ -6,30 +6,172 @@
   <title>NexusTopUp — Anime Cyber Top Up</title>
   <style>
     :root {
-      --bg: #070b16;
-      --card: #0f172a;
-      --card-2: #162038;
+      --bg: #040711;
+      --card: rgba(15, 23, 42, 0.92);
+      --card-2: rgba(22, 32, 56, 0.95);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
       --accent-2: #818cf8;
+      --neon-pink: #ec4899;
+      --success: #4ade80;
+      --danger: #f87171;
       --border: rgba(148, 163, 184, 0.2);
     }
 
     * { box-sizing: border-box; }
 
+    /* EFEK LUAR: Ambient Glow & Scanline Latar Belakang */
     body {
       margin: 0;
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at top, #132142 0%, var(--bg) 55%);
+      background:
+        radial-gradient(circle at 12% 0%, rgba(56, 189, 248, 0.2), transparent 45%),
+        radial-gradient(circle at 88% 8%, rgba(129, 140, 248, 0.2), transparent 45%),
+        radial-gradient(circle at 50% 100%, rgba(236, 72, 153, 0.12), transparent 50%),
+        var(--bg);
       color: var(--text);
       min-height: 100vh;
       padding: 14px;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: -25%;
+      background:
+        radial-gradient(circle at 20% 25%, rgba(56, 189, 248, 0.14), transparent 36%),
+        radial-gradient(circle at 80% 30%, rgba(236, 72, 153, 0.12), transparent 38%);
+      filter: blur(28px);
+      pointer-events: none;
+      z-index: 0;
+      animation: ambientFloat 12s ease-in-out infinite alternate;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0.018) 0px,
+        rgba(255, 255, 255, 0.018) 1px,
+        transparent 1px,
+        transparent 4px
+      );
+      pointer-events: none;
+      z-index: 0;
     }
 
     .wrap {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* KEYFRAMES ANIMASI */
+    @keyframes ambientFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-2%, 2%, 0) scale(1.06); }
+    }
+
+    @keyframes fadeSlideIn {
+      0% { opacity: 0; transform: translateY(14px) scale(0.985); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes fadeSlideOut {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-10px) scale(0.98); }
+    }
+
+    @keyframes dashboardReveal {
+      0% { opacity: 0; transform: translateY(18px) scale(0.975); filter: blur(4px); }
+      100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+    }
+
+    @keyframes shimmerSweep {
+      0% { transform: translateX(-130%) skewX(-20deg); }
+      60%, 100% { transform: translateX(240%) skewX(-20deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.35); }
+      50% { box-shadow: 0 0 18px 2px rgba(56, 189, 248, 0.28); }
+    }
+
+    @keyframes valuePop {
+      0% { transform: scale(0.94); filter: brightness(1.45); }
+      100% { transform: scale(1); filter: brightness(1); }
+    }
+
+    .anim-enter {
+      animation: fadeSlideIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-exit {
+      animation: fadeSlideOut 0.26s ease forwards;
+    }
+
+    .anim-dashboard-enter {
+      animation: dashboardReveal 0.52s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    .anim-dashboard-enter .card,
+    .anim-dashboard-enter .hero {
+      animation: fadeSlideIn 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .anim-dashboard-enter .hero { animation-delay: 0.04s; }
+    .anim-dashboard-enter .card:nth-of-type(1) { animation-delay: 0.1s; }
+    .anim-dashboard-enter .card:nth-of-type(2) { animation-delay: 0.16s; }
+    .anim-dashboard-enter .card:nth-of-type(3) { animation-delay: 0.22s; }
+
+    .pop-flash {
+      animation: valuePop 0.32s ease;
+    }
+
+    /* OVERLAY ANIMASI PROSES LOGIN */
+    #nx-login-transition {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 17, 0.86);
+      backdrop-filter: blur(6px);
+      z-index: 9998;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .login-loader-box {
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.98), rgba(22, 32, 56, 0.96));
+      border: 1px solid rgba(56, 189, 248, 0.5);
+      border-radius: 20px;
+      padding: 22px 26px;
+      text-align: center;
+      max-width: 340px;
+      width: 100%;
+      box-shadow: 0 18px 45px rgba(2, 6, 23, 0.8), 0 0 28px rgba(56, 189, 248, 0.2);
+      animation: fadeSlideIn 0.25s ease both;
+    }
+
+    .cyber-spinner {
+      width: 44px;
+      height: 44px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      border: 3px solid rgba(56, 189, 248, 0.2);
+      border-top-color: var(--accent);
+      border-right-color: var(--neon-pink);
+      animation: spinLoader 0.8s linear infinite;
+    }
+
+    @keyframes spinLoader {
+      to { transform: rotate(360deg); }
     }
 
     .topbar {
@@ -38,29 +180,38 @@
       justify-content: space-between;
       gap: 12px;
       background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 18px;
       padding: 12px 16px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.55);
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .topbar:hover {
+      border-color: rgba(56, 189, 248, 0.48);
+      box-shadow: 0 12px 34px rgba(2, 6, 23, 0.68), 0 0 20px rgba(56, 189, 248, 0.12);
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
     }
 
     .logo {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--neon-pink));
       display: grid;
       place-items: center;
-      font-weight: 800;
+      font-weight: 900;
       color: #041024;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.38);
+      animation: pulseGlow 3s ease-in-out infinite;
     }
 
-    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-title { font-weight: 800; font-size: 16px; letter-spacing: 0.2px; }
     .brand-sub { font-size: 12px; color: var(--muted); }
 
     .top-right {
@@ -76,14 +227,20 @@
       border-radius: 999px;
       padding: 6px 12px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .pill:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.45);
     }
 
     #nx-user-bar {
       margin-top: 10px;
       padding: 10px 14px;
       border-radius: 14px;
-      background: rgba(15, 23, 42, 0.92);
+      background: var(--card);
       border: 1px solid rgba(56, 189, 248, 0.3);
       display: flex;
       flex-wrap: wrap;
@@ -91,6 +248,7 @@
       justify-content: space-between;
       gap: 8px;
       font-size: 13px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .nx-badge-id {
@@ -103,52 +261,138 @@
       font-weight: 700;
     }
 
+    /* EFEK DALAM TOMBOL: Shimmer & Hover */
     .btn {
+      position: relative;
+      overflow: hidden;
       background: var(--card-2);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 7px 12px;
+      padding: 8px 13px;
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: rgba(56, 189, 248, 0.5);
+    }
+
+    .btn:active { transform: scale(0.97); }
 
     .btn-primary {
       background: linear-gradient(135deg, var(--accent), var(--accent-2));
-      color: #051024;
+      color: #041024;
       border: none;
+      box-shadow: 0 6px 22px rgba(56, 189, 248, 0.28);
+    }
+
+    .btn-primary::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 48%;
+      height: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.42),
+        transparent
+      );
+      animation: shimmerSweep 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .auth-card {
+      margin-top: 14px;
+      background: linear-gradient(145deg, rgba(15, 23, 42, 0.96), rgba(22, 32, 56, 0.92));
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 16px 40px rgba(2, 6, 23, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .auth-tab {
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #080e1d;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .auth-tab.active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.22), rgba(129, 140, 248, 0.22));
+      border-color: var(--accent);
+      color: var(--text);
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.18);
     }
 
     .hero {
       margin-top: 12px;
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.14), rgba(129, 140, 248, 0.14));
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.18), rgba(129, 140, 248, 0.16), rgba(236, 72, 153, 0.12));
+      border: 1px solid rgba(56, 189, 248, 0.34);
+      border-radius: 20px;
+      padding: 20px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 35%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.12), transparent);
+      animation: shimmerSweep 5.5s ease-in-out infinite;
+      pointer-events: none;
     }
 
     .hero-tag {
       display: inline-block;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       color: #7dd3fc;
-      background: rgba(14, 165, 233, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      padding: 4px 10px;
+      background: rgba(14, 165, 233, 0.16);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      padding: 4px 11px;
       border-radius: 999px;
       margin-bottom: 8px;
     }
 
-    .hero h1 { margin: 0 0 6px 0; font-size: 21px; }
+    .hero h1 { margin: 0 0 6px 0; font-size: 22px; }
     .hero p { margin: 0; color: var(--muted); font-size: 13px; }
 
     .card {
       margin-top: 12px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 16px;
+      border-radius: 18px;
       padding: 16px;
+      box-shadow: 0 10px 28px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+      transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(56, 189, 248, 0.34);
+      box-shadow: 0 14px 34px rgba(2, 6, 23, 0.6), 0 0 18px rgba(56, 189, 248, 0.09);
     }
 
     .card-head {
@@ -159,7 +403,7 @@
       margin-bottom: 12px;
     }
 
-    .card-title { font-weight: 700; font-size: 15px; margin: 0; }
+    .card-title { font-weight: 800; font-size: 15px; margin: 0; }
     .muted { color: var(--muted); font-size: 12px; }
 
     .grid-4 {
@@ -169,25 +413,34 @@
     }
 
     .service-btn {
+      position: relative;
+      overflow: hidden;
       background: var(--card-2);
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      border-radius: 14px;
+      padding: 13px;
       text-align: left;
       color: var(--text);
       cursor: pointer;
+      transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .service-btn:hover {
+      transform: translateY(-2px);
+      border-color: rgba(56, 189, 248, 0.55);
     }
 
     .service-btn.active {
       border-color: var(--accent);
-      box-shadow: 0 0 0 1px var(--accent);
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.2), rgba(129, 140, 248, 0.12), rgba(22, 32, 56, 0.98));
+      box-shadow: 0 0 0 1px var(--accent), 0 10px 24px rgba(56, 189, 248, 0.22);
     }
 
     .service-code {
       display: inline-block;
       font-size: 11px;
       font-weight: 800;
-      padding: 3px 7px;
+      padding: 3px 8px;
       border-radius: 6px;
       background: rgba(56, 189, 248, 0.18);
       color: #7dd3fc;
@@ -203,54 +456,104 @@
 
     input, select {
       width: 100%;
-      background: #070d1b;
+      background: #060b17;
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 10px;
+      border-radius: 11px;
       padding: 10px 12px;
       font-size: 13px;
       margin-bottom: 10px;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
     .balance-box {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
+      background: linear-gradient(135deg, rgba(22, 32, 56, 0.96), rgba(16, 185, 129, 0.08));
+      border: 1px solid rgba(74, 222, 128, 0.28);
+      border-radius: 14px;
+      padding: 13px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
       margin-top: 4px;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
     }
 
-    .balance-val { font-size: 18px; font-weight: 800; color: #4ade80; }
+    .balance-val { font-size: 18px; font-weight: 800; color: var(--success); }
+
+    .summary-box {
+      background: linear-gradient(135deg, rgba(8, 14, 29, 0.94), rgba(56, 189, 248, 0.08));
+      border: 1px dashed rgba(56, 189, 248, 0.45);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .total-highlight {
+      font-size: 16px;
+      font-weight: 900;
+      color: #7dd3fc;
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.35);
+    }
 
     .status-box {
       margin-top: 12px;
-      background: #070d1b;
-      border: 1px solid var(--border);
+      background: #060b17;
+      border: 1px solid rgba(56, 189, 248, 0.22);
       border-radius: 12px;
       padding: 12px;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-wrap;
+      box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.45);
     }
 
-    #nx-blocked-banner {
+    #nx-deleted-exit-screen {
       display: none;
-      margin-top: 12px;
-      background: rgba(127, 29, 29, 0.35);
-      border: 1px solid rgba(248, 113, 113, 0.65);
-      border-radius: 16px;
-      padding: 16px;
+      margin-top: 14px;
+      background: linear-gradient(145deg, rgba(127, 29, 29, 0.45), rgba(15, 23, 42, 0.96));
+      border: 1px solid rgba(248, 113, 113, 0.72);
+      border-radius: 20px;
+      padding: 22px;
+      text-align: center;
+      box-shadow: 0 16px 40px rgba(69, 10, 10, 0.5), 0 0 26px rgba(248, 113, 113, 0.16);
+    }
+
+    .exit-title {
+      font-size: 18px;
+      font-weight: 900;
+      color: #fca5a5;
+      margin-bottom: 8px;
+    }
+
+    .exit-msg {
+      font-size: 14px;
+      font-weight: 700;
+      color: #fecaca;
+      background: rgba(153, 27, 27, 0.48);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 14px;
     }
 
     #nx-admin-modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.85);
+      background: rgba(2, 6, 23, 0.88);
+      backdrop-filter: blur(4px);
       z-index: 9999;
       padding: 14px;
       overflow-y: auto;
@@ -260,9 +563,11 @@
       max-width: 760px;
       margin: 24px auto;
       background: var(--card);
-      border: 1px solid rgba(56, 189, 248, 0.35);
-      border-radius: 16px;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      border-radius: 18px;
       padding: 16px;
+      box-shadow: 0 20px 50px rgba(2, 6, 23, 0.85);
+      animation: fadeSlideIn 0.28s ease both;
     }
 
     .nx-user-row {
@@ -271,48 +576,113 @@
       border-radius: 12px;
       padding: 12px;
       margin-top: 10px;
+      transition: border-color 0.2s ease;
+    }
+
+    .nx-user-row:hover {
+      border-color: rgba(56, 189, 248, 0.4);
     }
   </style>
 </head>
 <body>
+  <!-- ANIMASI SAAT PROSES LOGIN / PENDAFTARAN -->
+  <div id="nx-login-transition">
+    <div class="login-loader-box">
+      <div class="cyber-spinner"></div>
+      <div id="nx-login-anim-title" style="font-weight:800;font-size:15px;color:#7dd3fc;margin-bottom:4px;">
+        Memverifikasi Akun...
+      </div>
+      <div id="nx-login-anim-sub" class="muted">Menyiapkan beranda pembayaran NexusTopUp</div>
+    </div>
+  </div>
+
   <div class="wrap">
     <header class="topbar">
       <div class="brand">
         <div class="logo">NT</div>
         <div>
           <div class="brand-title">NexusTopUp</div>
-          <div class="brand-sub">Anime Cyber Top Up • Game • Pulsa • E-Wallet</div>
+          <div class="brand-sub">Anime Cyber Store • Game • Pulsa • E-Wallet</div>
         </div>
       </div>
       <div class="top-right">
-        <span class="pill" id="header-user-pill">Pembeli Umum</span>
+        <span class="pill" id="header-user-pill">Belum Masuk</span>
         <span class="pill" id="header-balance-pill">Rp 0</span>
       </div>
     </header>
 
     <div id="nx-user-bar"></div>
 
-    <div id="nx-blocked-banner">
-      <div style="font-weight:800;font-size:15px;color:#fca5a5;margin-bottom:6px;">
-        AKSES PEMBELI DIBLOKIR (AKUN DIHAPUS PENYEDIA)
+    <!-- LAYAR KELUAR / DIBLOKIR SAAT AKUN DIHAPUS -->
+    <div id="nx-deleted-exit-screen">
+      <div class="exit-title">ANDA TELAH DIKELUARKAN DARI SISTEM PEMBELI</div>
+      <div class="exit-msg" id="nx-deleted-message-text">
+        akun anda sudah di hapus harap hubungin admin
       </div>
-      <div style="font-size:13px;color:#fecaca;line-height:1.5;">
-        Akun web kamu telah dihapus oleh penyedia dan tidak dapat digunakan untuk masuk atau bertransaksi.
-        Akses hanya dapat dibuka kembali jika penyedia web memulihkan dan mengaktifkannya melalui Panel Penyedia.
+      <div class="muted" style="margin-bottom:14px;">
+        ID Akun Terdaftar: <span class="nx-badge-id" id="nx-blocked-id-label">-</span><br />
+        Login pembeli diblokir untuk akun ini sampai penyedia web memulihkannya melalui Panel Penyedia.
+      </div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn" id="nx-back-to-auth-btn">Kembali ke Halaman Login</button>
+        <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.open()">Buka Panel Penyedia</button>
       </div>
     </div>
 
-    <div id="nx-buyer-content">
+    <!-- HALAMAN PENDAFTARAN & LOGIN AKUN PEMBELI -->
+    <section class="auth-card anim-enter" id="nx-auth-screen">
+      <div class="hero-tag">GERBANG AKUN PEMBELI • DAFTAR &amp; MASUK</div>
+      <h1 style="margin:0 0 6px 0;font-size:20px;">Pendaftaran Akun &amp; Masuk Beranda Pembayaran</h1>
+      <p class="muted" style="margin:0 0 14px 0;">
+        Daftarkan akun baru atau masuk memakai ID Akun Web / nama yang terdaftar untuk mengakses halaman pembayaran.
+      </p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" id="tab-register-btn">Pendaftaran Akun Baru</button>
+        <button type="button" class="auth-tab" id="tab-login-btn">Masuk Akun Terdaftar</button>
+      </div>
+
+      <div id="register-form-box" class="anim-enter">
+        <label for="reg-username-input">Nama Pembeli / Nickname</label>
+        <input id="reg-username-input" type="text" placeholder="Contoh: Raka Cyber" />
+
+        <label for="reg-contact-input">No. HP / Kontak (Opsional)</label>
+        <input id="reg-contact-input" type="text" placeholder="Contoh: 0812xxxxxxxx" />
+
+        <button type="button" class="btn btn-primary" id="register-submit-btn" style="width:100%;padding:11px;">
+          Daftar &amp; Masuk ke Beranda Pembayaran
+        </button>
+      </div>
+
+      <div id="login-form-box" class="anim-enter" style="display:none;">
+        <label for="login-id-input">ID Akun Web atau Nama Akun</label>
+        <input id="login-id-input" type="text" placeholder="Contoh: NXU-8K4M2P atau Raka Cyber" />
+
+        <button type="button" class="btn btn-primary" id="login-submit-btn" style="width:100%;padding:11px;">
+          Masuk ke Beranda Pembayaran
+        </button>
+      </div>
+
+      <div class="status-box" id="auth-status-box">Silakan daftar akun baru atau masuk dengan akun yang aktif.</div>
+    </section>
+
+    <!-- BERANDA UTAMA PEMBELI & HALAMAN PEMBAYARAN -->
+    <div id="nx-buyer-dashboard" style="display:none;">
       <section class="hero">
-        <div class="hero-tag">ANIME CYBER STORE • LIVE 24 JAM</div>
-        <h1>Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
-        <p>Pilih layanan di bawah untuk memilih paket, lalu lanjutkan pembayaran sesuai metode yang tersedia.</p>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+          <div>
+            <div class="hero-tag">BERANDA PEMBAYARAN AKTIF • PROSES OTOMATIS</div>
+            <h1>Top Up Diamond, Pulsa, Data &amp; E-Wallet Kilat!</h1>
+            <p>Pilih layanan, tentukan nominal dan tujuan, lalu selesaikan pembayaran secara instan.</p>
+          </div>
+          <button type="button" class="btn" id="nx-logout-btn">Keluar Akun</button>
+        </div>
       </section>
 
       <section class="card">
         <div class="card-head">
           <h2 class="card-title">Semua Layanan</h2>
-          <span class="muted">Pilih layanan untuk mengisi paket</span>
+          <span class="muted">Pilih kategori layanan</span>
         </div>
         <div class="grid-4" id="service-list">
           <button type="button" class="service-btn active" data-service="Voucher Free Fire" data-cat="Game Populer">
@@ -340,7 +710,7 @@
 
       <section class="card">
         <div class="card-head">
-          <h2 class="card-title">Data Pembeli &amp; Saldo</h2>
+          <h2 class="card-title">Profil Pembeli &amp; Saldo</h2>
           <span class="muted" id="web-id-sublabel">ID: -</span>
         </div>
 
@@ -357,12 +727,12 @@
       </section>
 
       <section class="card">
-        <h2 class="card-title" style="margin-bottom:12px;">1. Pilih Layanan &amp; Nominal</h2>
+        <h2 class="card-title" style="margin-bottom:12px;">Halaman Pembayaran Pesanan</h2>
 
-        <label for="selected-service-input">Layanan Terpilih</label>
+        <label for="selected-service-input">1. Layanan Terpilih</label>
         <input id="selected-service-input" type="text" value="Voucher Free Fire" readonly />
 
-        <label for="package-select">Pilih Nominal / Paket</label>
+        <label for="package-select">2. Pilih Nominal / Paket</label>
         <select id="package-select">
           <option value="70 Diamonds FF|10000">70 Diamonds FF — Rp 10.000</option>
           <option value="140 Diamonds FF|20000">140 Diamonds FF — Rp 20.000</option>
@@ -370,13 +740,13 @@
           <option value="Saldo E-Wallet Rp 25.000|26000">Saldo E-Wallet Rp 25.000 — Rp 26.000</option>
         </select>
 
-        <label for="target-input">2. Masukkan User ID Game atau Nomor HP Tujuan</label>
+        <label for="target-input">3. Masukkan User ID Game atau Nomor HP Tujuan</label>
         <input id="target-input" type="text" placeholder="Masukkan User ID Game atau Nomor HP tujuan" />
 
         <label for="zone-input">Server / Zona (Opsional)</label>
         <input id="zone-input" type="text" placeholder="Contoh: 2458" />
 
-        <label for="method-select">3. Metode Pembayaran</label>
+        <label for="method-select">4. Metode Pembayaran</label>
         <select id="method-select">
           <option value="QRIS">QRIS</option>
           <option value="GOPAY">GoPay</option>
@@ -384,8 +754,16 @@
           <option value="SALDO_AKUN">Saldo Akun Web</option>
         </select>
 
-        <button type="button" class="btn btn-primary" id="checkout-btn" style="width:100%;padding:11px;font-size:13px;">
-          Buat Pesanan Sekarang
+        <div class="summary-box">
+          <div>
+            <div class="muted">Ringkasan Tagihan</div>
+            <div id="order-summary-label" style="font-size:13px;font-weight:700;">70 Diamonds FF • QRIS</div>
+          </div>
+          <div class="total-highlight" id="order-total-preview">Rp 10.000</div>
+        </div>
+
+        <button type="button" class="btn btn-primary" id="checkout-btn" style="width:100%;padding:12px;font-size:13px;">
+          Buat Pesanan &amp; Bayar Sekarang
         </button>
 
         <div class="status-box" id="order-status-box">Menunggu pesanan dibuat...</div>
@@ -401,7 +779,7 @@
         <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
       <p class="muted" style="margin:8px 0;">
-        Mode Lokal aktif: akun yang dihapus akan diblokir dari akses pembeli sampai penyedia memulihkannya.
+        Mode Lokal aktif: menghapus akun akan mengeluarkan pembeli dan memblokir login sampai penyedia memulihkannya.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
         <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
@@ -417,9 +795,10 @@
     window.NEXUS_API_BASE = "";
 
     (function () {
-      const STORAGE_KEY = "nexus_web_account_v1";
+      const SESSION_KEY = "nexus_web_session_id_v1";
       const USERS_KEY = "nexus_web_users_v1";
       const DELETED_KEY = "nexus_web_deleted_v1";
+      const DELETED_MSG = "akun anda sudah di hapus harap hubungin admin";
 
       function makeLocalWebId() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -446,37 +825,6 @@
         return getDeletedIds().includes(webId);
       }
 
-      function getAccount() {
-        try {
-          const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
-          if (raw && raw.webId) {
-            if (isAccountDeleted(raw.webId)) {
-              return { ...raw, status: "DELETED" };
-            }
-            return raw;
-          }
-        } catch (_) {}
-
-        const deletedIds = getDeletedIds();
-        if (deletedIds.length > 0) {
-          const lastDeletedId = deletedIds[deletedIds.length - 1];
-          const users = readUsersRaw();
-          const found = users.find(u => u && u.webId === lastDeletedId);
-          return found
-            ? { ...found, status: "DELETED" }
-            : { webId: lastDeletedId, username: "Akun Terhapus", balance: 0, status: "DELETED" };
-        }
-
-        const acc = {
-          webId: makeLocalWebId(),
-          username: "Pembeli Umum",
-          balance: 0,
-          status: "ACTIVE"
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(acc));
-        return acc;
-      }
-
       function readUsersRaw() {
         try {
           const parsed = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
@@ -486,44 +834,49 @@
         }
       }
 
-      function getLocalUsers() {
-        const current = getAccount();
-        const deletedIds = getDeletedIds();
-        const list = readUsersRaw().map(u => {
-          if (u && deletedIds.includes(u.webId)) {
-            return { ...u, status: "DELETED" };
-          }
-          return u;
-        });
-
-        if (current && current.webId) {
-          const idx = list.findIndex(u => u && u.webId === current.webId);
-          if (idx >= 0) {
-            list[idx] = { ...list[idx], ...current };
-          } else {
-            list.unshift({ ...current });
-          }
-        }
-        localStorage.setItem(USERS_KEY, JSON.stringify(list));
-        return list;
-      }
-
       function saveLocalUsers(list) {
         localStorage.setItem(USERS_KEY, JSON.stringify(list));
       }
 
-      function saveAccount(acc) {
-        if (!acc || !acc.webId) return;
-        const effectiveStatus = isAccountDeleted(acc.webId) ? "DELETED" : (acc.status || "ACTIVE");
-        const normalized = { ...acc, status: effectiveStatus };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(normalized));
+      function getAllUsersNormalized() {
+        const deletedIds = getDeletedIds();
+        return readUsersRaw().map(u => {
+          if (!u || !u.webId) return null;
+          if (deletedIds.includes(u.webId)) {
+            return { ...u, status: "DELETED" };
+          }
+          return { ...u, status: u.status || "ACTIVE" };
+        }).filter(Boolean);
+      }
 
+      function getSessionUser() {
+        const sessionId = (localStorage.getItem(SESSION_KEY) || "").trim();
+        if (!sessionId) return null;
+        const users = getAllUsersNormalized();
+        return users.find(u => u.webId === sessionId) || {
+          webId: sessionId,
+          username: "Akun Terdaftar",
+          balance: 0,
+          status: isAccountDeleted(sessionId) ? "DELETED" : "ACTIVE"
+        };
+      }
+
+      function saveUserRecord(userObj) {
+        if (!userObj || !userObj.webId) return;
+        const status = isAccountDeleted(userObj.webId) ? "DELETED" : (userObj.status || "ACTIVE");
+        const normalized = {
+          webId: userObj.webId,
+          username: userObj.username || "Pembeli",
+          contact: userObj.contact || "",
+          balance: Math.max(0, Number(userObj.balance || 0)),
+          status
+        };
         const list = readUsersRaw();
         const idx = list.findIndex(u => u && u.webId === normalized.webId);
         if (idx >= 0) {
           list[idx] = { ...list[idx], ...normalized };
         } else {
-          list.unshift({ ...normalized });
+          list.unshift(normalized);
         }
         saveLocalUsers(list);
       }
@@ -532,70 +885,183 @@
         return "Rp " + Math.max(0, Number(n || 0)).toLocaleString("id-ID");
       }
 
+      function flashEl(el) {
+        if (!el) return;
+        el.classList.remove("pop-flash");
+        void el.offsetWidth;
+        el.classList.add("pop-flash");
+      }
+
+      function updateOrderSummaryPreview() {
+        const pkgRaw = document.getElementById("package-select").value;
+        const [productName, priceStr] = pkgRaw.split("|");
+        const methodText = document.getElementById("method-select").selectedOptions[0]?.textContent || "QRIS";
+        const total = Number(priceStr || 10000);
+        const labelEl = document.getElementById("order-summary-label");
+        const priceEl = document.getElementById("order-total-preview");
+        labelEl.textContent = `${productName} • ${methodText}`;
+        priceEl.textContent = formatRp(total);
+        flashEl(priceEl);
+      }
+
       function openAdminPanel() {
         document.getElementById("nx-admin-modal").style.display = "block";
       }
 
-      function renderAccountUI() {
-        const acc = getAccount();
-        const isDeleted = acc.status === "DELETED" || isAccountDeleted(acc.webId);
-        const bar = document.getElementById("nx-user-bar");
-        const buyerContent = document.getElementById("nx-buyer-content");
-        const blockedBanner = document.getElementById("nx-blocked-banner");
+      function playLoginTransition(titleText, subText, onComplete) {
+        const overlay = document.getElementById("nx-login-transition");
+        const titleEl = document.getElementById("nx-login-anim-title");
+        const subEl = document.getElementById("nx-login-anim-sub");
+        const authCard = document.getElementById("nx-auth-screen");
 
-        let statusText = '<span style="color:#4ade80;font-weight:600;">(AKTIF)</span>';
-        if (isDeleted) {
-          statusText = '<span style="color:#f87171;font-weight:700;">(DIHAPUS - DIBLOKIR)</span>';
-        } else if (acc.status === "SUSPENDED") {
-          statusText = '<span style="color:#f87171;font-weight:700;">(NONAKTIF)</span>';
+        titleEl.textContent = titleText || "Memverifikasi Akun...";
+        subEl.textContent = subText || "Menyiapkan beranda pembayaran NexusTopUp";
+        overlay.style.display = "flex";
+
+        if (authCard && authCard.style.display !== "none") {
+          authCard.classList.remove("anim-enter");
+          authCard.classList.add("anim-exit");
         }
+
+        setTimeout(() => {
+          if (authCard) {
+            authCard.classList.remove("anim-exit");
+          }
+          onComplete();
+          overlay.style.display = "none";
+          const dash = document.getElementById("nx-buyer-dashboard");
+          if (dash && dash.style.display !== "none") {
+            dash.classList.remove("anim-dashboard-enter");
+            void dash.offsetWidth;
+            dash.classList.add("anim-dashboard-enter");
+          }
+        }, 680);
+      }
+
+      function showDeletedExitView(webId, customMsg) {
+        localStorage.removeItem(SESSION_KEY);
+        document.getElementById("nx-auth-screen").style.display = "none";
+        document.getElementById("nx-buyer-dashboard").style.display = "none";
+        const exitScreen = document.getElementById("nx-deleted-exit-screen");
+        exitScreen.style.display = "block";
+        exitScreen.classList.remove("anim-enter");
+        void exitScreen.offsetWidth;
+        exitScreen.classList.add("anim-enter");
+        document.getElementById("nx-deleted-message-text").textContent = customMsg || DELETED_MSG;
+        document.getElementById("nx-blocked-id-label").textContent = webId || "-";
+        document.getElementById("header-user-pill").textContent = "Dikeluarkan";
+        document.getElementById("header-balance-pill").textContent = "Rp 0";
+      }
+
+      function showAuthView(messageText) {
+        document.getElementById("nx-deleted-exit-screen").style.display = "none";
+        document.getElementById("nx-buyer-dashboard").style.display = "none";
+        const authScreen = document.getElementById("nx-auth-screen");
+        authScreen.style.display = "block";
+        authScreen.classList.remove("anim-enter");
+        void authScreen.offsetWidth;
+        authScreen.classList.add("anim-enter");
+        document.getElementById("header-user-pill").textContent = "Belum Masuk";
+        document.getElementById("header-balance-pill").textContent = "Rp 0";
+        if (messageText) {
+          document.getElementById("auth-status-box").textContent = messageText;
+        }
+      }
+
+      function renderUI() {
+        const user = getSessionUser();
+        const bar = document.getElementById("nx-user-bar");
+
+        if (user && (user.status === "DELETED" || isAccountDeleted(user.webId))) {
+          bar.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
+              <span class="nx-badge-id">${user.webId}</span>
+              <span style="color:#f87171;font-weight:700;">(DIHAPUS - DIBLOKIR)</span>
+            </div>
+            <span class="muted">5x klik "ID Akun Web:" untuk Panel Penyedia</span>
+          `;
+          showDeletedExitView(user.webId, DELETED_MSG);
+          bindBarEvents();
+          return;
+        }
+
+        if (!user) {
+          bar.innerHTML = `
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
+              <span class="nx-badge-id">BELUM LOGIN</span>
+            </div>
+            <span class="muted">5x klik "ID Akun Web:" untuk Panel Penyedia</span>
+          `;
+          showAuthView();
+          bindBarEvents();
+          return;
+        }
+
+        const statusBadge = user.status === "SUSPENDED"
+          ? '<span style="color:#fbbf24;font-weight:700;">(NONAKTIF)</span>'
+          : '<span style="color:#4ade80;font-weight:700;">(AKTIF)</span>';
 
         bar.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
-            <span class="nx-badge-id" id="nx-web-id-code">${acc.webId}</span>
+            <span class="nx-badge-id" id="nx-web-id-code">${user.webId}</span>
             <button type="button" class="btn" id="nx-copy-id-btn">Salin ID</button>
-            ${statusText}
+            ${statusBadge}
           </div>
           <span class="muted">5x klik "ID Akun Web:" untuk Panel Penyedia</span>
         `;
 
-        if (isDeleted) {
-          buyerContent.style.display = "none";
-          blockedBanner.style.display = "block";
-          document.getElementById("header-user-pill").textContent = "Akses Diblokir";
-          document.getElementById("header-balance-pill").textContent = "Rp 0";
-        } else {
-          buyerContent.style.display = "block";
-          blockedBanner.style.display = "none";
-          document.getElementById("header-user-pill").textContent = acc.username;
-          document.getElementById("header-balance-pill").textContent = formatRp(acc.balance);
-          document.getElementById("card-balance-val").textContent = formatRp(acc.balance);
-          document.getElementById("web-id-sublabel").textContent = "ID Akun: " + acc.webId;
-
-          const buyerInput = document.getElementById("buyer-name");
-          if (buyerInput && !buyerInput.value && acc.username !== "Pembeli Umum") {
-            buyerInput.value = acc.username;
-          }
+        document.getElementById("nx-deleted-exit-screen").style.display = "none";
+        document.getElementById("nx-auth-screen").style.display = "none";
+        const dash = document.getElementById("nx-buyer-dashboard");
+        dash.style.display = "block";
+        if (!dash.classList.contains("anim-dashboard-enter")) {
+          dash.classList.add("anim-dashboard-enter");
         }
 
-        document.getElementById("nx-copy-id-btn").onclick = function () {
-          navigator.clipboard?.writeText(acc.webId);
-          this.textContent = "Tersalin!";
-          setTimeout(() => (this.textContent = "Salin ID"), 1500);
-        };
+        document.getElementById("header-user-pill").textContent = user.username;
+        document.getElementById("header-balance-pill").textContent = formatRp(user.balance);
+        const balValEl = document.getElementById("card-balance-val");
+        balValEl.textContent = formatRp(user.balance);
+        flashEl(balValEl);
+        document.getElementById("web-id-sublabel").textContent = "ID Akun: " + user.webId;
+
+        const buyerInput = document.getElementById("buyer-name");
+        if (buyerInput && !buyerInput.value) {
+          buyerInput.value = user.contact ? `${user.username} / ${user.contact}` : user.username;
+        }
+
+        updateOrderSummaryPreview();
+        bindBarEvents();
+      }
+
+      function bindBarEvents() {
+        const copyBtn = document.getElementById("nx-copy-id-btn");
+        if (copyBtn) {
+          copyBtn.onclick = function () {
+            const idText = document.getElementById("nx-web-id-code")?.textContent || "";
+            if (idText) navigator.clipboard?.writeText(idText);
+            this.textContent = "Tersalin!";
+            setTimeout(() => (this.textContent = "Salin ID"), 1500);
+          };
+        }
 
         let taps = 0;
         let lastTap = 0;
-        document.getElementById("nx-secret-trigger").onclick = function () {
-          const now = Date.now();
-          taps = now - lastTap < 1500 ? taps + 1 : 1;
-          lastTap = now;
-          if (taps >= 5) {
-            taps = 0;
-            openAdminPanel();
-          }
-        };
+        const trigger = document.getElementById("nx-secret-trigger");
+        if (trigger) {
+          trigger.onclick = function () {
+            const now = Date.now();
+            taps = now - lastTap < 1500 ? taps + 1 : 1;
+            lastTap = now;
+            if (taps >= 5) {
+              taps = 0;
+              openAdminPanel();
+            }
+          };
+        }
       }
 
       function checkHashTrigger() {
@@ -606,23 +1072,122 @@
 
       window.addEventListener("hashchange", checkHashTrigger);
 
-      function syncAccountLocal() {
-        const acc = getAccount();
-        saveAccount(acc);
-        renderAccountUI();
-        return acc;
-      }
+      document.getElementById("tab-register-btn").addEventListener("click", () => {
+        document.getElementById("tab-register-btn").classList.add("active");
+        document.getElementById("tab-login-btn").classList.remove("active");
+        const regBox = document.getElementById("register-form-box");
+        const logBox = document.getElementById("login-form-box");
+        regBox.style.display = "block";
+        logBox.style.display = "none";
+        regBox.classList.remove("anim-enter");
+        void regBox.offsetWidth;
+        regBox.classList.add("anim-enter");
+      });
+
+      document.getElementById("tab-login-btn").addEventListener("click", () => {
+        document.getElementById("tab-login-btn").classList.add("active");
+        document.getElementById("tab-register-btn").classList.remove("active");
+        const regBox = document.getElementById("register-form-box");
+        const logBox = document.getElementById("login-form-box");
+        logBox.style.display = "block";
+        regBox.style.display = "none";
+        logBox.classList.remove("anim-enter");
+        void logBox.offsetWidth;
+        logBox.classList.add("anim-enter");
+      });
+
+      document.getElementById("register-submit-btn").addEventListener("click", () => {
+        const username = document.getElementById("reg-username-input").value.trim();
+        const contact = document.getElementById("reg-contact-input").value.trim();
+        if (!username) {
+          document.getElementById("auth-status-box").textContent = "Silakan isi nama pembeli terlebih dahulu.";
+          return;
+        }
+
+        let newId = makeLocalWebId();
+        while (isAccountDeleted(newId)) {
+          newId = makeLocalWebId();
+        }
+
+        const newUser = {
+          webId: newId,
+          username,
+          contact,
+          balance: 0,
+          status: "ACTIVE"
+        };
+
+        playLoginTransition(
+          "Mendaftarkan Akun...",
+          "Membuat ID Akun Web & membuka beranda pembayaran",
+          () => {
+            saveUserRecord(newUser);
+            localStorage.setItem(SESSION_KEY, newId);
+            document.getElementById("buyer-name").value = contact ? `${username} / ${contact}` : username;
+            renderUI();
+          }
+        );
+      });
+
+      document.getElementById("login-submit-btn").addEventListener("click", () => {
+        const query = document.getElementById("login-id-input").value.trim();
+        if (!query) {
+          document.getElementById("auth-status-box").textContent = "Masukkan ID Akun Web atau Nama Akun untuk masuk.";
+          return;
+        }
+
+        const upperQuery = query.toUpperCase();
+        if (isAccountDeleted(upperQuery)) {
+          showDeletedExitView(upperQuery, DELETED_MSG);
+          return;
+        }
+
+        const allUsers = getAllUsersNormalized();
+        const matched = allUsers.find(
+          u => u.webId.toUpperCase() === upperQuery || u.username.toLowerCase() === query.toLowerCase()
+        );
+
+        if (!matched) {
+          document.getElementById("auth-status-box").textContent = "Akun tidak ditemukan. Silakan daftar akun baru terlebih dahulu.";
+          return;
+        }
+
+        if (matched.status === "DELETED" || isAccountDeleted(matched.webId)) {
+          showDeletedExitView(matched.webId, DELETED_MSG);
+          return;
+        }
+
+        playLoginTransition(
+          "Masuk ke Beranda...",
+          `Selamat datang kembali, ${matched.username}`,
+          () => {
+            localStorage.setItem(SESSION_KEY, matched.webId);
+            document.getElementById("buyer-name").value = matched.contact ? `${matched.username} / ${matched.contact}` : matched.username;
+            renderUI();
+          }
+        );
+      });
+
+      document.getElementById("nx-logout-btn").addEventListener("click", () => {
+        localStorage.removeItem(SESSION_KEY);
+        renderUI();
+      });
+
+      document.getElementById("nx-back-to-auth-btn").addEventListener("click", () => {
+        document.getElementById("tab-login-btn").click();
+        showAuthView(DELETED_MSG);
+      });
 
       window.NexusAccountAdmin = {
         open: openAdminPanel,
         loadUsers() {
           const statusEl = document.getElementById("nx-admin-status");
           const listEl = document.getElementById("nx-admin-users-list");
-          const users = getLocalUsers();
+          const users = getAllUsersNormalized();
 
-          statusEl.textContent = "Mode Lokal aktif: " + users.length + " akun pengguna dimuat dari perangkat.";
+          statusEl.textContent = "Mode Lokal aktif: " + users.length + " akun pengguna terdaftar.";
           if (!users.length) {
-            listEl.innerHTML = '<div class="muted">Belum ada akun pengguna di penyimpanan lokal.</div>';
+            listEl.innerHTML = '<div class="muted">Belum ada akun pengguna terdaftar di perangkat ini.</div>';
             return;
           }
 
@@ -644,12 +1209,12 @@
                 </div>
                 <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
                   ${isDeleted
-                    ? `<button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.restoreUser('${u.webId}')">Pulihkan &amp; Aktifkan</button>`
+                    ? `<button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.restoreUser('${u.webId}')">Pulihkan &amp; Izinkan Masuk</button>`
                     : `
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
                       <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
-                      <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Blokir</button>
+                      <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Keluarkan</button>
                     `
                   }
                 </div>
@@ -659,13 +1224,12 @@
         },
         editField(webId, field) {
           if (isAccountDeleted(webId)) {
-            alert("Akun " + webId + " sedang dihapus/diblokir. Pulihkan dulu untuk mengubah data.");
+            alert(DELETED_MSG);
             return;
           }
-          const users = getLocalUsers();
+          const users = getAllUsersNormalized();
           const idx = users.findIndex(u => u.webId === webId);
           if (idx < 0) return;
-          const currentAcc = getAccount();
 
           if (field === "balance") {
             const v = prompt("Saldo baru (Rp) untuk " + webId + ":", String(users[idx].balance || 0));
@@ -680,10 +1244,7 @@
           }
 
           saveLocalUsers(users);
-          if (currentAcc.webId === webId) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(users[idx]));
-            renderAccountUI();
-          }
+          renderUI();
           this.loadUsers();
         },
         toggleStatus(webId, cur) {
@@ -691,106 +1252,107 @@
             this.restoreUser(webId);
             return;
           }
-          const users = getLocalUsers();
+          const users = getAllUsersNormalized();
           const idx = users.findIndex(u => u.webId === webId);
           if (idx < 0) return;
-          const currentAcc = getAccount();
           users[idx].status = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
           saveLocalUsers(users);
-          if (currentAcc.webId === webId) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(users[idx]));
-            renderAccountUI();
-          }
+          renderUI();
           this.loadUsers();
         },
         removeUser(webId) {
-          if (!confirm("Hapus akun " + webId + "? Pembeli akan diblokir sampai penyedia memulihkannya.")) return;
+          if (!confirm("Hapus akun " + webId + "? Pembeli akan langsung dikeluarkan dan tidak bisa login sampai dipulihkan.")) return;
           const nextDeleted = getDeletedIds();
           nextDeleted.push(webId);
           setDeletedIds(nextDeleted);
 
           const users = readUsersRaw();
           const idx = users.findIndex(u => u && u.webId === webId);
-          const deletedRecord = idx >= 0
+          const deletedRec = idx >= 0
             ? { ...users[idx], status: "DELETED" }
-            : { webId, username: "Akun Terhapus", balance: 0, status: "DELETED" };
+            : { webId, username: "Akun Terhapus", contact: "", balance: 0, status: "DELETED" };
 
           if (idx >= 0) {
-            users[idx] = deletedRecord;
+            users[idx] = deletedRec;
           } else {
-            users.unshift(deletedRecord);
+            users.unshift(deletedRec);
           }
           saveLocalUsers(users);
 
-          const currentAcc = getAccount();
-          if (currentAcc && currentAcc.webId === webId) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(deletedRecord));
+          const currentSession = (localStorage.getItem(SESSION_KEY) || "").trim();
+          if (currentSession === webId) {
+            showDeletedExitView(webId, DELETED_MSG);
           }
-          renderAccountUI();
+          renderUI();
           this.loadUsers();
         },
         restoreUser(webId) {
-          const remainingDeleted = getDeletedIds().filter(id => id !== webId);
-          setDeletedIds(remainingDeleted);
+          const remaining = getDeletedIds().filter(id => id !== webId);
+          setDeletedIds(remaining);
 
           const users = readUsersRaw();
           const idx = users.findIndex(u => u && u.webId === webId);
-          const restoredRecord = idx >= 0
+          const restoredRec = idx >= 0
             ? { ...users[idx], status: "ACTIVE" }
-            : { webId, username: "Pembeli Umum", balance: 0, status: "ACTIVE" };
+            : { webId, username: "Pembeli Umum", contact: "", balance: 0, status: "ACTIVE" };
 
           if (idx >= 0) {
-            users[idx] = restoredRecord;
+            users[idx] = restoredRec;
           } else {
-            users.unshift(restoredRecord);
+            users.unshift(restoredRec);
           }
           saveLocalUsers(users);
-
-          const currentAcc = getAccount();
-          if (currentAcc && currentAcc.webId === webId) {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(restoredRecord));
-          }
-          renderAccountUI();
+          renderUI();
           this.loadUsers();
         }
       };
 
       document.querySelectorAll(".service-btn").forEach(btn => {
         btn.addEventListener("click", () => {
-          const acc = getAccount();
-          if (acc.status === "DELETED" || isAccountDeleted(acc.webId)) return;
           document.querySelectorAll(".service-btn").forEach(b => b.classList.remove("active"));
           btn.classList.add("active");
-          document.getElementById("selected-service-input").value = btn.dataset.service;
+          const svcInput = document.getElementById("selected-service-input");
+          svcInput.value = btn.dataset.service;
+          flashEl(svcInput);
+          updateOrderSummaryPreview();
         });
       });
 
+      document.getElementById("package-select").addEventListener("change", updateOrderSummaryPreview);
+      document.getElementById("method-select").addEventListener("change", updateOrderSummaryPreview);
+
       document.getElementById("topup-saldo-btn").addEventListener("click", () => {
-        const acc = getAccount();
-        if (acc.status === "DELETED" || isAccountDeleted(acc.webId)) {
-          alert("Akun web kamu telah dihapus penyedia dan diblokir. Hubungi penyedia untuk pemulihan.");
-          renderAccountUI();
+        const user = getSessionUser();
+        if (!user) {
+          renderUI();
           return;
         }
-        if (acc.status === "SUSPENDED") {
+        if (user.status === "DELETED" || isAccountDeleted(user.webId)) {
+          showDeletedExitView(user.webId, DELETED_MSG);
+          return;
+        }
+        if (user.status === "SUSPENDED") {
           alert("Akun web kamu sedang dinonaktifkan oleh penyedia web.");
           return;
         }
         const nominal = Number(prompt("Masukkan nominal top up saldo simulasi (Rp):", "20000") || "0");
         if (!Number.isFinite(nominal) || nominal <= 0) return;
-        acc.balance = Number(acc.balance || 0) + nominal;
-        saveAccount(acc);
-        renderAccountUI();
+        user.balance = Number(user.balance || 0) + nominal;
+        saveUserRecord(user);
+        renderUI();
       });
 
       document.getElementById("checkout-btn").addEventListener("click", () => {
-        const acc = getAccount();
-        if (acc.status === "DELETED" || isAccountDeleted(acc.webId)) {
-          document.getElementById("order-status-box").textContent = "Akses ditolak: akun web telah dihapus penyedia.";
-          renderAccountUI();
+        const user = getSessionUser();
+        if (!user) {
+          renderUI();
           return;
         }
-        if (acc.status === "SUSPENDED") {
+        if (user.status === "DELETED" || isAccountDeleted(user.webId)) {
+          showDeletedExitView(user.webId, DELETED_MSG);
+          return;
+        }
+        if (user.status === "SUSPENDED") {
           document.getElementById("order-status-box").textContent = "Akun web sedang dinonaktifkan oleh penyedia web.";
           return;
         }
@@ -800,7 +1362,7 @@
         const target = document.getElementById("target-input").value.trim();
         const zone = document.getElementById("zone-input").value.trim();
         const method = document.getElementById("method-select").value;
-        const buyerName = document.getElementById("buyer-name").value.trim() || acc.username;
+        const buyerName = document.getElementById("buyer-name").value.trim() || user.username;
 
         if (!target) {
           document.getElementById("order-status-box").textContent = "Silakan isi User ID Game atau Nomor HP tujuan terlebih dahulu.";
@@ -808,13 +1370,13 @@
         }
 
         if (method === "SALDO_AKUN") {
-          if (Number(acc.balance || 0) < total) {
+          if (Number(user.balance || 0) < total) {
             document.getElementById("order-status-box").textContent = "Saldo akun web tidak mencukupi untuk pesanan ini.";
             return;
           }
-          acc.balance = Number(acc.balance) - total;
-          saveAccount(acc);
-          renderAccountUI();
+          user.balance = Number(user.balance) - total;
+          saveUserRecord(user);
+          renderUI();
         }
 
         const invId = "NX-" + Date.now();
@@ -822,13 +1384,13 @@
         const box = document.getElementById("order-status-box");
 
         box.textContent =
-          `Invoice: ${invId}\nID Akun Web: ${acc.webId}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
+          `Invoice: ${invId}\nID Akun Web: ${user.webId}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
+        flashEl(box);
       });
 
       document.addEventListener("DOMContentLoaded", function () {
-        renderAccountUI();
+        renderUI();
         checkHashTrigger();
-        syncAccountLocal();
       });
     })();
   </script>
