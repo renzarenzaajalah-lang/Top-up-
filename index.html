@@ -577,11 +577,45 @@
       animation: fadeSlideIn 0.28s ease both;
     }
 
+    .admin-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .admin-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .admin-tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 8px;
       margin: 10px 0 12px;
+    }
+
+    .nx-panel-box {
+      position: relative;
+      margin-bottom: 10px;
+    }
+
+    .nx-panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .nx-mini-btn {
+      padding: 4px 9px;
+      font-size: 11px;
+      border-radius: 8px;
     }
 
     .nx-user-row {
@@ -595,6 +629,11 @@
 
     .nx-user-row:hover {
       border-color: rgba(56, 189, 248, 0.42);
+    }
+
+    .nx-user-row.is-bottom-status {
+      border-color: rgba(248, 113, 113, 0.35);
+      opacity: 0.92;
     }
 
     .nx-meta-grid {
@@ -683,9 +722,6 @@
         <label for="reg-password-input">Password Akun</label>
         <input id="reg-password-input" type="password" placeholder="Buat password akun pembeli" />
 
-        <label for="reg-contact-input">No. HP / Kontak (Opsional)</label>
-        <input id="reg-contact-input" type="text" placeholder="Contoh: 0812xxxxxxxx" />
-
         <button type="button" class="btn btn-primary" id="register-submit-btn" style="width:100%;padding:11px;">
           Daftar &amp; Masuk ke Beranda Pembayaran
         </button>
@@ -754,11 +790,11 @@
         </div>
 
         <div class="buyer-info-strip" id="buyer-live-meta">
-          <div><strong>Waktu Saat Ini:</strong> <span id="buyer-live-time">-</span></div>
+          <div><strong>Waktu Nyata:</strong> <span id="buyer-live-time">-</span></div>
         </div>
 
-        <label for="buyer-name">Nama / Kontak Pembeli</label>
-        <input id="buyer-name" type="text" placeholder="Contoh: Raka / 0812xxxxxxxx" />
+        <label for="buyer-name">Nama Pembeli</label>
+        <input id="buyer-name" type="text" placeholder="Contoh: Raka Cyber" />
 
         <div class="balance-box">
           <div>
@@ -812,12 +848,21 @@
   <!-- MODAL PANEL PENYEDIA TOP-UP & AKUN (MODE LOKAL) -->
   <div id="nx-admin-modal">
     <div id="nx-admin-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <div class="admin-header-bar">
         <strong style="font-size:16px;">Panel Penyedia Web — Top-Up &amp; Kelola Akun</strong>
-        <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
+        <div class="admin-top-actions">
+          <button type="button" class="btn btn-primary" id="nx-top-reset-panels-btn" onclick="window.NexusAccountAdmin.resetRemovedPanels()" style="display:none;">
+            Reset Panel
+          </button>
+          <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" id="nx-top-delete-panels-btn" onclick="window.NexusAccountAdmin.removeUnusedPanelsPermanently()">
+            Hapus Panel Permanen
+          </button>
+          <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
+        </div>
       </div>
+
       <p class="muted" style="margin:8px 0;">
-        Mode Lokal aktif: seluruh data pendaftaran pembeli (nama akun, password, kontak, waktu hari/bulan/tahun, IP address, riwayat) tampil di sini; akun yang dihapus penyedia tidak bisa masuk.
+        Mode Lokal aktif: akun aktif berada di atas, akun yang dinonaktifkan atau dihapus otomatis masuk ke daftar paling bawah.
       </p>
 
       <div class="admin-tabs">
@@ -826,14 +871,26 @@
       </div>
 
       <div id="admin-users-panel">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-          <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
-          <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
+        <div id="nx-panel-pin-box" class="nx-panel-box">
+          <div class="nx-panel-head">
+            <span class="muted">Akses &amp; Muat Data Pembeli</span>
+            <button type="button" class="btn nx-mini-btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removePanelPermanently('pin')">Hapus Permanen</button>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
+            <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
+            <button type="button" class="btn" id="nx-show-hidden-cards-btn" onclick="window.NexusAccountAdmin.showAllHiddenCards()" style="display:none;">
+              Tampilkan Kartu Tersembunyi
+            </button>
+          </div>
         </div>
 
-        <div class="nx-user-row" style="margin-top:0;margin-bottom:10px;">
-          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">
-            Hapus Akun di Luar Daftar / Blokir ID atau Nama Akun Tertentu
+        <div id="nx-panel-manual-delete" class="nx-user-row nx-panel-box" style="margin-top:0;margin-bottom:10px;">
+          <div class="nx-panel-head">
+            <div style="font-weight:700;font-size:13px;">
+              Hapus Akun di Luar Daftar / Blokir ID atau Nama Akun Tertentu
+            </div>
+            <button type="button" class="btn nx-mini-btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removePanelPermanently('manual')">Hapus Permanen</button>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <input id="nx-manual-delete-input" type="text" placeholder="Ketik ID Akun (contoh: NXU-9AHGAS) atau Nama Akun yang ingin dihapus" style="flex:1;min-width:200px;margin-bottom:0;" />
@@ -845,7 +902,14 @@
 
         <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
         <div id="nx-admin-users-list"></div>
-        <div id="nx-admin-blocked-summary" class="nx-history-box" style="margin-top:12px;"></div>
+
+        <div id="nx-panel-blocked-summary" class="nx-panel-box" style="margin-top:12px;">
+          <div class="nx-panel-head">
+            <span class="muted">Ringkasan Akun Diblokir</span>
+            <button type="button" class="btn nx-mini-btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removePanelPermanently('blocked')">Hapus Permanen</button>
+          </div>
+          <div id="nx-admin-blocked-summary" class="nx-history-box" style="margin-top:0;"></div>
+        </div>
       </div>
 
       <div id="admin-catalog-panel" style="display:none;">
@@ -882,6 +946,8 @@
       const SESSION_KEY = "nexus_web_session_id_v1";
       const USERS_KEY = "nexus_web_users_v1";
       const DELETED_KEY = "nexus_web_deleted_v1";
+      const HIDDEN_CARDS_KEY = "nexus_admin_hidden_cards_v1";
+      const REMOVED_PANELS_KEY = "nexus_admin_removed_panels_v1";
       const CATALOG_KEY = "nexus_web_catalog_v1";
       const IP_CACHE_KEY = "nexus_client_ip_v1";
       const DELETED_MSG = "Akun pembeli yang dihapus penyedia tidak bisa masuk — akun anda sudah di hapus harap hubungin admin";
@@ -939,9 +1005,76 @@
         return cachedClientIp;
       }
 
+      function getHiddenCardIds() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(HIDDEN_CARDS_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function setHiddenCardIds(ids) {
+        localStorage.setItem(HIDDEN_CARDS_KEY, JSON.stringify(Array.from(new Set(ids))));
+      }
+
+      function isCardHidden(webId) {
+        if (!webId) return false;
+        const upper = String(webId).trim().toUpperCase();
+        return getHiddenCardIds().some(id => String(id).trim().toUpperCase() === upper);
+      }
+
+      function getRemovedPanels() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(REMOVED_PANELS_KEY) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function setRemovedPanels(keys) {
+        localStorage.setItem(REMOVED_PANELS_KEY, JSON.stringify(Array.from(new Set(keys))));
+      }
+
+      function applyRemovedPanelsState() {
+        const removed = getRemovedPanels();
+        const map = {
+          pin: document.getElementById("nx-panel-pin-box"),
+          manual: document.getElementById("nx-panel-manual-delete"),
+          blocked: document.getElementById("nx-panel-blocked-summary")
+        };
+        Object.keys(map).forEach(k => {
+          if (!map[k]) return;
+          if (removed.includes(k)) {
+            map[k].remove();
+          }
+        });
+        const resetBtn = document.getElementById("nx-top-reset-panels-btn");
+        if (resetBtn) {
+          resetBtn.style.display = removed.length > 0 ? "inline-block" : "none";
+          resetBtn.textContent = `Reset Panel (${removed.length})`;
+        }
+      }
+
+      function getStatusSortWeight(u) {
+        const isDeleted = u.status === "DELETED" || isAccountDeleted(u.webId);
+        if (isDeleted) return 2;
+        if (u.status === "SUSPENDED") return 1;
+        return 0;
+      }
+
       function updateLiveMetaView() {
+        const nowStr = formatFullDateTime(new Date());
         const timeEl = document.getElementById("buyer-live-time");
-        if (timeEl) timeEl.textContent = formatFullDateTime(new Date());
+        if (timeEl) timeEl.textContent = nowStr;
+
+        const adminModal = document.getElementById("nx-admin-modal");
+        if (adminModal && adminModal.style.display !== "none") {
+          document.querySelectorAll(".nx-realtime-clock").forEach(el => {
+            el.textContent = nowStr;
+          });
+        }
       }
 
       const DEFAULT_CATALOG = [
@@ -1025,13 +1158,13 @@
 
       function getAllUsersNormalized() {
         const deletedIds = getDeletedIds();
-        return readUsersRaw().map(u => {
+        const normalized = readUsersRaw().map(u => {
           if (!u || !u.webId) return null;
           const history = Array.isArray(u.history) ? u.history : [];
           const base = {
             ...u,
             password: u.password || "-",
-            lastTime: u.lastTime || u.createdAt || "-",
+            lastTime: u.lastTime || u.createdAt || formatFullDateTime(new Date()),
             ipAddress: u.ipAddress || cachedClientIp,
             history
           };
@@ -1040,6 +1173,8 @@
           }
           return { ...base, status: u.status || "ACTIVE" };
         }).filter(Boolean);
+
+        return normalized.sort((a, b) => getStatusSortWeight(a) - getStatusSortWeight(b));
       }
 
       function getSessionUser() {
@@ -1065,7 +1200,6 @@
           webId: userObj.webId,
           username: userObj.username || "Pembeli",
           password: userObj.password || "-",
-          contact: userObj.contact || "",
           balance: Math.max(0, Number(userObj.balance || 0)),
           createdAt: userObj.createdAt || formatFullDateTime(new Date()),
           lastTime: userObj.lastTime || formatFullDateTime(new Date()),
@@ -1122,6 +1256,7 @@
 
       function openAdminPanel() {
         document.getElementById("nx-admin-modal").style.display = "block";
+        applyRemovedPanelsState();
         window.NexusAccountAdmin.loadUsers();
       }
 
@@ -1248,7 +1383,7 @@
 
         const buyerInput = document.getElementById("buyer-name");
         if (buyerInput && !buyerInput.value) {
-          buyerInput.value = user.contact ? `${user.username} / ${user.contact}` : user.username;
+          buyerInput.value = user.username;
         }
 
         populatePackageSelect();
@@ -1319,6 +1454,7 @@
         document.getElementById("admin-tab-catalog-btn").classList.remove("active");
         document.getElementById("admin-users-panel").style.display = "block";
         document.getElementById("admin-catalog-panel").style.display = "none";
+        applyRemovedPanelsState();
         window.NexusAccountAdmin.loadUsers();
       });
 
@@ -1333,7 +1469,6 @@
       document.getElementById("register-submit-btn").addEventListener("click", async () => {
         const username = document.getElementById("reg-username-input").value.trim();
         const password = document.getElementById("reg-password-input").value.trim();
-        const contact = document.getElementById("reg-contact-input").value.trim();
         if (!username) {
           document.getElementById("auth-status-box").textContent = "Silakan isi nama akun pembeli terlebih dahulu.";
           return;
@@ -1360,7 +1495,6 @@
           webId: newId,
           username,
           password,
-          contact,
           balance: 0,
           createdAt: nowStr,
           lastTime: nowStr,
@@ -1369,7 +1503,7 @@
           history: [
             {
               time: nowStr,
-              detail: `Daftar akun baru — Nama: "${username}", Password: "${password}"${contact ? ", Kontak: " + contact : ""} • IP: ${currentIp}`
+              detail: `Daftar akun baru — Nama: "${username}", Password: "${password}" • IP: ${currentIp}`
             }
           ]
         };
@@ -1380,7 +1514,7 @@
           () => {
             saveUserRecord(newUser);
             localStorage.setItem(SESSION_KEY, newId);
-            document.getElementById("buyer-name").value = contact ? `${username} / ${contact}` : username;
+            document.getElementById("buyer-name").value = username;
             renderUI();
           }
         );
@@ -1428,7 +1562,7 @@
           () => {
             appendUserHistory(matched.webId, `Login ke beranda pembayaran (Akun: ${matched.username}, Password: ${matched.password || "-"})`);
             localStorage.setItem(SESSION_KEY, matched.webId);
-            document.getElementById("buyer-name").value = matched.contact ? `${matched.username} / ${matched.contact}` : matched.username;
+            document.getElementById("buyer-name").value = matched.username;
             renderUI();
           }
         );
@@ -1469,6 +1603,33 @@
 
       window.NexusAccountAdmin = {
         open: openAdminPanel,
+        removePanelPermanently(panelKey) {
+          if (!confirm("Hapus panel ini secara permanen dari halaman penyedia?")) return;
+          const next = getRemovedPanels();
+          next.push(panelKey);
+          setRemovedPanels(next);
+          applyRemovedPanelsState();
+        },
+        removeUnusedPanelsPermanently() {
+          if (!confirm("Hapus semua panel tambahan yang tidak digunakan secara permanen dari halaman penyedia?")) return;
+          setRemovedPanels(["pin", "manual", "blocked"]);
+          applyRemovedPanelsState();
+        },
+        resetRemovedPanels() {
+          if (!confirm("Kembalikan panel yang dihapus permanen ke tampilan default? Halaman akan dimuat ulang.")) return;
+          localStorage.removeItem(REMOVED_PANELS_KEY);
+          window.location.reload();
+        },
+        hideCard(webId) {
+          const next = getHiddenCardIds();
+          next.push(webId);
+          setHiddenCardIds(next);
+          this.loadUsers();
+        },
+        showAllHiddenCards() {
+          setHiddenCardIds([]);
+          this.loadUsers();
+        },
         renderBlockedSummary() {
           const summaryEl = document.getElementById("nx-admin-blocked-summary");
           if (!summaryEl) return;
@@ -1525,55 +1686,37 @@
             `;
           }).join("");
         },
-        editProductPrice(id) {
-          const catalog = getCatalog();
-          const idx = catalog.findIndex(x => x.id === id);
-          if (idx < 0) return;
-          const v = prompt("Harga baru (Rp) untuk " + catalog[idx].name + ":", String(catalog[idx].price));
-          if (v === null || v.trim() === "") return;
-          const num = Number(v);
-          if (!Number.isFinite(num) || num <= 0) return;
-          catalog[idx].price = num;
-          saveCatalog(catalog);
-          populatePackageSelect();
-          this.renderCatalog();
-        },
-        toggleProductStatus(id) {
-          const catalog = getCatalog();
-          const idx = catalog.findIndex(x => x.id === id);
-          if (idx < 0) return;
-          catalog[idx].status = catalog[idx].status === "GANGGUAN" ? "ACTIVE" : "GANGGUAN";
-          saveCatalog(catalog);
-          populatePackageSelect();
-          this.renderCatalog();
-        },
-        deleteProduct(id) {
-          if (!confirm("Hapus paket ini dari katalog?")) return;
-          const next = getCatalog().filter(x => x.id !== id);
-          saveCatalog(next);
-          populatePackageSelect();
-          this.renderCatalog();
-        },
         loadUsers() {
+          applyRemovedPanelsState();
           const statusEl = document.getElementById("nx-admin-status");
           const listEl = document.getElementById("nx-admin-users-list");
-          const users = getAllUsersNormalized();
+          const showHiddenBtn = document.getElementById("nx-show-hidden-cards-btn");
+          const allUsers = getAllUsersNormalized();
+          const visibleUsers = allUsers.filter(u => !isCardHidden(u.webId));
+          const hiddenCount = allUsers.length - visibleUsers.length;
+          const liveNow = formatFullDateTime(new Date());
 
-          statusEl.textContent = "Mode Lokal aktif: " + users.length + " akun pengguna terdaftar.";
-          if (!users.length) {
-            listEl.innerHTML = '<div class="muted">Belum ada akun pengguna terdaftar di perangkat ini.</div>';
+          if (showHiddenBtn) {
+            showHiddenBtn.style.display = hiddenCount > 0 ? "inline-block" : "none";
+            showHiddenBtn.textContent = `Tampilkan Kartu Tersembunyi (${hiddenCount})`;
+          }
+
+          statusEl.textContent = `Mode Lokal aktif: ${allUsers.length} akun pengguna terdaftar (${visibleUsers.length} tampil, ${hiddenCount} disembunyikan).`;
+          if (!visibleUsers.length) {
+            listEl.innerHTML = '<div class="muted">Tidak ada kartu akun yang ditampilkan pada daftar saat ini.</div>';
           } else {
-            listEl.innerHTML = users.map(u => {
+            listEl.innerHTML = visibleUsers.map(u => {
               const isDeleted = u.status === "DELETED" || isAccountDeleted(u.webId);
               const isSuspended = u.status === "SUSPENDED";
+              const isBottom = isDeleted || isSuspended;
               const badgeColor = isDeleted ? "#f87171" : (isSuspended ? "#fbbf24" : "#4ade80");
-              const badgeLabel = isDeleted ? "DELETED (TIDAK BISA MASUK)" : (isSuspended ? "SUSPENDED" : "ACTIVE");
+              const badgeLabel = isDeleted ? "DELETED (TIDAK BISA MASUK)" : (isSuspended ? "SUSPENDED (NONAKTIF)" : "ACTIVE");
               const historyItems = Array.isArray(u.history) && u.history.length
                 ? u.history.map(h => `<div>• [${h.time}] ${h.detail}</div>`).join("")
                 : '<div class="muted">Belum ada riwayat pembeli.</div>';
 
               return `
-                <div class="nx-user-row">
+                <div class="nx-user-row ${isBottom ? "is-bottom-status" : ""}">
                   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
                     <div>
                       <span class="nx-badge-id">${u.webId}</span>
@@ -1587,8 +1730,7 @@
                     <div><strong>ID Akun:</strong> <code>${u.webId}</code></div>
                     <div><strong>Nama Akun:</strong> ${u.username}</div>
                     <div><strong>Password:</strong> <code>${u.password || "-"}</code></div>
-                    <div><strong>Kontak:</strong> ${u.contact || "-"}</div>
-                    <div><strong>Waktu:</strong> ${u.lastTime || formatFullDateTime(new Date())}</div>
+                    <div><strong>Waktu Nyata:</strong> <span class="nx-realtime-clock">${liveNow}</span></div>
                     <div><strong>IP Address:</strong> <code>${u.ipAddress || cachedClientIp}</code></div>
                     ${isDeleted ? `<div style="color:#fca5a5;font-weight:700;margin-top:4px;">Status Blokir: ${DELETED_MSG}</div>` : ""}
                   </div>
@@ -1601,6 +1743,7 @@
                         <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
                         <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'password')">Ubah Password</button>
                         <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
+                        <button type="button" class="btn" onclick="window.NexusAccountAdmin.hideCard('${u.webId}')">Sembunyikan Kartu</button>
                         <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Keluarkan</button>
                       `
                     }
@@ -1692,7 +1835,6 @@
                 webId,
                 username: "Akun Terhapus",
                 password: "-",
-                contact: "",
                 balance: 0,
                 lastTime: nowStr,
                 ipAddress: cachedClientIp,
@@ -1734,7 +1876,6 @@
                 webId,
                 username: "Pembeli Umum",
                 password: "-",
-                contact: "",
                 balance: 0,
                 lastTime: nowStr,
                 ipAddress: cachedClientIp,
