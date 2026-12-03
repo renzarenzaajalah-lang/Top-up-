@@ -942,6 +942,7 @@
       const DELETED_MSG = "Akun pembeli yang dihapus penyedia tidak bisa masuk — akun anda sudah di hapus harap hubungin admin";
 
       let cachedClientIp = localStorage.getItem(IP_CACHE_KEY) || "Memuat IP...";
+      let trackedSessionVisitId = "";
 
       function formatFullDateTime(d = new Date()) {
         const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
@@ -1121,6 +1122,7 @@
             wa: u.wa || "-",
             email: u.email || "-",
             password: u.password || "-",
+            loginCount: Math.max(1, Number(u.loginCount || 1)),
             lastTime: u.lastTime || u.createdAt || formatFullDateTime(new Date()),
             ipAddress: u.ipAddress || cachedClientIp,
             history,
@@ -1142,6 +1144,7 @@
             email: "-",
             password: "-",
             balance: 0,
+            loginCount: 0,
             lastTime: formatFullDateTime(new Date()),
             ipAddress: cachedClientIp,
             history: [],
@@ -1162,6 +1165,7 @@
           email: userObj.email || "-",
           password: userObj.password || "-",
           balance: Math.max(0, Number(userObj.balance || 0)),
+          loginCount: Math.max(1, Number(userObj.loginCount || 1)),
           createdAt: userObj.createdAt || formatFullDateTime(new Date()),
           lastTime: userObj.lastTime || formatFullDateTime(new Date()),
           ipAddress: userObj.ipAddress || cachedClientIp,
@@ -1178,15 +1182,19 @@
         saveLocalUsers(list);
       }
 
-      function appendUserHistory(webId, entryText) {
+      function recordDashboardVisit(webId, noteLabel) {
         const users = getAllUsersNormalized();
         const idx = users.findIndex(u => u.webId === webId);
         if (idx < 0) return;
         const nowStr = formatFullDateTime(new Date());
+        const nextCount = Math.max(1, Number(users[idx].loginCount || 0)) + 1;
+        users[idx].loginCount = nextCount;
         users[idx].lastTime = nowStr;
         users[idx].ipAddress = cachedClientIp;
-        const nextHistory = [{ time: nowStr, detail: `${entryText} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])].slice(0, 30);
-        users[idx].history = nextHistory;
+        users[idx].history = [
+          { time: nowStr, detail: `${noteLabel || "Masuk ke halaman web beranda"} (Total masuk: ${nextCount}x) • IP: ${cachedClientIp}` },
+          ...(users[idx].history || [])
+        ].slice(0, 30);
         saveLocalUsers(users);
       }
 
@@ -1251,6 +1259,7 @@
       }
 
       function showDeletedExitView(webId, customMsg) {
+        trackedSessionVisitId = "";
         localStorage.removeItem(SESSION_KEY);
         document.getElementById("nx-auth-screen").style.display = "none";
         document.getElementById("nx-buyer-dashboard").style.display = "none";
@@ -1266,6 +1275,7 @@
       }
 
       function showAuthView(messageText) {
+        trackedSessionVisitId = "";
         document.getElementById("nx-deleted-exit-screen").style.display = "none";
         document.getElementById("nx-buyer-dashboard").style.display = "none";
         const authScreen = document.getElementById("nx-auth-screen");
@@ -1280,7 +1290,7 @@
         }
       }
 
-      function renderUI() {
+      function renderUI(opts = {}) {
         const user = getSessionUser();
         const bar = document.getElementById("nx-user-bar");
 
@@ -1311,14 +1321,22 @@
           return;
         }
 
-        const statusBadge = user.status === "SUSPENDED"
+        if (!opts.skipVisitCount && trackedSessionVisitId !== user.webId) {
+          trackedSessionVisitId = user.webId;
+          if (!opts.alreadyIncremented) {
+            recordDashboardVisit(user.webId, "Pembeli membuka halaman web beranda");
+          }
+        }
+
+        const freshUser = getSessionUser() || user;
+        const statusBadge = freshUser.status === "SUSPENDED"
           ? '<span style="color:#fbbf24;font-weight:700;">(NONAKTIF)</span>'
           : '<span style="color:#4ade80;font-weight:700;">(AKTIF)</span>';
 
         bar.innerHTML = `
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
             <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
-            <span class="nx-badge-id" id="nx-web-id-code">${user.webId}</span>
+            <span class="nx-badge-id" id="nx-web-id-code">${freshUser.webId}</span>
             <button type="button" class="btn" id="nx-copy-id-btn">Salin ID</button>
             ${statusBadge}
           </div>
@@ -1333,17 +1351,17 @@
           dash.classList.add("anim-dashboard-enter");
         }
 
-        document.getElementById("header-user-pill").textContent = user.username;
-        document.getElementById("header-balance-pill").textContent = formatRp(user.balance);
+        document.getElementById("header-user-pill").textContent = freshUser.username;
+        document.getElementById("header-balance-pill").textContent = formatRp(freshUser.balance);
         const balValEl = document.getElementById("card-balance-val");
-        balValEl.textContent = formatRp(user.balance);
+        balValEl.textContent = formatRp(freshUser.balance);
         flashEl(balValEl);
-        document.getElementById("web-id-sublabel").textContent = "ID Akun: " + user.webId;
+        document.getElementById("web-id-sublabel").textContent = "ID Akun: " + freshUser.webId;
         updateLiveMetaView();
 
         const buyerInput = document.getElementById("buyer-name");
         if (buyerInput && !buyerInput.value) {
-          buyerInput.value = user.username;
+          buyerInput.value = freshUser.username;
         }
 
         populatePackageSelect();
@@ -1467,6 +1485,7 @@
           email,
           password,
           balance: 0,
+          loginCount: 1,
           createdAt: nowStr,
           lastTime: nowStr,
           ipAddress: currentIp,
@@ -1474,7 +1493,7 @@
           history: [
             {
               time: nowStr,
-              detail: `Daftar akun baru — Nama: "${username}", No. WA: "${wa}", Email: "${email}", Password: "${password}" • IP: ${currentIp}`
+              detail: `Daftar & masuk beranda (1x) — Nama: "${username}", No. WA: "${wa}", Email: "${email}", Password: "${password}" • IP: ${currentIp}`
             }
           ]
         };
@@ -1484,9 +1503,10 @@
           "Menyimpan nama akun, nomor WhatsApp, email & password",
           () => {
             saveUserRecord(newUser);
+            trackedSessionVisitId = newId;
             localStorage.setItem(SESSION_KEY, newId);
             document.getElementById("buyer-name").value = username;
-            renderUI();
+            renderUI({ alreadyIncremented: true });
           }
         );
       });
@@ -1534,15 +1554,29 @@
           "Masuk ke Beranda...",
           `Selamat datang kembali, ${matched.username}`,
           () => {
-            appendUserHistory(matched.webId, `Login ke beranda pembayaran (Akun: ${matched.username}, No. WA: ${matched.wa || "-"}, Email: ${matched.email || "-"}, Password: ${matched.password || "-"})`);
+            const nowStr = formatFullDateTime(new Date());
+            const nextCount = Math.max(1, Number(matched.loginCount || 0)) + 1;
+            matched.loginCount = nextCount;
+            matched.lastTime = nowStr;
+            matched.ipAddress = cachedClientIp;
+            matched.history = [
+              {
+                time: nowStr,
+                detail: `Masuk ke halaman web beranda (${nextCount}x) — Akun: ${matched.username}, No. WA: ${matched.wa || "-"}, Email: ${matched.email || "-"} • IP: ${cachedClientIp}`
+              },
+              ...(matched.history || [])
+            ].slice(0, 30);
+            saveUserRecord(matched);
+            trackedSessionVisitId = matched.webId;
             localStorage.setItem(SESSION_KEY, matched.webId);
             document.getElementById("buyer-name").value = matched.username;
-            renderUI();
+            renderUI({ alreadyIncremented: true });
           }
         );
       });
 
       document.getElementById("nx-logout-btn").addEventListener("click", () => {
+        trackedSessionVisitId = "";
         localStorage.removeItem(SESSION_KEY);
         renderUI();
       });
@@ -1633,6 +1667,7 @@
               const isSuspended = u.status === "SUSPENDED";
               const badgeColor = isSuspended ? "#fbbf24" : "#4ade80";
               const badgeLabel = isSuspended ? "SUSPENDED (NONAKTIF)" : "ACTIVE";
+              const visitCount = Math.max(1, Number(u.loginCount || 1));
               const historyItems = Array.isArray(u.history) && u.history.length
                 ? u.history.map(h => `<div>• [${h.time}] ${h.detail}</div>`).join("")
                 : '<div class="muted">Belum ada riwayat pembeli.</div>';
@@ -1661,6 +1696,7 @@
                     <div><strong>Email</strong> <code>${u.email || "-"}</code></div>
                     <div><strong>Password</strong> <code>${u.password || "-"}</code></div>
                     <div><strong>Waktu Nyata</strong> <span class="nx-realtime-clock">${liveNow}</span></div>
+                    <div><strong>Berapa Kali Pembeli Masuk</strong> <strong>${visitCount}x</strong></div>
                     <div><strong>IP Address</strong> <code>${u.ipAddress || cachedClientIp}</code></div>
                   </div>
 
@@ -1725,7 +1761,7 @@
           }
 
           saveLocalUsers(users);
-          renderUI();
+          renderUI({ skipVisitCount: true });
           this.loadUsers();
         },
         toggleStatus(webId, cur) {
@@ -1739,7 +1775,7 @@
           users[idx].ipAddress = cachedClientIp;
           users[idx].history = [{ time: nowStr, detail: `Status akun diubah menjadi ${nextStatus} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           saveLocalUsers(users);
-          renderUI();
+          renderUI({ skipVisitCount: true });
           this.loadUsers();
         },
         removeUser(webId) {
@@ -1762,7 +1798,7 @@
           if (currentSession === targetUpper) {
             showDeletedExitView(targetUpper, DELETED_MSG);
           }
-          renderUI();
+          renderUI({ skipVisitCount: true });
           this.loadUsers();
         }
       };
@@ -1804,7 +1840,7 @@
         user.ipAddress = currentIp;
         user.history = [{ time: nowStr, detail: `Top up saldo ${formatRp(nominal)} • IP: ${currentIp}` }, ...(user.history || [])];
         saveUserRecord(user);
-        renderUI();
+        renderUI({ skipVisitCount: true });
       });
 
       document.getElementById("checkout-btn").addEventListener("click", async () => {
@@ -1861,7 +1897,7 @@
           ...(user.history || [])
         ];
         saveUserRecord(user);
-        renderUI();
+        renderUI({ skipVisitCount: true });
 
         const box = document.getElementById("order-status-box");
         box.textContent =
