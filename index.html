@@ -372,7 +372,7 @@
     </section>
   </div>
 
-  <!-- MODAL PANEL PENYEDIA WEB (TERSEMBUNYI DARI TAMPILAN PEMBELI) -->
+  <!-- MODAL PANEL PENYEDIA WEB (MODE LOKAL) -->
   <div id="nx-admin-modal">
     <div id="nx-admin-card">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -380,10 +380,10 @@
         <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
       <p class="muted" style="margin:8px 0;">
-        Masukkan PIN Penyedia Web untuk mengatur saldo, nama, dan status akun pengguna.
+        Mode Lokal aktif: kelola saldo, nama, dan status akun pengguna langsung di perangkat tanpa koneksi server eksternal.
       </p>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
-        <input id="nx-admin-pin-input" type="password" placeholder="Masukkan PIN Penyedia Web" style="flex:1;min-width:170px;margin-bottom:0;" />
+        <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
         <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
       </div>
       <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
@@ -392,10 +392,12 @@
   </div>
 
   <script>
-    window.NEXUS_API_BASE = window.NEXUS_API_BASE || "https://932b44a89d42c5.app.lhr.life";
+    localStorage.removeItem("NEXUS_API_BASE_OVERRIDE");
+    window.NEXUS_API_BASE = "";
 
     (function () {
       const STORAGE_KEY = "nexus_web_account_v1";
+      const USERS_KEY = "nexus_web_users_v1";
 
       function makeLocalWebId() {
         const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -419,8 +421,35 @@
         return acc;
       }
 
+      function getLocalUsers() {
+        const current = getAccount();
+        let list = [];
+        try {
+          const parsed = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+          if (Array.isArray(parsed)) list = parsed;
+        } catch (_) {}
+        const idx = list.findIndex(u => u && u.webId === current.webId);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...current };
+        } else {
+          list.unshift({ ...current });
+        }
+        localStorage.setItem(USERS_KEY, JSON.stringify(list));
+        return list;
+      }
+
+      function saveLocalUsers(list) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(list));
+      }
+
       function saveAccount(acc) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(acc));
+        const list = getLocalUsers();
+        const idx = list.findIndex(u => u.webId === acc.webId);
+        if (idx >= 0) {
+          list[idx] = { ...list[idx], ...acc };
+          saveLocalUsers(list);
+        }
       }
 
       function formatRp(n) {
@@ -484,120 +513,94 @@
 
       window.addEventListener("hashchange", checkHashTrigger);
 
-      async function syncAccountToBackend() {
+      function syncAccountLocal() {
         const acc = getAccount();
-        const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-        if (!base) return acc;
-        try {
-          const r = await fetch(base + "/api/users/sync", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              webId: acc.webId,
-              username: acc.username,
-              balance: acc.balance
-            })
-          });
-          const d = await r.json();
-          if (d && d.ok && d.user) {
-            saveAccount(d.user);
-            renderAccountUI();
-            return d.user;
-          }
-        } catch (_) {}
+        saveAccount(acc);
+        renderAccountUI();
         return acc;
       }
 
       window.NexusAccountAdmin = {
         open: openAdminPanel,
-        async loadUsers() {
-          const pin = document.getElementById("nx-admin-pin-input").value.trim();
+        loadUsers() {
           const statusEl = document.getElementById("nx-admin-status");
           const listEl = document.getElementById("nx-admin-users-list");
-          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-          if (!base) {
-            statusEl.textContent = "Atur dulu window.NEXUS_API_BASE ke URL backend aktif kamu.";
+          const users = getLocalUsers();
+
+          statusEl.textContent = "Mode Lokal aktif: " + users.length + " akun pengguna dimuat dari perangkat.";
+          if (!users.length) {
+            listEl.innerHTML = '<div class="muted">Belum ada akun pengguna di penyimpanan lokal.</div>';
             return;
           }
-          statusEl.textContent = "Memuat daftar akun pengguna...";
-          try {
-            const r = await fetch(base + "/api/admin/users", {
-              headers: { "x-admin-pin": pin }
-            });
-            const d = await r.json();
-            if (!r.ok || !d.ok) {
-              statusEl.textContent = d.message || "Gagal memuat pengguna.";
-              return;
-            }
-            statusEl.textContent = "Total akun pengguna: " + d.users.length;
-            if (!d.users.length) {
-              listEl.innerHTML = '<div class="muted">Belum ada akun pengguna tercatat di backend.</div>';
-              return;
-            }
-            listEl.innerHTML = d.users.map(u => `
-              <div class="nx-user-row">
-                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                  <div>
-                    <span class="nx-badge-id">${u.webId}</span>
-                    <strong style="margin-left:6px;">${u.username}</strong>
-                    <span style="margin-left:6px;font-size:12px;color:${u.status === "SUSPENDED" ? "#f87171" : "#4ade80"};">[${u.status}]</span>
-                  </div>
-                  <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
+
+          listEl.innerHTML = users.map(u => `
+            <div class="nx-user-row">
+              <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                <div>
+                  <span class="nx-badge-id">${u.webId}</span>
+                  <strong style="margin-left:6px;">${u.username}</strong>
+                  <span style="margin-left:6px;font-size:12px;color:${u.status === "SUSPENDED" ? "#f87171" : "#4ade80"};">[${u.status}]</span>
                 </div>
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
-                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
-                  <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${u.status === "SUSPENDED" ? "Aktifkan" : "Nonaktifkan"}</button>
-                  <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus</button>
-                </div>
+                <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
               </div>
-            `).join("");
-          } catch (err) {
-            statusEl.textContent = "Koneksi gagal: " + err.message;
-          }
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
+                <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
+                <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${u.status === "SUSPENDED" ? "Aktifkan" : "Nonaktifkan"}</button>
+                <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus</button>
+              </div>
+            </div>
+          `).join("");
         },
-        async editField(webId, field) {
-          const pin = document.getElementById("nx-admin-pin-input").value.trim();
-          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-          const payload = {};
+        editField(webId, field) {
+          const users = getLocalUsers();
+          const idx = users.findIndex(u => u.webId === webId);
+          if (idx < 0) return;
+          const currentAcc = getAccount();
+
           if (field === "balance") {
-            const v = prompt("Saldo baru (Rp) untuk " + webId + ":");
+            const v = prompt("Saldo baru (Rp) untuk " + webId + ":", String(users[idx].balance || 0));
             if (v === null || v.trim() === "") return;
-            payload.balance = Number(v);
+            const num = Number(v);
+            if (!Number.isFinite(num) || num < 0) return;
+            users[idx].balance = num;
           } else {
-            const v = prompt("Nama baru untuk " + webId + ":");
+            const v = prompt("Nama baru untuk " + webId + ":", String(users[idx].username || ""));
             if (v === null || !v.trim()) return;
-            payload.username = v.trim();
+            users[idx].username = v.trim();
           }
-          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-admin-pin": pin },
-            body: JSON.stringify(payload)
-          });
-          await this.loadUsers();
-          await syncAccountToBackend();
+
+          saveLocalUsers(users);
+          if (currentAcc.webId === webId) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users[idx]));
+            renderAccountUI();
+          }
+          this.loadUsers();
         },
-        async toggleStatus(webId, cur) {
-          const pin = document.getElementById("nx-admin-pin-input").value.trim();
-          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-          const next = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
-          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
-            method: "POST",
-            headers: { "Content-Type": "application/json", "x-admin-pin": pin },
-            body: JSON.stringify({ status: next })
-          });
-          await this.loadUsers();
-          await syncAccountToBackend();
+        toggleStatus(webId, cur) {
+          const users = getLocalUsers();
+          const idx = users.findIndex(u => u.webId === webId);
+          if (idx < 0) return;
+          const currentAcc = getAccount();
+          users[idx].status = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
+          saveLocalUsers(users);
+          if (currentAcc.webId === webId) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(users[idx]));
+            renderAccountUI();
+          }
+          this.loadUsers();
         },
-        async removeUser(webId) {
-          if (!confirm("Hapus akun " + webId + "?")) return;
-          const pin = document.getElementById("nx-admin-pin-input").value.trim();
-          const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-          await fetch(base + "/api/admin/users/" + encodeURIComponent(webId), {
-            method: "DELETE",
-            headers: { "x-admin-pin": pin }
-          });
-          await this.loadUsers();
+        removeUser(webId) {
+          if (!confirm("Hapus akun " + webId + " dari daftar lokal?")) return;
+          const currentAcc = getAccount();
+          const filtered = getLocalUsers().filter(u => u.webId !== webId);
+          saveLocalUsers(filtered);
+          if (currentAcc.webId === webId) {
+            localStorage.removeItem(STORAGE_KEY);
+            getAccount();
+            renderAccountUI();
+          }
+          this.loadUsers();
         }
       };
 
@@ -609,7 +612,7 @@
         });
       });
 
-      document.getElementById("topup-saldo-btn").addEventListener("click", async () => {
+      document.getElementById("topup-saldo-btn").addEventListener("click", () => {
         const acc = getAccount();
         if (acc.status === "SUSPENDED") {
           alert("Akun web kamu sedang dinonaktifkan oleh penyedia web.");
@@ -620,10 +623,9 @@
         acc.balance = Number(acc.balance || 0) + nominal;
         saveAccount(acc);
         renderAccountUI();
-        await syncAccountToBackend();
       });
 
-      document.getElementById("checkout-btn").addEventListener("click", async () => {
+      document.getElementById("checkout-btn").addEventListener("click", () => {
         const acc = getAccount();
         if (acc.status === "SUSPENDED") {
           document.getElementById("order-status-box").textContent = "Akun web sedang dinonaktifkan oleh penyedia web.";
@@ -656,33 +658,6 @@
         const sn = "SN" + Math.random().toString(36).slice(2, 10).toUpperCase();
         const box = document.getElementById("order-status-box");
 
-        const base = (window.NEXUS_API_BASE || "").replace(/\/$/, "");
-        if (base) {
-          try {
-            const r = await fetch(base + "/api/orders/create", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                invId,
-                webId: acc.webId,
-                customer: buyerName,
-                category: document.getElementById("selected-service-input").value,
-                product: productName,
-                target,
-                zone,
-                paymentMethod: method,
-                total
-              })
-            });
-            const d = await r.json();
-            if (r.ok && d.ok) {
-              box.textContent =
-                `Invoice: ${d.invId}\nID Akun Web: ${acc.webId}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: ${d.status}`;
-              return;
-            }
-          } catch (_) {}
-        }
-
         box.textContent =
           `Invoice: ${invId}\nID Akun Web: ${acc.webId}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
       });
@@ -690,27 +665,8 @@
       document.addEventListener("DOMContentLoaded", function () {
         renderAccountUI();
         checkHashTrigger();
-        syncAccountToBackend();
+        syncAccountLocal();
       });
-    })(); 
-  </script>
-  <script>
-    (function () {
-      const DEFAULT_API_BASE = "https://8c64fe4100cdff.app.lhr.life";
-      const savedOverride = localStorage.getItem("NEXUS_API_BASE_OVERRIDE");
-      window.NEXUS_API_BASE = (savedOverride && savedOverride.trim()) || DEFAULT_API_BASE;
-
-      window.setNexusApiBase = function (url) {
-        const clean = String(url || "").trim().replace(/\/+$/, "");
-        if (!clean) {
-          localStorage.removeItem("NEXUS_API_BASE_OVERRIDE");
-          window.NEXUS_API_BASE = DEFAULT_API_BASE;
-          return window.NEXUS_API_BASE;
-        }
-        localStorage.setItem("NEXUS_API_BASE_OVERRIDE", clean);
-        window.NEXUS_API_BASE = clean;
-        return window.NEXUS_API_BASE;
-      };
     })();
   </script>
 </body>
