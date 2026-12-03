@@ -468,6 +468,17 @@
       box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.16);
     }
 
+    .buyer-info-strip {
+      background: rgba(6, 11, 23, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.24);
+      border-radius: 12px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
     .balance-box {
       background: linear-gradient(135deg, rgba(22, 32, 56, 0.96), rgba(16, 185, 129, 0.08));
       border: 1px solid rgba(74, 222, 128, 0.28);
@@ -593,7 +604,7 @@
       border-radius: 10px;
       padding: 9px 11px;
       font-size: 12px;
-      line-height: 1.5;
+      line-height: 1.55;
     }
 
     .nx-history-box {
@@ -639,13 +650,13 @@
     <div id="nx-user-bar"></div>
 
     <div id="nx-deleted-exit-screen">
-      <div class="exit-title">ANDA TELAH DIKELUARKAN DARI SISTEM PEMBELI</div>
+      <div class="exit-title">AKUN PEMBELI DIHAPUS OLEH PENYEDIA — TIDAK BISA MASUK</div>
       <div class="exit-msg" id="nx-deleted-message-text">
         akun anda sudah di hapus harap hubungin admin
       </div>
       <div class="muted" style="margin-bottom:14px;">
         ID Akun Terdaftar: <span class="nx-badge-id" id="nx-blocked-id-label">-</span><br />
-        Login pembeli diblokir untuk akun ini sampai penyedia web memulihkannya melalui Panel Penyedia.
+        Akun pembeli yang dihapus penyedia tidak bisa masuk sampai dipulihkan melalui Panel Penyedia.
       </div>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
         <button type="button" class="btn" id="nx-back-to-auth-btn">Kembali ke Halaman Login</button>
@@ -742,6 +753,10 @@
           <span class="muted" id="web-id-sublabel">ID: -</span>
         </div>
 
+        <div class="buyer-info-strip" id="buyer-live-meta">
+          <div><strong>Waktu Saat Ini:</strong> <span id="buyer-live-time">-</span></div>
+        </div>
+
         <label for="buyer-name">Nama / Kontak Pembeli</label>
         <input id="buyer-name" type="text" placeholder="Contoh: Raka / 0812xxxxxxxx" />
 
@@ -802,7 +817,7 @@
         <button type="button" class="btn" onclick="document.getElementById('nx-admin-modal').style.display='none'">Tutup</button>
       </div>
       <p class="muted" style="margin:8px 0;">
-        Mode Lokal aktif: kelola akun pembeli (nama, password, saldo, riwayat, hapus/pulihkan) serta daftar produk &amp; status gangguan layanan.
+        Mode Lokal aktif: seluruh data pendaftaran pembeli (nama akun, password, kontak, waktu hari/bulan/tahun, IP address, riwayat) tampil di sini; akun yang dihapus penyedia tidak bisa masuk.
       </p>
 
       <div class="admin-tabs">
@@ -815,8 +830,22 @@
           <input id="nx-admin-pin-input" type="password" placeholder="PIN Penyedia Web (opsional di Mode Lokal)" style="flex:1;min-width:170px;margin-bottom:0;" />
           <button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.loadUsers()">Muat Pengguna</button>
         </div>
+
+        <div class="nx-user-row" style="margin-top:0;margin-bottom:10px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">
+            Hapus Akun di Luar Daftar / Blokir ID atau Nama Akun Tertentu
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="nx-manual-delete-input" type="text" placeholder="Ketik ID Akun (contoh: NXU-9AHGAS) atau Nama Akun yang ingin dihapus" style="flex:1;min-width:200px;margin-bottom:0;" />
+            <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeManualAccount()">
+              Hapus &amp; Blokir Akun
+            </button>
+          </div>
+        </div>
+
         <div id="nx-admin-status" class="muted" style="color:#7dd3fc;margin-bottom:8px;"></div>
         <div id="nx-admin-users-list"></div>
+        <div id="nx-admin-blocked-summary" class="nx-history-box" style="margin-top:12px;"></div>
       </div>
 
       <div id="admin-catalog-panel" style="display:none;">
@@ -854,7 +883,66 @@
       const USERS_KEY = "nexus_web_users_v1";
       const DELETED_KEY = "nexus_web_deleted_v1";
       const CATALOG_KEY = "nexus_web_catalog_v1";
-      const DELETED_MSG = "akun anda sudah di hapus harap hubungin admin";
+      const IP_CACHE_KEY = "nexus_client_ip_v1";
+      const DELETED_MSG = "Akun pembeli yang dihapus penyedia tidak bisa masuk — akun anda sudah di hapus harap hubungin admin";
+
+      let cachedClientIp = localStorage.getItem(IP_CACHE_KEY) || "Memuat IP...";
+
+      function formatFullDateTime(d = new Date()) {
+        const hariList = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+        const bulanList = [
+          "Januari", "Februari", "Maret", "April", "Mei", "Juni",
+          "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        ];
+        const hari = hariList[d.getDay()];
+        const tgl = String(d.getDate()).padStart(2, "0");
+        const bulan = bulanList[d.getMonth()];
+        const tahun = d.getFullYear();
+        const jam = d.toLocaleTimeString("id-ID", { hour12: false });
+        return `${hari}, ${tgl} ${bulan} ${tahun} • ${jam}`;
+      }
+
+      async function detectClientIp() {
+        try {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 2500);
+          const res = await fetch("https://api.ipify.org?format=json", { signal: ctrl.signal });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.ip) {
+              cachedClientIp = String(data.ip).trim();
+              localStorage.setItem(IP_CACHE_KEY, cachedClientIp);
+              return cachedClientIp;
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const ctrl2 = new AbortController();
+          const timer2 = setTimeout(() => ctrl2.abort(), 2500);
+          const res2 = await fetch("https://ipapi.co/json/", { signal: ctrl2.signal });
+          clearTimeout(timer2);
+          if (res2.ok) {
+            const data2 = await res2.json();
+            if (data2 && data2.ip) {
+              cachedClientIp = String(data2.ip).trim();
+              localStorage.setItem(IP_CACHE_KEY, cachedClientIp);
+              return cachedClientIp;
+            }
+          }
+        } catch (_) {}
+
+        if (cachedClientIp === "Memuat IP...") {
+          cachedClientIp = "Tidak Terdeteksi (Lokal)";
+        }
+        return cachedClientIp;
+      }
+
+      function updateLiveMetaView() {
+        const timeEl = document.getElementById("buyer-live-time");
+        if (timeEl) timeEl.textContent = formatFullDateTime(new Date());
+      }
 
       const DEFAULT_CATALOG = [
         { id: "PLS-10", service: "Pulsa All Op", name: "Pulsa Rp 10.000", price: 11500, status: "ACTIVE" },
@@ -918,7 +1006,8 @@
 
       function isAccountDeleted(webId) {
         if (!webId) return false;
-        return getDeletedIds().includes(webId);
+        const upper = String(webId).trim().toUpperCase();
+        return getDeletedIds().some(id => String(id).trim().toUpperCase() === upper);
       }
 
       function readUsersRaw() {
@@ -939,10 +1028,17 @@
         return readUsersRaw().map(u => {
           if (!u || !u.webId) return null;
           const history = Array.isArray(u.history) ? u.history : [];
-          if (deletedIds.includes(u.webId)) {
-            return { ...u, password: u.password || "-", history, status: "DELETED" };
+          const base = {
+            ...u,
+            password: u.password || "-",
+            lastTime: u.lastTime || u.createdAt || "-",
+            ipAddress: u.ipAddress || cachedClientIp,
+            history
+          };
+          if (deletedIds.includes(u.webId) || isAccountDeleted(u.webId)) {
+            return { ...base, status: "DELETED" };
           }
-          return { ...u, password: u.password || "-", history, status: u.status || "ACTIVE" };
+          return { ...base, status: u.status || "ACTIVE" };
         }).filter(Boolean);
       }
 
@@ -955,6 +1051,8 @@
           username: "Akun Terdaftar",
           password: "-",
           balance: 0,
+          lastTime: formatFullDateTime(new Date()),
+          ipAddress: cachedClientIp,
           history: [],
           status: isAccountDeleted(sessionId) ? "DELETED" : "ACTIVE"
         };
@@ -969,6 +1067,9 @@
           password: userObj.password || "-",
           contact: userObj.contact || "",
           balance: Math.max(0, Number(userObj.balance || 0)),
+          createdAt: userObj.createdAt || formatFullDateTime(new Date()),
+          lastTime: userObj.lastTime || formatFullDateTime(new Date()),
+          ipAddress: userObj.ipAddress || cachedClientIp,
           history: Array.isArray(userObj.history) ? userObj.history : [],
           status
         };
@@ -986,8 +1087,10 @@
         const users = getAllUsersNormalized();
         const idx = users.findIndex(u => u.webId === webId);
         if (idx < 0) return;
-        const nowStr = new Date().toLocaleString("id-ID", { hour12: false });
-        const nextHistory = [{ time: nowStr, detail: entryText }, ...(users[idx].history || [])].slice(0, 30);
+        const nowStr = formatFullDateTime(new Date());
+        users[idx].lastTime = nowStr;
+        users[idx].ipAddress = cachedClientIp;
+        const nextHistory = [{ time: nowStr, detail: `${entryText} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])].slice(0, 30);
         users[idx].history = nextHistory;
         saveLocalUsers(users);
       }
@@ -1019,6 +1122,7 @@
 
       function openAdminPanel() {
         document.getElementById("nx-admin-modal").style.display = "block";
+        window.NexusAccountAdmin.loadUsers();
       }
 
       function playLoginTransition(titleText, subText, onComplete) {
@@ -1062,7 +1166,7 @@
         exitScreen.classList.add("anim-enter");
         document.getElementById("nx-deleted-message-text").textContent = customMsg || DELETED_MSG;
         document.getElementById("nx-blocked-id-label").textContent = webId || "-";
-        document.getElementById("header-user-pill").textContent = "Dikeluarkan";
+        document.getElementById("header-user-pill").textContent = "Diblokir";
         document.getElementById("header-balance-pill").textContent = "Rp 0";
       }
 
@@ -1090,7 +1194,7 @@
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <span id="nx-secret-trigger" style="cursor:pointer;">ID Akun Web:</span>
               <span class="nx-badge-id">${user.webId}</span>
-              <span style="color:#f87171;font-weight:700;">(DIHAPUS - DIBLOKIR)</span>
+              <span style="color:#f87171;font-weight:700;">(DIHAPUS - TIDAK BISA MASUK)</span>
             </div>
             <span class="muted">5x klik "ID Akun Web:" untuk Panel Penyedia</span>
           `;
@@ -1140,6 +1244,7 @@
         balValEl.textContent = formatRp(user.balance);
         flashEl(balValEl);
         document.getElementById("web-id-sublabel").textContent = "ID Akun: " + user.webId;
+        updateLiveMetaView();
 
         const buyerInput = document.getElementById("buyer-name");
         if (buyerInput && !buyerInput.value) {
@@ -1225,7 +1330,7 @@
         window.NexusAccountAdmin.renderCatalog();
       });
 
-      document.getElementById("register-submit-btn").addEventListener("click", () => {
+      document.getElementById("register-submit-btn").addEventListener("click", async () => {
         const username = document.getElementById("reg-username-input").value.trim();
         const password = document.getElementById("reg-password-input").value.trim();
         const contact = document.getElementById("reg-contact-input").value.trim();
@@ -1238,6 +1343,14 @@
           return;
         }
 
+        if (isAccountDeleted(username)) {
+          showDeletedExitView(username.toUpperCase(), DELETED_MSG);
+          return;
+        }
+
+        const currentIp = await detectClientIp();
+        const nowStr = formatFullDateTime(new Date());
+
         let newId = makeLocalWebId();
         while (isAccountDeleted(newId)) {
           newId = makeLocalWebId();
@@ -1249,13 +1362,21 @@
           password,
           contact,
           balance: 0,
+          createdAt: nowStr,
+          lastTime: nowStr,
+          ipAddress: currentIp,
           status: "ACTIVE",
-          history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Daftar akun baru" }]
+          history: [
+            {
+              time: nowStr,
+              detail: `Daftar akun baru — Nama: "${username}", Password: "${password}"${contact ? ", Kontak: " + contact : ""} • IP: ${currentIp}`
+            }
+          ]
         };
 
         playLoginTransition(
           "Mendaftarkan Akun...",
-          "Menyimpan nama akun, password & membuka beranda",
+          "Menyimpan nama akun, password & waktu aktivitas",
           () => {
             saveUserRecord(newUser);
             localStorage.setItem(SESSION_KEY, newId);
@@ -1265,7 +1386,7 @@
         );
       });
 
-      document.getElementById("login-submit-btn").addEventListener("click", () => {
+      document.getElementById("login-submit-btn").addEventListener("click", async () => {
         const query = document.getElementById("login-id-input").value.trim();
         const passInput = document.getElementById("login-password-input").value.trim();
         if (!query) {
@@ -1274,7 +1395,7 @@
         }
 
         const upperQuery = query.toUpperCase();
-        if (isAccountDeleted(upperQuery)) {
+        if (isAccountDeleted(upperQuery) || isAccountDeleted(query)) {
           showDeletedExitView(upperQuery, DELETED_MSG);
           return;
         }
@@ -1289,7 +1410,7 @@
           return;
         }
 
-        if (matched.status === "DELETED" || isAccountDeleted(matched.webId)) {
+        if (matched.status === "DELETED" || isAccountDeleted(matched.webId) || isAccountDeleted(matched.username)) {
           showDeletedExitView(matched.webId, DELETED_MSG);
           return;
         }
@@ -1299,11 +1420,13 @@
           return;
         }
 
+        await detectClientIp();
+
         playLoginTransition(
           "Masuk ke Beranda...",
           `Selamat datang kembali, ${matched.username}`,
           () => {
-            appendUserHistory(matched.webId, "Login ke beranda pembayaran");
+            appendUserHistory(matched.webId, `Login ke beranda pembayaran (Akun: ${matched.username}, Password: ${matched.password || "-"})`);
             localStorage.setItem(SESSION_KEY, matched.webId);
             document.getElementById("buyer-name").value = matched.contact ? `${matched.username} / ${matched.contact}` : matched.username;
             renderUI();
@@ -1346,6 +1469,38 @@
 
       window.NexusAccountAdmin = {
         open: openAdminPanel,
+        renderBlockedSummary() {
+          const summaryEl = document.getElementById("nx-admin-blocked-summary");
+          if (!summaryEl) return;
+          const deletedIds = getDeletedIds();
+          if (!deletedIds.length) {
+            summaryEl.innerHTML = `<div style="font-weight:700;color:#7dd3fc;">Daftar Akun Dihapus / Diblokir (0)</div><div class="muted">Belum ada akun yang dihapus penyedia.</div>`;
+            return;
+          }
+          summaryEl.innerHTML = `
+            <div style="font-weight:700;color:#fca5a5;margin-bottom:4px;">Daftar Akun Dihapus / Tidak Bisa Masuk (${deletedIds.length})</div>
+            ${deletedIds.map(id => `<div>• <code>${id}</code> — ${DELETED_MSG}</div>`).join("")}
+          `;
+        },
+        removeManualAccount() {
+          const inputEl = document.getElementById("nx-manual-delete-input");
+          const rawVal = (inputEl?.value || "").trim();
+          if (!rawVal) {
+            alert("Masukkan ID Akun atau Nama Akun yang ingin dihapus dan diblokir.");
+            return;
+          }
+          const upperVal = rawVal.toUpperCase();
+          const users = readUsersRaw();
+          const matched = users.find(
+            u => u && (
+              String(u.webId || "").toUpperCase() === upperVal ||
+              String(u.username || "").toLowerCase() === rawVal.toLowerCase()
+            )
+          );
+          const targetId = matched ? matched.webId : upperVal;
+          inputEl.value = "";
+          this.removeUser(targetId);
+        },
         renderCatalog() {
           const listEl = document.getElementById("nx-admin-catalog-list");
           const catalog = getCatalog();
@@ -1407,55 +1562,60 @@
           statusEl.textContent = "Mode Lokal aktif: " + users.length + " akun pengguna terdaftar.";
           if (!users.length) {
             listEl.innerHTML = '<div class="muted">Belum ada akun pengguna terdaftar di perangkat ini.</div>';
-            return;
+          } else {
+            listEl.innerHTML = users.map(u => {
+              const isDeleted = u.status === "DELETED" || isAccountDeleted(u.webId);
+              const isSuspended = u.status === "SUSPENDED";
+              const badgeColor = isDeleted ? "#f87171" : (isSuspended ? "#fbbf24" : "#4ade80");
+              const badgeLabel = isDeleted ? "DELETED (TIDAK BISA MASUK)" : (isSuspended ? "SUSPENDED" : "ACTIVE");
+              const historyItems = Array.isArray(u.history) && u.history.length
+                ? u.history.map(h => `<div>• [${h.time}] ${h.detail}</div>`).join("")
+                : '<div class="muted">Belum ada riwayat pembeli.</div>';
+
+              return `
+                <div class="nx-user-row">
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                    <div>
+                      <span class="nx-badge-id">${u.webId}</span>
+                      <strong style="margin-left:6px;">${u.username}</strong>
+                      <span style="margin-left:6px;font-size:12px;color:${badgeColor};">[${badgeLabel}]</span>
+                    </div>
+                    <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
+                  </div>
+
+                  <div class="nx-meta-grid">
+                    <div><strong>ID Akun:</strong> <code>${u.webId}</code></div>
+                    <div><strong>Nama Akun:</strong> ${u.username}</div>
+                    <div><strong>Password:</strong> <code>${u.password || "-"}</code></div>
+                    <div><strong>Kontak:</strong> ${u.contact || "-"}</div>
+                    <div><strong>Waktu:</strong> ${u.lastTime || formatFullDateTime(new Date())}</div>
+                    <div><strong>IP Address:</strong> <code>${u.ipAddress || cachedClientIp}</code></div>
+                    ${isDeleted ? `<div style="color:#fca5a5;font-weight:700;margin-top:4px;">Status Blokir: ${DELETED_MSG}</div>` : ""}
+                  </div>
+
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
+                    ${isDeleted
+                      ? `<button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.restoreUser('${u.webId}')">Pulihkan &amp; Izinkan Masuk</button>`
+                      : `
+                        <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
+                        <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
+                        <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'password')">Ubah Password</button>
+                        <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
+                        <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Keluarkan</button>
+                      `
+                    }
+                  </div>
+
+                  <div class="nx-history-box">
+                    <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">Riwayat Pembeli (${(u.history || []).length})</div>
+                    ${historyItems}
+                  </div>
+                </div>
+              `;
+            }).join("");
           }
 
-          listEl.innerHTML = users.map(u => {
-            const isDeleted = u.status === "DELETED" || isAccountDeleted(u.webId);
-            const isSuspended = u.status === "SUSPENDED";
-            const badgeColor = isDeleted ? "#f87171" : (isSuspended ? "#fbbf24" : "#4ade80");
-            const badgeLabel = isDeleted ? "DELETED (DIBLOKIR)" : (isSuspended ? "SUSPENDED" : "ACTIVE");
-            const historyItems = Array.isArray(u.history) && u.history.length
-              ? u.history.map(h => `<div>• [${h.time}] ${h.detail}</div>`).join("")
-              : '<div class="muted">Belum ada riwayat pembeli.</div>';
-
-            return `
-              <div class="nx-user-row">
-                <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                  <div>
-                    <span class="nx-badge-id">${u.webId}</span>
-                    <strong style="margin-left:6px;">${u.username}</strong>
-                    <span style="margin-left:6px;font-size:12px;color:${badgeColor};">[${badgeLabel}]</span>
-                  </div>
-                  <div>Saldo: <strong>${formatRp(u.balance)}</strong></div>
-                </div>
-
-                <div class="nx-meta-grid">
-                  <div><strong>Nama Akun:</strong> ${u.username}</div>
-                  <div><strong>Password:</strong> <code>${u.password || "-"}</code></div>
-                  ${u.contact ? `<div><strong>Kontak:</strong> ${u.contact}</div>` : ""}
-                </div>
-
-                <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;">
-                  ${isDeleted
-                    ? `<button type="button" class="btn btn-primary" onclick="window.NexusAccountAdmin.restoreUser('${u.webId}')">Pulihkan &amp; Izinkan Masuk</button>`
-                    : `
-                      <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'balance')">Atur Saldo</button>
-                      <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'name')">Ubah Nama</button>
-                      <button type="button" class="btn" onclick="window.NexusAccountAdmin.editField('${u.webId}', 'password')">Ubah Password</button>
-                      <button type="button" class="btn" onclick="window.NexusAccountAdmin.toggleStatus('${u.webId}', '${u.status}')">${isSuspended ? "Aktifkan" : "Nonaktifkan"}</button>
-                      <button type="button" class="btn" style="border-color:#ef4444;color:#fca5a5;" onclick="window.NexusAccountAdmin.removeUser('${u.webId}')">Hapus &amp; Keluarkan</button>
-                    `
-                  }
-                </div>
-
-                <div class="nx-history-box">
-                  <div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;">Riwayat Pembeli (${(u.history || []).length})</div>
-                  ${historyItems}
-                </div>
-              </div>
-            `;
-          }).join("");
+          this.renderBlockedSummary();
         },
         editField(webId, field) {
           if (isAccountDeleted(webId)) {
@@ -1465,6 +1625,9 @@
           const users = getAllUsersNormalized();
           const idx = users.findIndex(u => u.webId === webId);
           if (idx < 0) return;
+          const nowStr = formatFullDateTime(new Date());
+          users[idx].lastTime = nowStr;
+          users[idx].ipAddress = cachedClientIp;
 
           if (field === "balance") {
             const v = prompt("Saldo baru (Rp) untuk " + webId + ":", String(users[idx].balance || 0));
@@ -1472,17 +1635,17 @@
             const num = Number(v);
             if (!Number.isFinite(num) || num < 0) return;
             users[idx].balance = num;
-            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Penyedia mengatur saldo menjadi ${formatRp(num)}` }, ...(users[idx].history || [])];
+            users[idx].history = [{ time: nowStr, detail: `Penyedia mengatur saldo menjadi ${formatRp(num)} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           } else if (field === "password") {
             const v = prompt("Password baru untuk " + webId + ":", String(users[idx].password || ""));
             if (v === null || !v.trim()) return;
             users[idx].password = v.trim();
-            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Penyedia mengubah password akun" }, ...(users[idx].history || [])];
+            users[idx].history = [{ time: nowStr, detail: `Penyedia mengubah password akun menjadi "${v.trim()}" • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           } else {
             const v = prompt("Nama akun baru untuk " + webId + ":", String(users[idx].username || ""));
             if (v === null || !v.trim()) return;
             users[idx].username = v.trim();
-            users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Penyedia mengubah nama akun menjadi ${v.trim()}` }, ...(users[idx].history || [])];
+            users[idx].history = [{ time: nowStr, detail: `Penyedia mengubah nama akun menjadi "${v.trim()}" • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           }
 
           saveLocalUsers(users);
@@ -1497,27 +1660,33 @@
           const users = getAllUsersNormalized();
           const idx = users.findIndex(u => u.webId === webId);
           if (idx < 0) return;
+          const nowStr = formatFullDateTime(new Date());
           const nextStatus = cur === "SUSPENDED" ? "ACTIVE" : "SUSPENDED";
           users[idx].status = nextStatus;
-          users[idx].history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Status akun diubah menjadi ${nextStatus}` }, ...(users[idx].history || [])];
+          users[idx].lastTime = nowStr;
+          users[idx].ipAddress = cachedClientIp;
+          users[idx].history = [{ time: nowStr, detail: `Status akun diubah menjadi ${nextStatus} • IP: ${cachedClientIp}` }, ...(users[idx].history || [])];
           saveLocalUsers(users);
           renderUI();
           this.loadUsers();
         },
         removeUser(webId) {
-          if (!confirm("Hapus akun " + webId + "? Pembeli akan langsung dikeluarkan dan tidak bisa login sampai dipulihkan.")) return;
+          if (!confirm("Hapus akun " + webId + "? Pembeli akan langsung dikeluarkan dan tidak bisa masuk sampai dipulihkan.")) return;
           const nextDeleted = getDeletedIds();
           nextDeleted.push(webId);
           setDeletedIds(nextDeleted);
 
           const users = readUsersRaw();
-          const idx = users.findIndex(u => u && u.webId === webId);
+          const idx = users.findIndex(u => u && String(u.webId || "").toUpperCase() === String(webId).toUpperCase());
           const existingHistory = idx >= 0 && Array.isArray(users[idx].history) ? users[idx].history : [];
+          const nowStr = formatFullDateTime(new Date());
           const deletedRec = idx >= 0
             ? {
                 ...users[idx],
+                lastTime: nowStr,
+                ipAddress: users[idx].ipAddress || cachedClientIp,
                 status: "DELETED",
-                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dihapus oleh penyedia (akses diblokir)" }, ...existingHistory]
+                history: [{ time: nowStr, detail: `Akun dihapus oleh penyedia — ${DELETED_MSG} • IP: ${cachedClientIp}` }, ...existingHistory]
               }
             : {
                 webId,
@@ -1525,8 +1694,10 @@
                 password: "-",
                 contact: "",
                 balance: 0,
+                lastTime: nowStr,
+                ipAddress: cachedClientIp,
                 status: "DELETED",
-                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dihapus oleh penyedia (akses diblokir)" }]
+                history: [{ time: nowStr, detail: `Akun dihapus oleh penyedia — ${DELETED_MSG} • IP: ${cachedClientIp}` }]
               };
 
           if (idx >= 0) {
@@ -1537,24 +1708,27 @@
           saveLocalUsers(users);
 
           const currentSession = (localStorage.getItem(SESSION_KEY) || "").trim();
-          if (currentSession === webId) {
+          if (currentSession.toUpperCase() === String(webId).toUpperCase()) {
             showDeletedExitView(webId, DELETED_MSG);
           }
           renderUI();
           this.loadUsers();
         },
         restoreUser(webId) {
-          const remaining = getDeletedIds().filter(id => id !== webId);
+          const remaining = getDeletedIds().filter(id => String(id).toUpperCase() !== String(webId).toUpperCase());
           setDeletedIds(remaining);
 
           const users = readUsersRaw();
-          const idx = users.findIndex(u => u && u.webId === webId);
+          const idx = users.findIndex(u => u && String(u.webId || "").toUpperCase() === String(webId).toUpperCase());
           const existingHistory = idx >= 0 && Array.isArray(users[idx].history) ? users[idx].history : [];
+          const nowStr = formatFullDateTime(new Date());
           const restoredRec = idx >= 0
             ? {
                 ...users[idx],
+                lastTime: nowStr,
+                ipAddress: cachedClientIp,
                 status: "ACTIVE",
-                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dipulihkan & diaktifkan oleh penyedia" }, ...existingHistory]
+                history: [{ time: nowStr, detail: `Akun dipulihkan & diaktifkan oleh penyedia • IP: ${cachedClientIp}` }, ...existingHistory]
               }
             : {
                 webId,
@@ -1562,8 +1736,10 @@
                 password: "-",
                 contact: "",
                 balance: 0,
+                lastTime: nowStr,
+                ipAddress: cachedClientIp,
                 status: "ACTIVE",
-                history: [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: "Akun dipulihkan & diaktifkan oleh penyedia" }]
+                history: [{ time: nowStr, detail: `Akun dipulihkan & diaktifkan oleh penyedia • IP: ${cachedClientIp}` }]
               };
 
           if (idx >= 0) {
@@ -1591,7 +1767,7 @@
       document.getElementById("package-select").addEventListener("change", updateOrderSummaryPreview);
       document.getElementById("method-select").addEventListener("change", updateOrderSummaryPreview);
 
-      document.getElementById("topup-saldo-btn").addEventListener("click", () => {
+      document.getElementById("topup-saldo-btn").addEventListener("click", async () => {
         const user = getSessionUser();
         if (!user) {
           renderUI();
@@ -1607,13 +1783,17 @@
         }
         const nominal = Number(prompt("Masukkan nominal top up saldo simulasi (Rp):", "20000") || "0");
         if (!Number.isFinite(nominal) || nominal <= 0) return;
+        const currentIp = await detectClientIp();
+        const nowStr = formatFullDateTime(new Date());
         user.balance = Number(user.balance || 0) + nominal;
-        user.history = [{ time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `Top up saldo ${formatRp(nominal)}` }, ...(user.history || [])];
+        user.lastTime = nowStr;
+        user.ipAddress = currentIp;
+        user.history = [{ time: nowStr, detail: `Top up saldo ${formatRp(nominal)} • IP: ${currentIp}` }, ...(user.history || [])];
         saveUserRecord(user);
         renderUI();
       });
 
-      document.getElementById("checkout-btn").addEventListener("click", () => {
+      document.getElementById("checkout-btn").addEventListener("click", async () => {
         const user = getSessionUser();
         if (!user) {
           renderUI();
@@ -1655,11 +1835,15 @@
           user.balance = Number(user.balance) - total;
         }
 
+        const currentIp = await detectClientIp();
+        const nowStr = formatFullDateTime(new Date());
         const invId = "NX-" + Date.now();
         const sn = "SN" + Math.random().toString(36).slice(2, 10).toUpperCase();
         const serviceVal = document.getElementById("selected-service-input").value;
+        user.lastTime = nowStr;
+        user.ipAddress = currentIp;
         user.history = [
-          { time: new Date().toLocaleString("id-ID", { hour12: false }), detail: `${serviceVal} • ${invId}: ${productName} ke ${target} (${formatRp(total)} via ${method})` },
+          { time: nowStr, detail: `${serviceVal} • ${invId}: ${productName} ke ${target} (${formatRp(total)} via ${method}) • IP: ${currentIp}` },
           ...(user.history || [])
         ];
         saveUserRecord(user);
@@ -1667,11 +1851,14 @@
 
         const box = document.getElementById("order-status-box");
         box.textContent =
-          `Invoice: ${invId}\nLayanan: ${serviceVal}\nID Akun Web: ${user.webId}\nNama Akun: ${user.username}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
+          `Invoice: ${invId}\nWaktu: ${nowStr}\nLayanan: ${serviceVal}\nID Akun Web: ${user.webId}\nNama Akun: ${user.username}\nPembeli: ${buyerName}\nProduk: ${productName}\nTujuan: ${target}${zone ? " (" + zone + ")" : ""}\nTotal: ${formatRp(total)}\nMetode: ${method}\nStatus: PAID (Lokal)\nSN: ${sn}`;
         flashEl(box);
       });
 
       document.addEventListener("DOMContentLoaded", function () {
+        updateLiveMetaView();
+        detectClientIp();
+        setInterval(updateLiveMetaView, 1000);
         renderUI();
         checkHashTrigger();
       });
